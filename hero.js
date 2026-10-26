@@ -267,7 +267,37 @@ export function startHero({ canvas, hero, pointer, onReady }) {
   pivot.add(body);
   scene.add(pivot);
 
-  const pts = HELLO.map(([x, y], i) => new THREE.Vector3(x, y, Math.sin(i * 0.85) * 0.1));
+  // the stroke crosses itself (h loop, ll, o); a flat tube would pass straight through itself
+  // there. Like a swept path in Spline, give it depth: at every crossing the later stroke rises
+  // in front and the earlier one sinks behind, easing in and out along the stroke, so the
+  // strands pass cleanly over and under each other.
+  const flat = new THREE.CatmullRomCurve3(HELLO.map(([x, y]) => new THREE.Vector3(x, y, 0)), false, 'centripetal', 0.5);
+  const N = 1400;
+  const samp = flat.getSpacedPoints(N - 1);
+  const len = flat.getLength(), ds = len / (N - 1);
+  const over = new Float32Array(N), under = new Float32Array(N);
+  const near = TUBE * 2.3, apart = TUBE * 6;                  // touching in 2D, but far apart along the stroke
+  for (let i = 0; i < N; i++) for (let j = i + Math.ceil(apart / ds); j < N; j++) {
+    if (Math.hypot(samp[i].x - samp[j].x, samp[i].y - samp[j].y) < near) { under[i] = 1; over[j] = 1; }
+  }
+  const ease = (a) => {                                       // widen each run, then soften it along the stroke
+    const w = Math.ceil((TUBE * 3) / ds), out = new Float32Array(N);
+    for (let k = 0; k < N; k++) {
+      let s = 0, ws = 0;
+      for (let d = -w; d <= w; d++) {
+        const q = k + d;
+        if (q < 0 || q >= N) continue;
+        const g = Math.exp(-(d * d) / (2 * (w / 2) ** 2));
+        s += a[q] * g; ws += g;
+      }
+      out[k] = Math.min(1, (s / ws) * 2.2);
+    }
+    return out;
+  };
+  const up = ease(over), down = ease(under), DEPTH = TUBE * 1.35;
+  const pts = [];
+  for (let k = 0; k < N; k += 4) pts.push(new THREE.Vector3(samp[k].x, samp[k].y, (up[k] - down[k]) * DEPTH));
+  pts.push(new THREE.Vector3(samp[N - 1].x, samp[N - 1].y, (up[N - 1] - down[N - 1]) * DEPTH));
   const curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal', 0.5);
   const parts = [new THREE.TubeGeometry(curve, 1600, TUBE, 32, false)];
   for (const p of [curve.getPoint(0), curve.getPoint(1)]) {
