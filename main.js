@@ -137,77 +137,8 @@ const revealIO = new IntersectionObserver((entries) => {
 }, { threshold: 0.6 });
 document.querySelectorAll('.work [data-scramble]').forEach((el) => revealIO.observe(el));
 
-/* ───────── About: collage layers drift apart a little with the pointer ───────── */
-const collage = document.querySelector('.about__collage');
-if (collage && matchMedia('(hover: hover) and (pointer: fine)').matches) {
-  const media = collage.closest('.about__media');
-  media.addEventListener('pointermove', (e) => {
-    const r = collage.getBoundingClientRect();
-    collage.style.setProperty('--mx', (((e.clientX - r.left) / r.width) * 2 - 1).toFixed(3));
-    collage.style.setProperty('--my', (((e.clientY - r.top) / r.height) * 2 - 1).toFixed(3));
-  });
-  media.addEventListener('pointerleave', () => { collage.style.setProperty('--mx', 0); collage.style.setProperty('--my', 0); });
-}
-
-/* ───────── About: the portrait grows and turns with the scroll ─────────
-   Two phases, both tied 1:1 to the scroll (no easing):
-   1. as the section rises (one viewport of scroll, like the old site):
-      scale 0.7 → 1.05, rotation −12° → −2°
-   2. from there until Selected Work arrives (its top at mid-screen):
-      keeps growing to ~1.2 and slowly turns on to +6°
-   On narrow screens the text sits under the photo, so phase 2 grows less. */
-const aboutMedia = document.querySelector('.about__media');
-if (aboutMedia && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  const aboutSec = aboutMedia.closest('.about');
-  const workSec = document.querySelector('.work');
-  const clamp01 = (v) => Math.min(1, Math.max(0, v));
-  let queued = false;
-  const update = () => {
-    queued = false;
-    const vh = innerHeight;
-    const aboutTop = aboutSec.getBoundingClientRect().top;
-    const p1 = clamp01((vh * 1.05 - aboutTop) / vh);
-    // phase 2 runs from where phase 1 ends (about top at 5% of the screen) until the work
-    // section's top reaches mid-screen
-    const workTop = workSec.getBoundingClientRect().top;
-    const span = Math.max(1, (workTop - aboutTop) + vh * 0.05 - vh * 0.5);
-    const p2 = clamp01((vh * 0.05 - aboutTop) / span);
-    const extra = innerWidth > 900 ? 0.15 : 0.06;
-    aboutMedia.style.setProperty('--grow', (0.7 + 0.35 * p1 + extra * p2).toFixed(4));
-    aboutMedia.style.setProperty('--tilt', `${(-12 + 10 * p1 + 8 * p2).toFixed(3)}deg`);
-  };
-  addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(update); } }, { passive: true });
-  addEventListener('resize', update);
-  update();
-}
-
-/* ───────── About: sticker-style jitter on the collage layers ─────────
-   Like a stop-motion "boil": each layer flips between two tilts about ±0.4° apart with a
-   little noise, ~4 frames a second, each on its own beat. Only runs while on screen. */
-if (collage && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  const layers = [...collage.querySelectorAll('.layer')].map((el, i) => ({ el, flip: i % 2 === 0, base: [0, 0.3, -0.25][i] ?? 0 }));
-  let timer = null;
-  const tick = () => {
-    for (const l of layers) {
-      if (Math.random() < 0.15) continue;   // the odd held frame keeps it from feeling mechanical
-      l.flip = !l.flip;
-      const deg = l.base + (l.flip ? 0.4 : -0.4) + (Math.random() - 0.5) * 0.2;
-      l.el.style.setProperty('--jit', `${deg.toFixed(2)}deg`);
-    }
-  };
-  new IntersectionObserver(([e]) => {
-    if (e.isIntersecting && !timer) timer = setInterval(tick, 230);
-    else if (!e.isIntersecting && timer) { clearInterval(timer); timer = null; }
-  }).observe(collage);
-}
-
-/* ───────── About: reveal once on the way in ───────── */
-const about = document.querySelector('.about');
-new IntersectionObserver(([e], io) => {
-  if (!e.isIntersecting) return;
-  about.classList.add('is-in');
-  io.disconnect();
-}, { threshold: 0.25 }).observe(about);
+/* ───────── About: the journey (see journey.js) ───────── */
+import('./journey.js');
 
 /* ───────── Contact: "Let's [face] Talk" comes together once, on the way in ───────── */
 const contact = document.querySelector('.contact');

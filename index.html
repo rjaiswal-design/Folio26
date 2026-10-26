@@ -77,53 +77,41 @@
       </footer>
     </section>
 
-    <!-- ───────── ABOUT ───────── -->
-    <section class="about" id="about" aria-label="About">
-      <div class="cell cell--1 about__media">
-        <!-- pop-art collage: halftone shadow, magenta offset copy, black-and-white cutout -->
-        <figure class="about__collage">
-          <div class="layer layer--dots" aria-hidden="true"></div>
-          <div class="layer layer--pink" aria-hidden="true"><img src="assets/portrait-cutout.png" alt="" /></div>
-          <img class="layer layer--main" src="assets/portrait-cutout.png" alt="Saksham Jamwal, sitting on white stone steps" width="1000" height="1600" loading="lazy" decoding="async" />
-        </figure>
-        <!-- ID card on top of the collage, after a "creative license" card -->
-        <div class="idcard" aria-hidden="true">
-          <div class="idcard__frame">
-            <div class="idcard__stars"><i>★</i><i>★</i><i>★</i><i>★</i><i>★</i><i>★</i><i>★</i></div>
-            <div class="idcard__left">
-              <svg class="idcard__clip" viewBox="0 0 30 90"><path d="M20 22V70a8 8 0 0 1-16 0V14a10 10 0 0 1 20 0v52a4 4 0 0 1-8 0V22" /></svg>
-              <div class="idcard__photo"></div>
-              <p class="idcard__tag">INDmoney design <span>●●●●</span></p>
-              <p class="idcard__oval"><b>Authorized</b>Ship &amp; scale member<br />This member is certified<br />to ship and scale</p>
-              <div class="idcard__barcode"></div>
-              <p class="idcard__code">080 2026 00027 1427</p>
-            </div>
-            <div class="idcard__right">
-              <div class="idcard__head">
-                <p class="idcard__title">Product<br /><span>License</span></p>
-                <p class="idcard__no"><span># of license</span>0027</p>
-              </div>
-              <p class="idcard__fine">This product license permits the holder to turn complex problems into simple, useful experiences, at scale.</p>
-              <div class="idcard__stamp"><span>Zepto · Zee5 · Alumni ·</span></div>
-              <dl class="idcard__fields">
-                <div class="f f--sign"><dt>Signature of authorized designer</dt><dd>Saksham</dd></div>
-                <div class="f"><dt>First name</dt><dd>Saksham</dd></div>
-                <div class="f"><dt>Family name</dt><dd>Jamwal</dd></div>
-                <div class="f f--half"><dt>Based in</dt><dd>Bangalore</dd></div>
-                <div class="f f--half"><dt>Currently</dt><dd>INDmoney</dd></div>
-              </dl>
-              <div class="idcard__foot">
-                <p class="idcard__valid"><span>Valid until</span>Does not expire</p>
-                <p class="idcard__big">Ship &amp; Scale</p>
-              </div>
-              <p class="idcard__exp"><span>Expertise</span>Product design, art and content creation</p>
-            </div>
+    <!-- ───────── ABOUT: the journey ─────────
+         after bguillaume.info: the cutout walks a path through four stops, one per direction
+         (NIFT → right → Zee5 → down → Zepto → left → INDmoney); the camera follows it, so the
+         world moves. journey.js drives everything from the scroll. -->
+    <section class="journey" id="about" aria-label="About">
+      <div class="journey__stage">
+        <div class="journey__world" aria-hidden="true">
+          <div class="journey__path"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="18,22 82,22 82,78 18,78" /></svg></div>
+          <div class="stop" data-stop="0" style="--x:18;--y:22;--c1:#8c1d2f;--c2:#e0485f">
+            <div class="stop__bldg"><span class="stop__sign">NIFT</span><i class="stop__win"></i></div>
+          </div>
+          <div class="stop" data-stop="1" style="--x:82;--y:22;--c1:#4b1677;--c2:#a24ef0">
+            <div class="stop__bldg"><span class="stop__sign">ZEE5</span><i class="stop__win"></i></div>
+          </div>
+          <div class="stop" data-stop="2" style="--x:82;--y:78;--c1:#3a0b6a;--c2:#ff3e8a">
+            <div class="stop__bldg"><span class="stop__sign">zepto</span><i class="stop__win"></i></div>
+          </div>
+          <div class="stop" data-stop="3" style="--x:18;--y:78;--c1:#0b4d36;--c2:#2fd99b">
+            <div class="stop__bldg"><span class="stop__sign">INDmoney</span><i class="stop__win"></i></div>
           </div>
         </div>
-      </div>
-      <div class="cell cell--23 about__copy">
-        <p class="about__lead" data-reveal="2">I've designed finance and commerce products that turn complex problems into simple, useful experiences — with a focus on craft, scale, and measurable impact.</p>
-        <p class="about__sub" data-reveal="3">I’m currently leading Platform, Wealth Tracking &amp; Lending at <a href="https://www.indmoney.com" target="_blank" rel="noopener">INDmoney</a>, previously designing products at <a href="https://www.zeptonow.com" target="_blank" rel="noopener">Zepto</a> and <a href="https://www.zee5.com" target="_blank" rel="noopener">Zee5</a>.</p>
+
+        <figure class="walker" aria-hidden="true">
+          <span class="walker__shadow"></span>
+          <img class="walker__img" src="assets/portrait-cutout.png" alt="" width="1000" height="1600" />
+        </figure>
+
+        <ol class="journey__cards">
+          <li class="jcard" data-card="0"><p class="jcard__over mono">01 · Where it started</p><h3 class="jcard__title">NIFT</h3><p class="jcard__body">Design school. Learned to see before learning to ship.</p></li>
+          <li class="jcard" data-card="1"><p class="jcard__over mono">02 · First product team</p><h3 class="jcard__title">Zee5</h3><p class="jcard__body">Designing for millions of viewers on one of India’s largest streaming platforms.</p></li>
+          <li class="jcard" data-card="2"><p class="jcard__over mono">03 · Quick commerce</p><h3 class="jcard__title">Zepto</h3><p class="jcard__body">Onboarding, search and Zepto Cafe, where every tap was a conversion.</p></li>
+          <li class="jcard" data-card="3"><p class="jcard__over mono">04 · Now · Senior Product Designer</p><h3 class="jcard__title">INDmoney</h3><p class="jcard__body">Leading Platform, Wealth Tracking &amp; Lending: finance products that turn complex problems into simple, useful experiences.</p></li>
+        </ol>
+
+        <p class="journey__intro mono"><span>About · the journey so far</span><span class="journey__count" data-count>01 / 04</span></p>
       </div>
     </section>
 
@@ -144,8 +132,7 @@
             <div class="card__copy">
               <p class="card__over mono">INDmoney · Wealth</p>
               <h3 class="card__title">Wealth Tracking</h3>
-              <p class="card__desc">Redesigned 8 <strong>wealth-tracking</strong> experiences across Savings, Equity, US Stocks, etc., helping users track their net worth, investments, liabilities, and portfolio insights in one place. The Equity tracking revamp alone drove <strong>+243% MAU</strong> growth (78K → 268K) and <strong>+53%</strong> visits/user.</p>
-              <p class="card__stats mono">8 trackers · ~4L savings users · 2× engagement</p>
+              <p class="card__desc">One home for net worth, investments and insights. <strong>+243% MAU</strong> on equity.</p>
               <span class="card__cta">Read case study <span aria-hidden="true">→</span></span>
             </div>
             <div class="card__media"><img src="wealth-tracking/assets/s10-iphone@2x.png" alt="Wealth Tracking on INDmoney" loading="lazy" decoding="async" /></div>
@@ -155,8 +142,7 @@
             <div class="card__copy">
               <p class="card__over mono">INDmoney · Lending</p>
               <h3 class="card__title">Insta Cash</h3>
-              <p class="card__desc">Revamped mini app with cohort-customised views, contributing to highest-ever quarterly disbursals of <strong>~$52M</strong> (₹441 Cr).</p>
-              <p class="card__stats mono">₹441 Cr instacash / qtr · ₹181 Cr instaplus / qtr · +61% monthly volume</p>
+              <p class="card__desc">A cohort-tailored lending app behind a record <strong>₹441 Cr</strong> quarter.</p>
               
             </div>
             <div class="card__media card__media--metric" aria-hidden="true"><span class="card__metric">₹441 Cr</span><span class="card__metric-label mono">Lending · Record quarter</span></div>
@@ -166,8 +152,7 @@
             <div class="card__copy">
               <p class="card__over mono">INDmoney · Tax</p>
               <h3 class="card__title">Tax Filing</h3>
-              <p class="card__desc">A guided tax filing platform helping users file their ITR seamlessly with automated data imports, expert support and real-time validation.</p>
-              <p class="card__stats mono">10K+ filed by d15 · 33K+ prefills · 54K+ impressions</p>
+              <p class="card__desc">Guided ITR filing with auto-imported data and real-time checks.</p>
               
             </div>
             <div class="card__media card__media--metric" aria-hidden="true"><span class="card__metric">10K+</span><span class="card__metric-label mono">ITR · FY 25–26</span></div>
@@ -177,8 +162,7 @@
             <div class="card__copy">
               <p class="card__over mono">INDmoney · Social investing</p>
               <h3 class="card__title">INDsocial</h3>
-              <p class="card__desc">INDmoney’s social investing platform where users discover investment content, share portfolio performance and market insights. Reached <strong>452K+ feed viewers by D30</strong>.</p>
-              <p class="card__stats mono">452K+ feed viewers, d30 · 0 → 1 scope · Social format</p>
+              <p class="card__desc">Social investing feed that reached <strong>452K+ viewers</strong> by day 30.</p>
               
             </div>
             <div class="card__media card__media--metric" aria-hidden="true"><span class="card__metric">452K+</span><span class="card__metric-label mono">Social investing · D30</span></div>
@@ -188,7 +172,7 @@
             <div class="card__copy">
               <p class="card__over mono">INDmoney · Growth</p>
               <h3 class="card__title">Cross-product Engagement</h3>
-              <p class="card__desc">Led the engagement strategy across <strong>US Stocks</strong> and <strong>Credit Card Bill Payments</strong>, nudging users from one product into the next and unlocking a <strong>15% activation uplift</strong>.</p>
+              <p class="card__desc">Nudging users from US Stocks into card bill pay: <strong>+15%</strong> activation.</p>
               
               
             </div>
@@ -205,7 +189,7 @@
             <div class="card__copy">
               <p class="card__over mono">Zepto · Cafe</p>
               <h3 class="card__title">Zepto Cafe</h3>
-              <p class="card__desc">Worked on the Zepto Cafe revamp, boosting PiP-to-order conversion by <strong>3.23%</strong> and accelerating add-to-cart time by <strong>4%</strong> with a SKU-first design.</p>
+              <p class="card__desc">A SKU-first Cafe revamp: <strong>+3.23%</strong> PiP-to-order conversion.</p>
               
               
             </div>
@@ -216,7 +200,7 @@
             <div class="card__copy">
               <p class="card__over mono">Zepto · Web</p>
               <h3 class="card__title">Investor Relations Website</h3>
-              <p class="card__desc">Designed a responsive website, making it easy for investors to find key company updates and financials through a clean and easy-to-navigate layout.</p>
+              <p class="card__desc">A clean, responsive home for company updates and financials.</p>
               
               
             </div>
@@ -227,7 +211,7 @@
             <div class="card__copy">
               <p class="card__over mono">Zepto · Onboarding</p>
               <h3 class="card__title">Onboarding Revamp</h3>
-              <p class="card__desc">Redesigned Zepto’s onboarding flow to reduce friction for new users, addressing a <strong>~60% drop-off</strong> rate before homepage entry.</p>
+              <p class="card__desc">Fixing a <strong>~60%</strong> drop-off before users reached the homepage.</p>
               
               
             </div>
@@ -238,7 +222,7 @@
             <div class="card__copy">
               <p class="card__over mono">Zepto · Search</p>
               <h3 class="card__title">Theme Based Buying Experience</h3>
-              <p class="card__desc">Achieved <strong>+1.2–1.4% ATC</strong> lift across key categories through theme based experiments integrated on the search results page.</p>
+              <p class="card__desc">Themed search experiments lifting add-to-cart by <strong>+1.4%</strong>.</p>
               
               
             </div>
@@ -249,7 +233,7 @@
             <div class="card__copy">
               <p class="card__over mono">Zepto · Internal tools</p>
               <h3 class="card__title">CS Ticketing Tool</h3>
-              <p class="card__desc">Owned and shipped a customer service ticketing tool in <strong>10 days</strong>, replacing the third party customer support system with a workflow-optimized, agent-friendly internal platform.</p>
+              <p class="card__desc">An in-house support tool, designed and shipped in <strong>10 days</strong>.</p>
               
               
             </div>
