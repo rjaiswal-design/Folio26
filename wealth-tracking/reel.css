@@ -44,10 +44,45 @@ p, h1, h2, h3, figure, dl, dd, ol { margin: 0; }
 
 /* 1 · hero */
 .hero__bg {
-  position: absolute; inset: -6%;
+  position: absolute; inset: -6%; overflow: hidden;
+  transform: scale(calc(1 + var(--p, 0) * .12));   /* scroll zoom; the aurora drifts inside it */
+}
+/* the aurora: the gradient photo slowly pans, turns and breathes, and two soft lights drift
+   across it on their own longer cycles, so the motion never visibly repeats */
+.hero__bg i {
+  position: absolute; inset: -12%;
   background: url("assets/s01-bg.png") center / cover no-repeat;
-  filter: blur(22px) saturate(1.05);
-  transform: scale(calc(1 + var(--p, 0) * .12));
+  filter: blur(22px) saturate(1.1);
+  animation: aurora 26s ease-in-out infinite alternate;
+}
+.hero__bg i:nth-child(2), .hero__bg i:nth-child(3) {
+  inset: auto; width: 70vmax; height: 46vmax; border-radius: 50%; background: none; filter: blur(70px);
+  mix-blend-mode: screen; opacity: .55;
+}
+.hero__bg i:nth-child(2) {
+  left: 10%; top: 30%;
+  background: radial-gradient(closest-side, #2fd99b, transparent);
+  animation: drift-a 34s ease-in-out infinite alternate;
+}
+.hero__bg i:nth-child(3) {
+  right: -10%; top: -10%;
+  background: radial-gradient(closest-side, #0e8f86, transparent);
+  animation: drift-b 41s ease-in-out infinite alternate;
+}
+@keyframes aurora {
+  0%   { transform: translate(0, 0) rotate(0deg) scale(1); }
+  50%  { transform: translate(-4%, 3%) rotate(4deg) scale(1.08); }
+  100% { transform: translate(3%, -2%) rotate(-3deg) scale(1.04); }
+}
+@keyframes drift-a {
+  0%   { transform: translate(0, 0) scale(1); }
+  50%  { transform: translate(28vw, -14vh) scale(1.25); }
+  100% { transform: translate(8vw, 12vh) scale(.9); }
+}
+@keyframes drift-b {
+  0%   { transform: translate(0, 0) scale(1.1); }
+  50%  { transform: translate(-22vw, 20vh) scale(.85); }
+  100% { transform: translate(-6vw, 6vh) scale(1.2); }
 }
 .hero__bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(190deg, rgba(0, 0, 0, .45) 20%, rgba(0, 0, 0, 0) 85%), linear-gradient(to bottom, transparent 60%, var(--bg)); }
 .hero__copy {
@@ -203,6 +238,7 @@ p, h1, h2, h3, figure, dl, dd, ol { margin: 0; }
 
 @media (prefers-reduced-motion: reduce) {
   .hero__copy, .hero__phone, .hero__bg { transform: none !important; filter: none; opacity: 1; }
+  .hero__bg i { animation: none; }
   .hero__phone { transform: translate(-50%, 8%) !important; }
   [data-reveal] > * { transition: opacity 300ms ease; transform: none; }
   .deck-card { transform: none; filter: none; }

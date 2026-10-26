@@ -3,6 +3,11 @@
 // next one covers them; words light up; numbers count once.
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const scenes = [...document.querySelectorAll('[data-scene]')];
+// the hero aurora only needs to move while the hero is on screen
+const heroBg = document.querySelector('.hero__bg');
+if (heroBg) new IntersectionObserver(([e]) => {
+  heroBg.querySelectorAll('i').forEach((i) => { i.style.animationPlayState = e.isIntersecting ? 'running' : 'paused'; });
+}).observe(heroBg);
 const bar = document.querySelector('.progress');
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
