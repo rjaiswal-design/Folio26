@@ -80,7 +80,8 @@ function frame() {
   }
   for (const t of tracks) {
     // slide the strip so its last phone ends at the right edge as the scene finishes
-    const travel = Math.max(0, t.inner.scrollWidth - (innerWidth - t.inner.offsetLeft) + 48);
+    const win = t.inner.parentElement;
+    const travel = Math.max(0, t.inner.scrollWidth - (win.clientWidth - t.inner.offsetLeft) + 48);
     const p = reduce ? 0 : t.scene._p;
     t.inner.style.setProperty('--x', `${(-travel * p).toFixed(1)}px`);
     t.notes.forEach((shot, i) => {

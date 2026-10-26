@@ -89,11 +89,21 @@ p, h1, h2, h3, figure, dl, dd, ol { margin: 0; }
 
 /* 3 & 6 · pinned horizontal strips: copy on the left, phones gliding through (reel.js sets --x) */
 .before .stage, .equity .stage { display: flex; align-items: center; }
+.before .stage, .equity .stage { --copy-w: clamp(300px, 32vw, 520px); }
 .before__copy, .equity__copy {
-  position: relative; z-index: 2; flex: 0 0 clamp(300px, 34vw, 560px); padding-left: var(--pad); display: flex; flex-direction: column; gap: 22px;
+  position: relative; z-index: 2; flex: 0 0 auto; width: calc(var(--copy-w) + var(--pad)); padding-left: var(--pad); display: flex; flex-direction: column; gap: 22px;
+}
+.before .scene__title, .equity .scene__title { font-size: clamp(28px, 2.8vw, 52px); }
+/* the phones live in their own window right of the copy, so they never pass under the text;
+   they slide out of view through a soft fade at its left edge */
+.window {
+  position: absolute; top: 0; bottom: 0; right: 0; left: calc(var(--copy-w) + var(--pad) + clamp(24px, 3vw, 56px));
+  overflow: hidden;
+  -webkit-mask: linear-gradient(to right, transparent 0, #000 clamp(32px, 5vw, 96px));
+          mask: linear-gradient(to right, transparent 0, #000 clamp(32px, 5vw, 96px));
 }
 .track {
-  position: absolute; left: clamp(320px, 38vw, 640px); top: 50%; display: flex; gap: clamp(24px, 3vw, 56px); align-items: center;
+  position: absolute; left: clamp(32px, 5vw, 96px); top: 50%; display: flex; gap: clamp(24px, 3vw, 56px); align-items: center;
   transform: translate(var(--x, 0px), -50%); will-change: transform;
 }
 .shot { position: relative; flex: none; }
@@ -179,8 +189,10 @@ p, h1, h2, h3, figure, dl, dd, ol { margin: 0; }
 @media (max-width: 900px) {
   .before .stage, .equity .stage { flex-direction: column; align-items: stretch; justify-content: flex-start; padding-top: 12vh; }
   .before__copy, .equity__copy { flex: none; padding-right: var(--pad); }
-  .track { left: var(--pad); top: auto; bottom: 4vh; transform: translateX(var(--x, 0px)); }
-  .shot .phone { height: 46vh; }
+  .before__copy, .equity__copy { width: auto; }
+  .window { left: 0; top: auto; height: 46vh; bottom: 2vh; -webkit-mask: none; mask: none; }
+  .track { left: var(--pad); }
+  .shot .phone { height: 42vh; }
   .scale, .networth { grid-template-columns: 1fr; }
   .networth__phone { height: 70vh; justify-self: center; }
   .deck-card { grid-template-columns: 1fr; min-height: 0; }
