@@ -1,4 +1,4 @@
-"""Assemble wealth-tracking/index.html from the slide fragments in slides/ (in number order).
+"""Assemble wealth-tracking/deck.html (the full 31-slide deck) from the slide fragments in slides/ (in number order).
 
 Run after adding or editing a slide:  python3 wealth-tracking/build.py
 Images whose files don't exist yet (phone exports still to come) are left out, so the page
@@ -48,5 +48,5 @@ page = f"""<!doctype html>
 </body>
 </html>
 """
-(ROOT / "index.html").write_text(page)
-print(f"built index.html from {len(slides)} slides:", ", ".join(p.stem for p in slides))
+(ROOT / "deck.html").write_text(page)
+print(f"built deck.html from {len(slides)} slides:", ", ".join(p.stem for p in slides))
