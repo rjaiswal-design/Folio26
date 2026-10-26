@@ -139,6 +139,7 @@ document.querySelectorAll('.work [data-scramble]').forEach((el) => revealIO.obse
 
 /* ───────── About: the journey (see journey.js) ───────── */
 import('./journey.js');
+import('./work.js');
 
 /* ───────── Contact: "Let's [face] Talk" comes together once, on the way in ───────── */
 const contact = document.querySelector('.contact');
