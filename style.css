@@ -363,14 +363,9 @@ a:focus-visible, button:focus-visible { outline: none; }
 /* ═════════════════════════ FOLD 02 · SELECTED WORK ═════════════════════════ */
 /* see-through: the darkening from the dotted photo into near-black is a gradient drawn in
    the fixed WebGL layer, tracking this section's top edge (hero.js). Hairlines run through
-   the marquee; the project lists themselves have none, like the pxpush journal. */
+   the marquee; the project cards sit on the dark page below it. */
 .work { position: relative; z-index: 1; }
 
-/* every row in this section sits on the same three columns as the hero's hairlines */
-.wl-link {
-  position: relative;
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
-}
 .cell { padding-left: var(--gutter); padding-right: var(--gutter); min-width: 0; }
 .cell--1 { grid-column: 1; padding-left: var(--pad); }
 .cell--2 { grid-column: 2; }
@@ -423,99 +418,98 @@ a:focus-visible, button:focus-visible { outline: none; }
 @keyframes marquee { to { transform: translateX(-50%); } }
 
 
-/* ───────── Project list, journal-style (pxpush.com/journal) ─────────
-   number · title · description on the three columns, a hairline between rows, and the
-   cover revealed in a cursor-following preview on hover (main.js). */
-.worklist { list-style: none; margin: 0; padding: 0; }
-.wl-row { border-top: 1px solid var(--line); }
-.wl-row:last-child { border-bottom: 1px solid var(--line); }
-.wl-link {
-  align-items: start;
-  padding-top: clamp(20px, 1.8vw, 28px); padding-bottom: clamp(36px, 3.4vw, 56px);
-  color: inherit; text-decoration: none;
+/* ───────── Selected work: cards (after dharmeshnayak.com) ─────────
+   One featured card per company, then a two-column masonry. Dark cards; on hover a
+   company-coloured wash fades in with a dotted halo that follows the pointer (main.js sets
+   --gx/--gy), the visual lifts a touch and the case-study pill appears. */
+.bento {
+  --card-r: clamp(24px, 2.4vw, 40px);
+  max-width: 1280px; margin: 0 auto; padding: 0 var(--pad);
+  columns: 2; column-gap: clamp(16px, 1.6vw, 24px);
 }
-.wl-meta { display: flex; align-items: center; gap: clamp(14px, 2vw, 28px); color: var(--fg-dim); padding-top: .55em; }
-.wl-meta .no { opacity: .5; }
-.dot { width: 10px; height: 10px; background: var(--fg); opacity: .4; transition: background-color .2s ease, opacity .2s ease, box-shadow .2s ease; }
-.wl-title {
-  margin: 0;
-  font-weight: 500; font-stretch: 100%; font-variation-settings: "wdth" 100;
-  font-size: clamp(26px, 2.6vw, 46px); line-height: 1.04; letter-spacing: -0.02em;
-  color: color-mix(in srgb, var(--fg) 78%, transparent);
-  transition: color .2s ease;
-  text-wrap: balance;
+.card {
+  --brand-a: #0b3d2b; --brand-b: #1d8f63; --brand-dot: #3ee0a1;   /* INDmoney greens */
+  position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column;
+  break-inside: avoid; margin: 0 0 clamp(16px, 1.6vw, 24px);
+  border-radius: var(--card-r); background: #141414; color: var(--fg); text-decoration: none;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .05);
+  transition: transform 160ms var(--ease-out);
 }
-.wl-arrow {
-  display: inline-block; margin-left: .25em; font-size: .7em; vertical-align: .15em;
-  transition: transform .25s var(--ease-out);
-}
-.wl-side { display: flex; flex-direction: column; gap: 14px; padding-top: .55em; }
-.wl-desc {
-  margin: 0; font-family: var(--mono); font-size: clamp(11.5px, .82vw, 14px); line-height: 1.55;
-  color: var(--fg-dim);
-}
-.wl-desc strong { color: var(--fg); font-weight: 500; }
-.wl-stats { margin: 0; font-size: 10.5px; color: color-mix(in srgb, var(--fg) 45%, transparent); letter-spacing: .06em; }
-@media (hover: hover) and (pointer: fine) {
-  .wl-row:hover .wl-title { color: var(--fg); }
-  .wl-row:hover .dot { background: var(--accent); opacity: 1; box-shadow: 0 0 12px var(--accent); }
-  .wl-row:hover .wl-arrow { transform: translate(3px, -3px); }
-}
-.wl-link.is-linked:focus-visible .wl-title { color: var(--fg); text-decoration: underline; text-underline-offset: .12em; }
+.card[data-brand="zep"] { --brand-a: #2a0c55; --brand-b: #6b2bd6; --brand-dot: #b98cff; }   /* Zepto purples */
+.card--feature { column-span: all; flex-direction: row; align-items: stretch; height: clamp(380px, 34vw, 480px); }
+.card.is-linked { cursor: pointer; }
+.card.is-linked:active { transform: scale(0.99); }
+.card:focus-visible { outline: 2px solid var(--brand-dot); outline-offset: 4px; }
 
-/* hover reveal, as on pxpush.com/journal: each row owns one card, sized 20vw × 25vw and sat
-   behind the row's text in the first column. main.js moves it after the cursor (lerp .08),
-   tilts and brightens it with horizontal mouse speed. In: card .6 → 1, image 1.4 → 1 over
-   .6s expo-out; out: the reverse in .4s, so one visual hands over to the next. */
-.wl-row { position: relative; isolation: isolate; }
-.wl-row.is-hover { z-index: 3; }
-.hover-reveal {
-  position: absolute; left: 0; top: 0; z-index: -1; pointer-events: none;
-  width: 20vw; height: 25vw;
-  transform-origin: 0% 50%;
-  will-change: transform, filter;
+/* the hover wash: a brand gradient, a dotted halo around the pointer and a soft glow */
+.card__wash {
+  position: absolute; inset: 0; z-index: -1; opacity: 0; pointer-events: none;
+  background:
+    radial-gradient(420px circle at var(--gx, 70%) var(--gy, 40%), color-mix(in srgb, var(--brand-b) 55%, transparent), transparent 70%),
+    linear-gradient(150deg, var(--brand-a) 0%, #141414 75%);
+  transition: opacity 400ms ease;
 }
-.hover-reveal__inner {
-  width: 100%; height: 100%; border-radius: 4px; overflow: hidden;
-  transform: scale(.6); opacity: 0;
-  transition: transform .4s var(--ease-expo), opacity .4s var(--ease-expo);
+.card__wash::after {
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(circle, var(--brand-dot) 0 1.2px, transparent 1.6px) 0 0 / 14px 14px;
+  opacity: .32;
+  -webkit-mask: radial-gradient(260px circle at var(--gx, 70%) var(--gy, 40%), #000, transparent 75%);
+          mask: radial-gradient(260px circle at var(--gx, 70%) var(--gy, 40%), #000, transparent 75%);
 }
-.hover-reveal__img { width: 100%; height: 100%; transform: scale(1.4); transition: transform .4s var(--ease-expo); }
-.hover-reveal.is-on .hover-reveal__inner { transform: scale(1); opacity: 1; transition-duration: .6s; }
-.hover-reveal.is-on .hover-reveal__img { transform: scale(1); transition-duration: .6s; }
-.hover-reveal .cover { width: 100%; height: 100%; border: 0; }
-
-/* "View project" pill: follows the cursor over rows that open a case study (main.js).
-   The round ↗ sits on the cursor point; the label trails to its right. */
-.view-cta {
-  position: fixed; left: 0; top: 0; z-index: 60; pointer-events: none;
-  display: flex; align-items: center; gap: 8px;
-  will-change: transform;
-}
-.view-cta__dot, .view-cta__label {
-  transition: opacity .25s var(--ease-out), transform .35s var(--ease-expo);
-  opacity: 0;
-}
-.view-cta__dot {
-  display: grid; place-items: center; flex: none;
-  width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%;
-  background: rgba(15, 17, 17, .55); color: var(--fg); font-size: 14px;
-  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14);
-  transform: scale(.4);
-}
-.view-cta__label {
-  margin-top: -22px; padding: 0 14px; height: 44px; line-height: 44px; border-radius: 6px;
-  background: rgba(15, 17, 17, .55); color: var(--fg); font-size: 12px; letter-spacing: .1em;
-  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14);
-  transform: translateX(-8px);
-}
-.view-cta.is-on .view-cta__dot, .view-cta.is-on .view-cta__label { opacity: 1; transform: none; }
-.view-cta.is-on .view-cta__label { transition-delay: .05s; }
 @media (hover: hover) and (pointer: fine) {
-  .wl-link.is-linked { cursor: none; }
+  .card:hover .card__wash { opacity: 1; }
+  .card:hover .card__media { transform: translateY(-6px); }
+  .card:hover .card__cta { opacity: 1; transform: none; }
 }
+
+.card__copy { position: relative; display: flex; flex-direction: column; gap: 12px; padding: clamp(28px, 3vw, 48px); flex: 1 1 auto; min-width: 0; }
+.card--feature .card__copy { flex: 1 1 55%; }
+.card__over { margin: 0; color: rgba(255, 255, 255, .45); font-size: clamp(11px, .8vw, 13px); letter-spacing: .14em; text-transform: uppercase; }
+.card__title {
+  margin: 0; font-family: var(--display); font-weight: 500; font-stretch: 100%; font-variation-settings: "wdth" 100;
+  font-size: clamp(28px, 2.6vw, 44px); line-height: 1.05; letter-spacing: -0.02em;
+}
+.card--feature .card__title { font-size: clamp(34px, 3.4vw, 56px); }
+.card__desc {
+  margin: 0; max-width: 34em; color: rgba(255, 255, 255, .6);
+  font-family: var(--mono); font-size: clamp(12px, .95vw, 15px); line-height: 1.65;
+}
+.card__desc strong { color: var(--fg); font-weight: 500; }
+.card__stats { margin: 4px 0 0; color: rgba(255, 255, 255, .38); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; line-height: 1.6; }
+.card__cta {
+  align-self: flex-start; margin-top: auto; display: inline-flex; align-items: center; gap: 10px;
+  padding: 14px 22px; border-radius: 999px; background: rgba(255, 255, 255, .1);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  font-size: 15px; color: var(--fg);
+  opacity: 0; transform: translateY(6px);
+  transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out);
+}
+.card--feature .card__cta { margin-top: auto; }
+
+/* the visual: a product shot rising from the bottom edge, or the project's headline number */
+.card__media {
+  position: relative; display: flex; justify-content: center; align-items: flex-end;
+  padding: 0 clamp(28px, 3vw, 48px);
+  transition: transform 600ms var(--ease-out);
+}
+.card--feature .card__media { flex: 0 0 42%; align-items: flex-start; padding: clamp(32px, 3.4vw, 52px) clamp(28px, 3vw, 48px) 0; }   /* the phone runs off the bottom edge */
+.card--feature .card__media img { width: min(100%, 330px); }
+.card__media img {
+  display: block; width: min(100%, 300px); height: auto; margin-bottom: -2px;
+  filter: drop-shadow(0 30px 60px rgba(0, 0, 0, .5));
+}
+.card__media--metric {
+  flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 10px;
+  padding-bottom: clamp(28px, 3vw, 48px); padding-top: clamp(24px, 3vw, 56px);
+}
+.card__metric {
+  font-family: var(--display); font-weight: 800; font-stretch: 125%; font-variation-settings: "wdth" 125;
+  font-size: clamp(56px, 6.4vw, 108px); line-height: .9; letter-spacing: -0.02em; text-transform: uppercase;
+  background: linear-gradient(160deg, #fff 30%, var(--brand-dot)); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.card__metric-label { color: rgba(255, 255, 255, .4); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; }
+/* alternate heights so the masonry interleaves */
+.bento .card:nth-child(even):not(.card--feature) .card__media--metric { padding-top: clamp(56px, 7vw, 120px); }
 
 /* buttons: quiet outline, fill on hover, press feedback */
 .btn {
@@ -576,7 +570,7 @@ a:focus-visible, button:focus-visible { outline: none; }
 /* ───────── Group headings + closing link ───────── */
 .wl-group__title {
   display: flex; justify-content: space-between; align-items: baseline;
-  margin: 0; padding: clamp(56px, 6vw, 104px) var(--pad) clamp(16px, 1.4vw, 22px);
+  max-width: 1280px; margin: 0 auto; padding: clamp(56px, 6vw, 104px) var(--pad) clamp(16px, 1.4vw, 22px);
   color: var(--fg-dim); font-size: clamp(11px, .8vw, 13px); letter-spacing: .14em;
 }
 .wl-group:first-of-type .wl-group__title { padding-top: clamp(36px, 3.6vw, 64px); }
@@ -826,13 +820,12 @@ body.on-paper .bar--top { --fg: var(--ink, #151515); color: #151515; }
 /* ───────── Responsive ───────── */
 @media (max-width: 900px) {
 
-  .wl-link { grid-template-columns: 1fr; }
   .about { grid-template-columns: 1fr; row-gap: clamp(48px, 10vw, 80px); overflow-x: clip; }
   .about__media { position: relative; top: 0; width: min(80%, 440px); padding-left: var(--pad) !important; }
   .cell, .cell--1, .cell--2, .cell--3, .cell--23 { grid-column: 1; padding-left: var(--pad); padding-right: var(--pad); }
-  .wl-link { row-gap: 12px; }
-  .wl-meta, .wl-side { padding-top: 0; }
-  .hover-reveal, .view-cta { display: none; }
+  .bento { columns: 1; }
+  .card--feature { flex-direction: column; }
+  .card__cta { opacity: 1; transform: none; }
   /* phones: LET'S above the collage, TALK below it */
   .contact__stage { flex-direction: column; justify-content: center; gap: 2vh; }
   .contact__face { height: min(66cqh, 74vw); }
@@ -853,6 +846,6 @@ body.on-paper .bar--top { --fg: var(--ink, #151515); color: #151515; }
   .marquee__track { animation: none; }
   .w > span, .about [data-reveal] { transition: none; }
   .contact__word { transition: none; transform: none; opacity: 1; }
-  .hover-reveal__inner, .hover-reveal__img { transition: none; }
+  .card__media, .card__cta { transition: none; }
   .about__media { transform: none; }
 }

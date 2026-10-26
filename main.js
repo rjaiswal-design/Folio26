@@ -107,90 +107,23 @@ startHero({
   },
 });
 
-/* ───────── Selected work: hover reveal, as on pxpush.com/journal ─────────
-   Each row owns a card (built from its <template>). While hovered it is moved every frame:
-     x = −2vw + (|mouseX − rowLeft| − cardW/2) / 5     → stays in the first column, drifts a little
-     y = |mouseY − rowTop| − cardH/2                   → centred on the cursor's height
-     rotation  = horizontal mouse speed (0–100px/frame) mapped onto ±60° over 0–175, its sign
-                 set by the direction of travel and whether the row is in the top or bottom half
-     brightness = speed mapped 1 → 8
-   all eased toward their targets by 8% a frame (the wobble). The values are shared between
-   rows, so the motion carries over as the cursor crosses from one row to the next. */
+/* ───────── Selected work: cards ─────────
+   A soft glow follows the pointer across each card (eased, so it trails a little). Only on
+   devices that really hover; touch gets the static card. */
 if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const mouse = { x: 0, y: 0 };
-  let prev = { x: 0, y: 0 };
-  addEventListener('mousemove', (e) => { mouse.x = e.clientX; mouse.y = e.clientY; }, { passive: true });
-  const lerp = (a, b, n) => a + (b - a) * n;
-  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-  const map = (v, a, b, c, d) => c + ((v - a) * (d - c)) / (b - a);
-  const anim = { tx: 0, ty: 0, rot: 0, bri: 1 };
-
-  // rows with a case study get a "View project" pill that stands in for the cursor
-  const cta = document.createElement('div');
-  cta.className = 'view-cta mono';
-  cta.setAttribute('aria-hidden', 'true');
-  cta.innerHTML = '<span class="view-cta__dot">↗</span><span class="view-cta__label">View project</span>';
-  document.body.appendChild(cta);
-  const ctaPos = { x: 0, y: 0 };
-
-  document.querySelectorAll('.wl-row').forEach((row) => {
-    const tpl = row.querySelector('template.wl-cover');
-    if (!tpl) return;
-    const reveal = document.createElement('div');
-    reveal.className = 'hover-reveal';
-    reveal.setAttribute('aria-hidden', 'true');
-    reveal.innerHTML = '<div class="hover-reveal__inner"><div class="hover-reveal__img"></div></div>';
-    reveal.querySelector('.hover-reveal__img').appendChild(tpl.content.cloneNode(true));
-    row.appendChild(reveal);
-
-    const linked = row.querySelector('.wl-link.is-linked');
-    let raf = null, first = true, area = 'down';
-    const render = () => {
-      const b = row.getBoundingClientRect();
-      const rw = reveal.offsetWidth, rh = reveal.offsetHeight;
-      if (first) area = b.top + b.height / 2 <= innerHeight / 2 ? 'up' : 'down';
-      const dx = mouse.x - prev.x;
-      const speed = clamp(Math.abs(dx), 0, 100);
-      prev = { x: mouse.x, y: mouse.y };
-      const tx = -innerWidth * 0.02 + (Math.abs(mouse.x - b.left) - rw / 2) / 5;
-      const ty = Math.abs(mouse.y - b.top) - rh / 2;
-      const swing = dx < 0 ? (area === 'up' ? 60 : -60) : (area === 'up' ? -60 : 60);
-      const rot = first || still ? 0 : map(speed, 0, 175, 0, swing);
-      const bri = first || still ? 1 : map(speed, 0, 100, 1, 8);
-      if (first) { Object.assign(anim, { tx, ty, rot, bri }); first = false; }
-      else {
-        anim.tx = lerp(anim.tx, tx, 0.08); anim.ty = lerp(anim.ty, ty, 0.08);
-        anim.rot = lerp(anim.rot, rot, 0.08); anim.bri = lerp(anim.bri, bri, 0.08);
-      }
-      reveal.style.transform = `translate(${anim.tx.toFixed(2)}px, ${anim.ty.toFixed(2)}px) rotate(${anim.rot.toFixed(2)}deg)`;
-      reveal.style.filter = `brightness(${anim.bri.toFixed(3)})`;
-      if (linked) {
-        ctaPos.x = lerp(ctaPos.x, mouse.x, still ? 1 : 0.35); ctaPos.y = lerp(ctaPos.y, mouse.y, still ? 1 : 0.35);
-        cta.style.transform = `translate(${ctaPos.x.toFixed(1)}px, ${ctaPos.y.toFixed(1)}px)`;
-      }
-      raf = requestAnimationFrame(render);
+  document.querySelectorAll('.card').forEach((card) => {
+    let raf = 0, tx = 0.7, ty = 0.4, x = 0.7, y = 0.4;
+    const tick = () => {
+      x += (tx - x) * 0.16; y += (ty - y) * 0.16;
+      card.style.setProperty('--gx', `${(x * 100).toFixed(2)}%`);
+      card.style.setProperty('--gy', `${(y * 100).toFixed(2)}%`);
+      raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.001 ? requestAnimationFrame(tick) : 0;
     };
-    const enter = () => {
-      first = true; prev = { x: mouse.x, y: mouse.y };
-      row.classList.add('is-hover');
-      reveal.classList.add('is-on');
-      if (linked) {
-        Object.assign(ctaPos, mouse);
-        cta.style.transform = `translate(${mouse.x}px, ${mouse.y}px)`;
-        cta.classList.add('is-on');
-      }
-      if (!raf) raf = requestAnimationFrame(render);
-    };
-    const leave = () => {
-      row.classList.remove('is-hover');
-      reveal.classList.remove('is-on');
-      if (linked) cta.classList.remove('is-on');
-      cancelAnimationFrame(raf); raf = null;
-    };
-    row.addEventListener('mouseenter', enter);
-    row.addEventListener('mouseleave', leave);
-    row.addEventListener('click', leave);
+    card.addEventListener('pointermove', (e) => {
+      const r = card.getBoundingClientRect();
+      tx = (e.clientX - r.left) / r.width; ty = (e.clientY - r.top) / r.height;
+      if (!raf) raf = requestAnimationFrame(tick);
+    });
   });
 }
 

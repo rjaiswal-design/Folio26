@@ -136,183 +136,128 @@
         </div>
       </div>
 
-      <!-- journal-style lists (pxpush.com/journal): number · title · description, hover reveals the cover.
-           To use real covers, replace a .cover in a row's <template> with <img src="assets/work/….jpg" alt="…"> -->
       <div class="wl-group">
         <p class="wl-group__title mono"><span>Recent work at INDmoney</span><span class="wl-group__count">05</span></p>
-        <ol class="worklist">
-        <li class="wl-row">
-          <a class="wl-link is-linked" href="wealth-tracking/">
-            <div class="cell cell--1 wl-meta mono"><i class="dot"></i><span class="no">Nº001</span></div>
-            <h3 class="cell cell--2 wl-title">Wealth Tracking<span class="wl-arrow" aria-hidden="true">↗</span></h3>
-            <div class="cell cell--3 wl-side">
-              <p class="wl-desc">Redesigned 8 <strong>wealth-tracking</strong> experiences across Savings, Equity, US Stocks, etc., helping users track their net worth, investments, liabilities, and portfolio insights in one place. The Equity tracking revamp alone drove <strong>+243% MAU</strong> growth (78K → 268K) and <strong>+53%</strong> visits/user.</p>
-              <p class="wl-stats mono">8 trackers · ~4L savings users · 2× engagement</p>
+        <div class="bento">
+          <a class="card card--feature is-linked" data-brand="ind" href="wealth-tracking/">
+            <span class="card__wash" aria-hidden="true"></span>
+            <div class="card__copy">
+              <p class="card__over mono">INDmoney · Wealth</p>
+              <h3 class="card__title">Wealth Tracking</h3>
+              <p class="card__desc">Redesigned 8 <strong>wealth-tracking</strong> experiences across Savings, Equity, US Stocks, etc., helping users track their net worth, investments, liabilities, and portfolio insights in one place. The Equity tracking revamp alone drove <strong>+243% MAU</strong> growth (78K → 268K) and <strong>+53%</strong> visits/user.</p>
+              <p class="card__stats mono">8 trackers · ~4L savings users · 2× engagement</p>
+              <span class="card__cta">Read case study <span aria-hidden="true">→</span></span>
             </div>
+            <div class="card__media"><img src="wealth-tracking/assets/s10-iphone@2x.png" alt="Wealth Tracking on INDmoney" loading="lazy" decoding="async" /></div>
           </a>
-          <template class="wl-cover">
-            <div class="cover">
-              <div class="cover__phone"><span></span><span></span><span></span><span></span><span></span></div>
-              <p class="cover__label mono">~30% active · 2× prior</p>
-              <p class="cover__metric">2×</p>
+          <article class="card" data-brand="ind">
+            <span class="card__wash" aria-hidden="true"></span>
+            <div class="card__copy">
+              <p class="card__over mono">INDmoney · Lending</p>
+              <h3 class="card__title">Insta Cash</h3>
+              <p class="card__desc">Revamped mini app with cohort-customised views, contributing to highest-ever quarterly disbursals of <strong>~$52M</strong> (₹441 Cr).</p>
+              <p class="card__stats mono">₹441 Cr instacash / qtr · ₹181 Cr instaplus / qtr · +61% monthly volume</p>
+              
             </div>
-          </template>
-        </li>
-        <li class="wl-row">
-          <div class="wl-link">
-            <div class="cell cell--1 wl-meta mono"><i class="dot"></i><span class="no">Nº002</span></div>
-            <h3 class="cell cell--2 wl-title">Insta Cash</h3>
-            <div class="cell cell--3 wl-side">
-              <p class="wl-desc">Revamped mini app with cohort-customised views, contributing to highest-ever quarterly disbursals of <strong>~$52M</strong> (₹441 Cr).</p>
-              <p class="wl-stats mono">₹441 Cr instacash / qtr · ₹181 Cr instaplus / qtr · +61% monthly volume</p>
+            <div class="card__media card__media--metric" aria-hidden="true"><span class="card__metric">₹441 Cr</span><span class="card__metric-label mono">Lending · Record quarter</span></div>
+          </article>
+          <article class="card" data-brand="ind">
+            <span class="card__wash" aria-hidden="true"></span>
+            <div class="card__copy">
+              <p class="card__over mono">INDmoney · Tax</p>
+              <h3 class="card__title">Tax Filing</h3>
+              <p class="card__desc">A guided tax filing platform helping users file their ITR seamlessly with automated data imports, expert support and real-time validation.</p>
+              <p class="card__stats mono">10K+ filed by d15 · 33K+ prefills · 54K+ impressions</p>
+              
             </div>
-          </div>
-          <template class="wl-cover">
-            <div class="cover">
-              <div class="cover__phone"><span></span><span></span><span></span><span></span><span></span></div>
-              <p class="cover__label mono">Lending · Record quarter</p>
-              <p class="cover__metric">₹441 Cr</p>
+            <div class="card__media card__media--metric" aria-hidden="true"><span class="card__metric">10K+</span><span class="card__metric-label mono">ITR · FY 25–26</span></div>
+          </article>
+          <article class="card" data-brand="ind">
+            <span class="card__wash" aria-hidden="true"></span>
+            <div class="card__copy">
+              <p class="card__over mono">INDmoney · Social investing</p>
+              <h3 class="card__title">INDsocial</h3>
+              <p class="card__desc">INDmoney’s social investing platform where users discover investment content, share portfolio performance and market insights. Reached <strong>452K+ feed viewers by D30</strong>.</p>
+              <p class="card__stats mono">452K+ feed viewers, d30 · 0 → 1 scope · Social format</p>
+              
             </div>
-          </template>
-        </li>
-        <li class="wl-row">
-          <div class="wl-link">
-            <div class="cell cell--1 wl-meta mono"><i class="dot"></i><span class="no">Nº003</span></div>
-            <h3 class="cell cell--2 wl-title">Tax Filing</h3>
-            <div class="cell cell--3 wl-side">
-              <p class="wl-desc">A guided tax filing platform helping users file their ITR seamlessly with automated data imports, expert support and real-time validation.</p>
-              <p class="wl-stats mono">10K+ filed by d15 · 33K+ prefills · 54K+ impressions</p>
+            <div class="card__media card__media--metric" aria-hidden="true"><span class="card__metric">452K+</span><span class="card__metric-label mono">Social investing · D30</span></div>
+          </article>
+          <article class="card" data-brand="ind">
+            <span class="card__wash" aria-hidden="true"></span>
+            <div class="card__copy">
+              <p class="card__over mono">INDmoney · Growth</p>
+              <h3 class="card__title">Cross-product Engagement</h3>
+              <p class="card__desc">Led the engagement strategy across <strong>US Stocks</strong> and <strong>Credit Card Bill Payments</strong>, nudging users from one product into the next and unlocking a <strong>15% activation uplift</strong>.</p>
+              
+              
             </div>
-          </div>
-          <template class="wl-cover">
-            <div class="cover">
-              <div class="cover__phone"><span></span><span></span><span></span><span></span><span></span></div>
-              <p class="cover__label mono">ITR · FY 25–26</p>
-              <p class="cover__metric">10K+</p>
-            </div>
-          </template>
-        </li>
-        <li class="wl-row">
-          <div class="wl-link">
-            <div class="cell cell--1 wl-meta mono"><i class="dot"></i><span class="no">Nº004</span></div>
-            <h3 class="cell cell--2 wl-title">INDsocial</h3>
-            <div class="cell cell--3 wl-side">
-              <p class="wl-desc">INDmoney’s social investing platform where users discover investment content, share portfolio performance and market insights. Reached <strong>452K+ feed viewers by D30</strong>.</p>
-              <p class="wl-stats mono">452K+ feed viewers, d30 · 0 → 1 scope · Social format</p>
-            </div>
-          </div>
-          <template class="wl-cover">
-            <div class="cover">
-              <div class="cover__phone"><span></span><span></span><span></span><span></span><span></span></div>
-              <p class="cover__label mono">Social investing · D30</p>
-              <p class="cover__metric">452K+</p>
-            </div>
-          </template>
-        </li>
-        <li class="wl-row">
-          <div class="wl-link">
-            <div class="cell cell--1 wl-meta mono"><i class="dot"></i><span class="no">Nº005</span></div>
-            <h3 class="cell cell--2 wl-title">Cross-product Engagement</h3>
-            <div class="cell cell--3 wl-side">
-              <p class="wl-desc">Led the engagement strategy across <strong>US Stocks</strong> and <strong>Credit Card Bill Payments</strong>, nudging users from one product into the next and unlocking a <strong>15% activation uplift</strong>.</p>
-            </div>
-          </div>
-          <template class="wl-cover">
-            <div class="cover">
-              <div class="cover__phone"><span></span><span></span><span></span><span></span><span></span></div>
-              <p class="cover__label mono">US Stocks × Card bill pay</p>
-              <p class="cover__metric">+15%</p>
-            </div>
-          </template>
-        </li>
-        </ol>
+            <div class="card__media card__media--metric" aria-hidden="true"><span class="card__metric">+15%</span><span class="card__metric-label mono">US Stocks × Card bill pay</span></div>
+          </article>
+        </div>
       </div>
 
       <div class="wl-group">
         <p class="wl-group__title mono"><span>Previous work at Zepto</span><span class="wl-group__count">05</span></p>
-        <ol class="worklist">
-        <li class="wl-row">
-          <div class="wl-link">
-            <div class="cell cell--1 wl-meta mono"><i class="dot"></i><span class="no">Nº001</span></div>
-            <h3 class="cell cell--2 wl-title">Zepto Cafe</h3>
-            <div class="cell cell--3 wl-side">
-              <p class="wl-desc">Worked on the Zepto Cafe revamp, boosting PiP-to-order conversion by <strong>3.23%</strong> and accelerating add-to-cart time by <strong>4%</strong> with a SKU-first design.</p>
+        <div class="bento">
+          <article class="card card--feature" data-brand="zep">
+            <span class="card__wash" aria-hidden="true"></span>
+            <div class="card__copy">
+              <p class="card__over mono">Zepto · Cafe</p>
+              <h3 class="card__title">Zepto Cafe</h3>
+              <p class="card__desc">Worked on the Zepto Cafe revamp, boosting PiP-to-order conversion by <strong>3.23%</strong> and accelerating add-to-cart time by <strong>4%</strong> with a SKU-first design.</p>
+              
+              
             </div>
-          </div>
-          <template class="wl-cover">
-            <div class="cover">
-              <div class="cover__phone"><span></span><span></span><span></span><span></span><span></span></div>
-              <p class="cover__label mono">Cafe · SKU-first</p>
-              <p class="cover__metric">+3.23%</p>
+            <div class="card__media card__media--metric" aria-hidden="true"><span class="card__metric">+3.23%</span><span class="card__metric-label mono">Cafe · SKU-first</span></div>
+          </article>
+          <article class="card" data-brand="zep">
+            <span class="card__wash" aria-hidden="true"></span>
+            <div class="card__copy">
+              <p class="card__over mono">Zepto · Web</p>
+              <h3 class="card__title">Investor Relations Website</h3>
+              <p class="card__desc">Designed a responsive website, making it easy for investors to find key company updates and financials through a clean and easy-to-navigate layout.</p>
+              
+              
             </div>
-          </template>
-        </li>
-        <li class="wl-row">
-          <div class="wl-link">
-            <div class="cell cell--1 wl-meta mono"><i class="dot"></i><span class="no">Nº002</span></div>
-            <h3 class="cell cell--2 wl-title">Investor Relations Website</h3>
-            <div class="cell cell--3 wl-side">
-              <p class="wl-desc">Designed a responsive website, making it easy for investors to find key company updates and financials through a clean and easy-to-navigate layout.</p>
+            <div class="card__media card__media--metric" aria-hidden="true"><span class="card__metric">IR</span><span class="card__metric-label mono">Investor relations · Web</span></div>
+          </article>
+          <article class="card" data-brand="zep">
+            <span class="card__wash" aria-hidden="true"></span>
+            <div class="card__copy">
+              <p class="card__over mono">Zepto · Onboarding</p>
+              <h3 class="card__title">Onboarding Revamp</h3>
+              <p class="card__desc">Redesigned Zepto’s onboarding flow to reduce friction for new users, addressing a <strong>~60% drop-off</strong> rate before homepage entry.</p>
+              
+              
             </div>
-          </div>
-          <template class="wl-cover">
-            <div class="cover">
-              <div class="cover__phone"><span></span><span></span><span></span><span></span><span></span></div>
-              <p class="cover__label mono">Investor relations · Web</p>
-              <p class="cover__metric">IR</p>
+            <div class="card__media card__media--metric" aria-hidden="true"><span class="card__metric">~60%</span><span class="card__metric-label mono">Onboarding · Drop-off</span></div>
+          </article>
+          <article class="card" data-brand="zep">
+            <span class="card__wash" aria-hidden="true"></span>
+            <div class="card__copy">
+              <p class="card__over mono">Zepto · Search</p>
+              <h3 class="card__title">Theme Based Buying Experience</h3>
+              <p class="card__desc">Achieved <strong>+1.2–1.4% ATC</strong> lift across key categories through theme based experiments integrated on the search results page.</p>
+              
+              
             </div>
-          </template>
-        </li>
-        <li class="wl-row">
-          <div class="wl-link">
-            <div class="cell cell--1 wl-meta mono"><i class="dot"></i><span class="no">Nº003</span></div>
-            <h3 class="cell cell--2 wl-title">Onboarding Revamp</h3>
-            <div class="cell cell--3 wl-side">
-              <p class="wl-desc">Redesigned Zepto’s onboarding flow to reduce friction for new users, addressing a <strong>~60% drop-off</strong> rate before homepage entry.</p>
+            <div class="card__media card__media--metric" aria-hidden="true"><span class="card__metric">+1.4%</span><span class="card__metric-label mono">Search · ATC lift</span></div>
+          </article>
+          <article class="card" data-brand="zep">
+            <span class="card__wash" aria-hidden="true"></span>
+            <div class="card__copy">
+              <p class="card__over mono">Zepto · Internal tools</p>
+              <h3 class="card__title">CS Ticketing Tool</h3>
+              <p class="card__desc">Owned and shipped a customer service ticketing tool in <strong>10 days</strong>, replacing the third party customer support system with a workflow-optimized, agent-friendly internal platform.</p>
+              
+              
             </div>
-          </div>
-          <template class="wl-cover">
-            <div class="cover">
-              <div class="cover__phone"><span></span><span></span><span></span><span></span><span></span></div>
-              <p class="cover__label mono">Onboarding · Drop-off</p>
-              <p class="cover__metric">~60%</p>
-            </div>
-          </template>
-        </li>
-        <li class="wl-row">
-          <div class="wl-link">
-            <div class="cell cell--1 wl-meta mono"><i class="dot"></i><span class="no">Nº004</span></div>
-            <h3 class="cell cell--2 wl-title">Theme Based Buying Experience</h3>
-            <div class="cell cell--3 wl-side">
-              <p class="wl-desc">Achieved <strong>+1.2–1.4% ATC</strong> lift across key categories through theme based experiments integrated on the search results page.</p>
-            </div>
-          </div>
-          <template class="wl-cover">
-            <div class="cover">
-              <div class="cover__phone"><span></span><span></span><span></span><span></span><span></span></div>
-              <p class="cover__label mono">Search · ATC lift</p>
-              <p class="cover__metric">+1.4%</p>
-            </div>
-          </template>
-        </li>
-        <li class="wl-row">
-          <div class="wl-link">
-            <div class="cell cell--1 wl-meta mono"><i class="dot"></i><span class="no">Nº005</span></div>
-            <h3 class="cell cell--2 wl-title">CS Ticketing Tool</h3>
-            <div class="cell cell--3 wl-side">
-              <p class="wl-desc">Owned and shipped a customer service ticketing tool in <strong>10 days</strong>, replacing the third party customer support system with a workflow-optimized, agent-friendly internal platform.</p>
-            </div>
-          </div>
-          <template class="wl-cover">
-            <div class="cover">
-              <div class="cover__phone"><span></span><span></span><span></span><span></span><span></span></div>
-              <p class="cover__label mono">Internal tool · Shipped</p>
-              <p class="cover__metric">10 days</p>
-            </div>
-          </template>
-        </li>
-        </ol>
+            <div class="card__media card__media--metric" aria-hidden="true"><span class="card__metric">10 days</span><span class="card__metric-label mono">Internal tool · Shipped</span></div>
+          </article>
+        </div>
       </div>
+
 
       <div class="wl-end">
         <a class="btn mono" href="https://www.figma.com/proto/90vnXqNjebJdEAurE5Vvej/Saksham-Jamwal?node-id=1-16&amp;viewport=-203%2C131%2C0.18&amp;t=m5ZXREKNlv8yCtFG-1&amp;scaling=min-zoom&amp;content-scaling=fixed&amp;starting-point-node-id=1%3A74&amp;page-id=0%3A1" target="_blank" rel="noopener">Open full portfolio <span>↗</span></a>
