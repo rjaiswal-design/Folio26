@@ -1,0 +1,96 @@
+/* Wealth Tracking case study: each Figma slide is a 1920×1080 artboard, scaled to fit the screen */
+@font-face { font-family: "Denton"; src: url("fonts/denton-400.otf") format("opentype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Denton"; src: url("fonts/denton-500.otf") format("opentype"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Denton"; src: url("fonts/denton-700.otf") format("opentype"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Denton"; src: url("fonts/denton-800.otf") format("opentype"); font-weight: 800; font-display: swap; }
+@font-face { font-family: "Denton"; src: url("fonts/denton-900.otf") format("opentype"); font-weight: 900; font-display: swap; }
+@font-face { font-family: "Gilroy"; src: url("fonts/gilroy-regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Gilroy"; src: url("fonts/gilroy-medium.ttf") format("truetype"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Gilroy"; src: url("fonts/gilroy-semibold.ttf") format("truetype"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Gilroy"; src: url("fonts/gilroy-bold.ttf") format("truetype"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Basier"; src: url("fonts/basier-regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Basier"; src: url("fonts/basier-medium.ttf") format("truetype"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Basier"; src: url("fonts/basier-semibold.ttf") format("truetype"); font-weight: 600; font-display: swap; }
+
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --s: 1;   /* artboard scale, set by case.js */
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-snap-type: y mandatory; overflow-x: clip; }
+html, body { margin: 0; }
+body { background: #fff; color: #000; -webkit-font-smoothing: antialiased; }
+.f-denton { font-family: "Denton", Georgia, serif; }
+.f-gilroy { font-family: "Gilroy", "Helvetica Neue", Arial, sans-serif; }
+.f-basier { font-family: "Basier", "Helvetica Neue", Arial, sans-serif; }
+.f-mono { font-family: "DM Mono", ui-monospace, monospace; }
+
+/* one screen per slide; the artboard is centred and scaled to contain */
+.slide {
+  position: relative; height: 100vh; height: 100svh; overflow: hidden;
+  scroll-snap-align: start; scroll-snap-stop: always;
+  background: var(--slide-bg, #fff);
+}
+.art {
+  position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; overflow: hidden;
+  transform: translate(-50%, -50%) scale(var(--s));
+}
+.slide[data-theme="dark"] { --slide-bg: #04140f; }
+.art p, .art h1, .art h2 { margin: 0; }
+.art img { display: block; }
+
+/* shared pieces */
+.label {
+  position: absolute; margin: 0; white-space: nowrap;
+  font-family: "DM Mono", ui-monospace, monospace; font-weight: 500; font-size: 20px; line-height: 1.4;
+  letter-spacing: 3px; text-transform: uppercase; color: #adaeaf;
+}
+.next {
+  position: absolute; display: inline-flex; align-items: center; gap: 2px;
+  padding: 12px 20px 12px 28px; border: 0; border-radius: 32px; background: #000; color: #fff; cursor: pointer;
+  font-family: "DM Mono", ui-monospace, monospace; font-weight: 500; font-size: 18px; line-height: 1.4; letter-spacing: 3px; text-transform: uppercase;
+  transition: transform 160ms var(--ease-out), background-color 160ms ease;
+}
+.next::after {
+  content: ""; width: 20px; height: 20px; flex: none;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M181.66 133.66l-80 80a8 8 0 0 1-11.32-11.32L164.69 128 90.34 53.66a8 8 0 0 1 11.32-11.32l80 80a8 8 0 0 1 0 11.32z'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M181.66 133.66l-80 80a8 8 0 0 1-11.32-11.32L164.69 128 90.34 53.66a8 8 0 0 1 11.32-11.32l80 80a8 8 0 0 1 0 11.32z'/%3E%3C/svg%3E") center / contain no-repeat;
+  transition: transform 200ms var(--ease-out);
+}
+.next.is-menu::after { display: none; }
+.next.is-menu { padding: 12px 28px; }
+@media (hover: hover) and (pointer: fine) {
+  .next:hover { background: #18ba80; }
+  .next:hover::after { transform: translateX(3px); }
+}
+.next:active { transform: scale(0.97); }
+.next:focus-visible { outline: 2px solid #18ba80; outline-offset: 4px; }
+
+/* entrances: once per slide, when it comes into view */
+.slide [data-a] { transition: opacity 600ms var(--ease-out), transform 700ms var(--ease-out), filter 700ms var(--ease-out); transition-delay: calc(var(--i, 0) * 60ms + 80ms); }
+.slide:not(.is-in) [data-a="text"] { opacity: 0; transform: translateY(24px); }
+.slide:not(.is-in) [data-a="media"] { opacity: 0; transform: translateY(16px) scale(0.97); filter: blur(6px); }
+.slide:not(.is-in) [data-a="note"] { opacity: 0; transform: scale(0.9) rotate(-4deg); }
+.slide:not(.is-in) [data-a="strip"] { opacity: 0; transform: translateX(80px); }
+.count { font-variant-numeric: tabular-nums; }
+
+/* chrome: back to the portfolio, slide counter, progress */
+.chrome {
+  position: fixed; z-index: 10; left: 0; right: 0; top: 0;
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 16px clamp(16px, 2.4vw, 32px);
+  font-family: "DM Mono", ui-monospace, monospace; font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--chrome, #6b6d70); mix-blend-mode: difference; pointer-events: none;
+}
+.chrome a, .chrome span { pointer-events: auto; color: #fff; text-decoration: none; opacity: .75; transition: opacity 150ms ease; }
+@media (hover: hover) and (pointer: fine) { .chrome a:hover { opacity: 1; } }
+.chrome a:focus-visible { opacity: 1; outline: 1px dotted #fff; outline-offset: 4px; }
+.progress { position: fixed; z-index: 10; left: 0; top: 0; height: 2px; width: 100%; background: #18ba80; transform-origin: 0 50%; transform: scaleX(var(--p, 0)); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-snap-type: none; }
+  .slide [data-a] { transition: opacity 300ms ease; transition-delay: 0ms; }
+  .slide:not(.is-in) [data-a] { transform: none; filter: none; }
+}
