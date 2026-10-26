@@ -1,6 +1,6 @@
 # Slide conversion spec (Wealth Tracking case study)
 
-Figma file key: `90vnXqNjebJdEAurE5Vvej`. Each slide is a 1920×1080 frame. We render each as a
+Figma file key: `rpD7JSWpJKi37VhwmaSEuO` (a duplicate with full access; exports work). Each slide is a 1920×1080 frame. We render each as a
 fixed 1920×1080 artboard that the page scales to the viewport, so **absolute px coordinates from
 Figma are correct and expected** inside the artboard.
 
@@ -59,6 +59,12 @@ no `<html>`/`<head>`, no scripts, no Tailwind:
 - Large blurred background photos (e.g. intro gradient): download the raw image and reproduce the
   blur/overlay with inline CSS as the code specifies.
 - Keep images reasonably sized: PNG exports at scale 2 are fine; do not exceed scale 2.
+
+## Keep calls low
+Each Figma call counts against a quota. Per slide aim for: 1 `get_design_context` on the slide
+(screenshot included, so skip a separate `get_screenshot`), plus 1 `download_assets` per phone /
+dense group. If a design-context response is metadata-only, request the text frames' design context
+individually (they are small) and export the visual groups.
 
 ## Rules
 - Match the Figma render. Get the slide screenshot (`get_screenshot`, maxDimension 1920) and compare
