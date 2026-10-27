@@ -7,8 +7,8 @@
 // a flick of the wheel carries a little momentum.
 //
 // The section starts a screen early, pulled up over the hero; over that first screen the stage
-// wipes in as horizontal bands of different heights (after pxpush.com), with scanlines that
-// fade as the last bands close.
+// wipes in from the bottom up as rippling horizontal bands (after pxpush.com), with scanlines
+// that fade as the front clears the top.
 const section = document.querySelector('.journey');
 if (section) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -35,30 +35,37 @@ if (section) {
     pts = stops.map((s) => ({ x: (parseFloat(s.style.getPropertyValue('--x')) / 100) * W, y: (parseFloat(s.style.getPropertyValue('--y')) / 100) * H }));
   };
 
-  /* ── the band wipe ── random band heights (seeded, so it's the same every visit) */
+  /* ── the band wipe ── a front rises from the bottom of the screen to the top. Behind it the
+     stage is solid; just ahead of it, in a ripple zone, it shows through as horizontal bands that
+     open upward from their bottom edges, thin near the front's leading edge and fuller behind.
+     Band heights and a little jitter are seeded, so it's the same every visit. */
   const bands = [];
   {
-    let seed = 7;
+    let seed = 11;
     const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
     let y = 0;
     while (y < 1) {
-      const h = Math.min(1 - y, 0.02 + rnd() * 0.11);
-      bands.push({ y, h, at: rnd() * 0.55 });   // `at`: when in the wipe this band starts opening
+      const h = Math.min(1 - y, 0.012 + rnd() * rnd() * 0.075);
+      bands.push({ y, h, j: rnd() });
       y += h;
     }
   }
+  const ZONE = 0.55;   // ripple zone, as a share of the screen height
   function wipe(k) {
     if (k >= 1 || reduce) { stage.style.clipPath = ''; stage.style.setProperty('--scan', 0); return; }
     const vw = stage.clientWidth, vh = stage.clientHeight;
+    const front = 1 - k * (1 + ZONE);   // leading edge, 1 = bottom of the screen → -ZONE = past the top
     let d = '';
     for (const b of bands) {
-      const t = ease(clamp((k - b.at) / 0.45));
+      // how far behind the leading edge this band is, 0..1 across the zone (jittered so it ripples)
+      const t = clamp((b.y + b.h - front - b.j * 0.12) / (ZONE * 0.88));
       if (t <= 0) continue;
-      const mid = (b.y + b.h / 2) * vh, half = (b.h * vh * t) / 2 + 0.5;   // each band opens from its centre line
-      d += `M0 ${(mid - half).toFixed(1)}H${vw}V${(mid + half).toFixed(1)}H0Z`;
+      const open = t >= 1 ? 1 : Math.pow(t, 1.6);
+      const bottom = (b.y + b.h) * vh, top = bottom - b.h * vh * open;
+      d += `M0 ${(top - 0.5).toFixed(1)}H${vw}V${(bottom + 0.5).toFixed(1)}H0Z`;
     }
-    stage.style.clipPath = d ? `path('${d}')` : 'inset(50% 0 50% 0)';
-    stage.style.setProperty('--scan', (0.9 * (1 - clamp((k - 0.7) / 0.3))).toFixed(3));
+    stage.style.clipPath = d ? `path('${d}')` : 'inset(100% 0 0 0)';
+    stage.style.setProperty('--scan', (0.9 * (1 - clamp((k - 0.75) / 0.25))).toFixed(3));
   }
 
   /* ── the walk ── u counts legs along the loop (0 = NIFT, 1 = Zee5, …), wrapping every N */
