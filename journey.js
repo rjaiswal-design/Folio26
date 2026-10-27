@@ -2,9 +2,8 @@
 // side. The cutout walks left to right between them and the camera (the world's translate)
 // keeps it centred, so the offices slide past.
 //
-// After bguillaume.info, the walk creeps forward on its own at a slow pace until INDmoney, and
-// scrolling pushes it further (or back). The position eases toward its target, so
-// a flick of the wheel carries a little momentum.
+// The walk is tied straight to the scroll, like atulkhola.com's brands rail: no auto motion and
+// no pauses, just one continuous sideways glide (the page scroll itself is smoothed by Lenis).
 //
 // The section's last screen hands over to Selected Work: the dark page rises over the pinned
 // stage from the bottom up as rippling horizontal bands (after pxpush.com), with scanlines that
@@ -23,9 +22,6 @@ if (section) {
   const N = stops.length;
 
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-  const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);   // ease-in-out: on-screen movement
-  const DWELL = 0.34;          // share of each leg spent standing at a stop
-  const AUTO = 1 / 9;          // legs per second when nobody scrolls: one office every ~9s
   const LAST = N - 1;         // u runs 0 (NIFT) → N-1 (INDmoney)
 
   // stop positions in world px (the world is 240vw × 220vh; stops carry % coordinates)
@@ -70,21 +66,19 @@ if (section) {
   }
 
   /* ── the walk ── u counts stops walked (0 = NIFT, 1 = Zee5, …) */
-  let auto = 0, pos = 0, prevScroll = 0, last = performance.now(), visible = false;
+  let visible = false;
   let lastActive = -1, walked = 0, prevX = 0, prevY = 0, face = 1;
 
   function place(u) {
     const w = clamp(u, 0, LAST);
     const leg = Math.min(Math.floor(w), LAST - 1), f = w - leg;
     const A = pts[leg], B = pts[leg + 1];
-    const k = clamp((f - DWELL) / (1 - DWELL));        // stand, then walk to the next stop
-    const t = ease(k);
-    return { x: A.x + (B.x - A.x) * t, y: A.y + (B.y - A.y) * t, moving: Math.sin(Math.PI * k), A, B,
-             active: k > 0.5 ? leg + 1 : leg };
+    // linear, so the glide never stalls; the step bob eases out as you reach each office
+    return { x: A.x + (B.x - A.x) * f, y: A.y + (B.y - A.y) * f, moving: Math.min(1, Math.sin(Math.PI * f) * 1.6), A, B,
+             active: f > 0.5 ? leg + 1 : leg };
   }
 
-  function frame(now) {
-    const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  function frame() {
     const r = section.getBoundingClientRect();
     const vh = innerHeight;
     // the pinned run is the walk, then its last screen is the wipe out to Selected Work
@@ -93,18 +87,10 @@ if (section) {
     const wipeK = reduce ? 0 : clamp((-r.top - run) / (vh * 0.9));
     wipe(wipeK);
 
-    // scroll covers the whole walk; the drift adds a slow lead on top, and gives it back when
-    // you scroll up, so the top of the section is always NIFT and the end always INDmoney
-    const scrollU = p * LAST;
-    if (scrollU < prevScroll) auto = Math.max(0, auto - (prevScroll - scrollU) * 1.5);
-    prevScroll = scrollU;
-    if (!reduce && r.top <= 0) auto += AUTO * dt;          // the slow drift, only once the stage is pinned
-    auto = Math.min(auto, LAST - scrollU);
-    const target = scrollU + auto;
-    pos += (target - pos) * (reduce ? 1 : 1 - Math.pow(0.0025, dt));   // ease toward it (~frame-rate independent)
-    if (Math.abs(target - pos) < 1e-4) pos = target;
+    // a short beat at each end, then the scroll maps straight onto the walk
+    const u = clamp((p - 0.04) / 0.92) * LAST;
 
-    const { x, y, moving, A, B, active } = place(pos);
+    const { x, y, moving, A, B, active } = place(u);
     const cx = innerWidth / 2 - x;
     world.style.transform = `translate3d(${cx.toFixed(1)}px, 0, 0)`;
 
@@ -131,7 +117,7 @@ if (section) {
   measure();
   new IntersectionObserver(([e]) => {
     visible = e.isIntersecting;
-    if (visible) { last = performance.now(); requestAnimationFrame(frame); }
+    if (visible) requestAnimationFrame(frame);
   }).observe(section);
   addEventListener('resize', measure);
   img.complete || img.addEventListener('load', measure, { once: true });

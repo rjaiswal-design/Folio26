@@ -1,5 +1,17 @@
 import { startHero } from './hero.js';
 import { startFooterPaper } from './footer-paper.js';
+import Lenis from 'lenis';
+
+/* ───────── Smooth scroll (after atulkhola.com) ─────────
+   The whole page eases toward the wheel's target (Lenis, lerp 0.1), so every scroll-driven
+   scene, the journey's sideways walk above all, glides instead of stepping with each notch.
+   It still moves the real window scroll, so every scroll listener keeps working. Touch keeps
+   the native scroll; reduced motion skips it. */
+const lenis = matchMedia('(prefers-reduced-motion: reduce)').matches ? null : new Lenis({ lerp: 0.1, syncTouch: false });
+if (lenis) {
+  const raf = (t) => { lenis.raf(t); requestAnimationFrame(raf); };
+  requestAnimationFrame(raf);
+}
 
 const canvas = document.querySelector('.hero__gl');
 const hero = document.querySelector('.hero');
@@ -46,6 +58,7 @@ scrambleEls.forEach((el) => {
 
   const glideTo = (y) => {
     cancel();
+    if (lenis) { lenis.scrollTo(y, { duration: Math.min(1.2, Math.max(0.5, Math.abs(y - scrollY) * 0.00035)), easing: easeInOut }); return; }
     const start = scrollY, dist = y - start;
     if (reduce || Math.abs(dist) < 2) { window.scrollTo(0, y); return; }
     const dur = Math.min(1200, Math.max(500, Math.abs(dist) * 0.35));

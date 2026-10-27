@@ -39,6 +39,10 @@
 }
 
 /* ───────── Base ───────── */
+/* Lenis (main.js) */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; }
 html { overflow-x: clip; }
