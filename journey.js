@@ -6,13 +6,14 @@
 // scrolling pushes it further (or back). The position eases toward its target, so
 // a flick of the wheel carries a little momentum.
 //
-// The section starts a screen early, pulled up over the hero; over that first screen the stage
-// wipes in from the bottom up as rippling horizontal bands (after pxpush.com), with scanlines
-// that fade as the front clears the top.
+// The section's last screen hands over to Selected Work: the dark page rises over the pinned
+// stage from the bottom up as rippling horizontal bands (after pxpush.com), with scanlines that
+// fade as the front clears the top.
 const section = document.querySelector('.journey');
 if (section) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const stage = section.querySelector('.journey__stage');
+  const cover = section.querySelector('.journey__wipe');
   const world = section.querySelector('.journey__world');
   const walker = section.querySelector('.walker');
   const img = walker.querySelector('.walker__img');
@@ -36,7 +37,7 @@ if (section) {
   };
 
   /* ── the band wipe ── a front rises from the bottom of the screen to the top. Behind it the
-     stage is solid; just ahead of it, in a ripple zone, it shows through as horizontal bands that
+     dark cover is solid; just ahead of it, in a ripple zone, it shows through as horizontal bands that
      open upward from their bottom edges, thin near the front's leading edge and fuller behind.
      Band heights and a little jitter are seeded, so it's the same every visit. */
   const bands = [];
@@ -52,7 +53,8 @@ if (section) {
   }
   const ZONE = 0.55;   // ripple zone, as a share of the screen height
   function wipe(k) {
-    if (k >= 1 || reduce) { stage.style.clipPath = ''; stage.style.setProperty('--scan', 0); return; }
+    if (k <= 0) { cover.style.clipPath = ''; return; }   // back to the stylesheet's fully-hidden inset
+    if (k >= 1 || reduce) { cover.style.clipPath = 'none'; cover.style.setProperty('--scan', 0); return; }
     const vw = stage.clientWidth, vh = stage.clientHeight;
     const front = 1 - k * (1 + ZONE);   // leading edge, 1 = bottom of the screen → -ZONE = past the top
     let d = '';
@@ -64,8 +66,8 @@ if (section) {
       const bottom = (b.y + b.h) * vh, top = bottom - b.h * vh * open;
       d += `M0 ${(top - 0.5).toFixed(1)}H${vw}V${(bottom + 0.5).toFixed(1)}H0Z`;
     }
-    stage.style.clipPath = d ? `path('${d}')` : 'inset(100% 0 0 0)';
-    stage.style.setProperty('--scan', (0.9 * (1 - clamp((k - 0.75) / 0.25))).toFixed(3));
+    cover.style.clipPath = d ? `path('${d}')` : 'inset(100% 0 0 0)';
+    cover.style.setProperty('--scan', (0.9 * (1 - clamp((k - 0.75) / 0.25))).toFixed(3));
   }
 
   /* ── the walk ── u counts stops walked (0 = NIFT, 1 = Zee5, …) */
@@ -86,19 +88,19 @@ if (section) {
     const dt = Math.min(0.1, (now - last) / 1000); last = now;
     const r = section.getBoundingClientRect();
     const vh = innerHeight;
-    // the first screen of the section is the wipe; the rest is the walk
-    const wipeK = clamp(-r.top / (vh * 0.9));
-    const p = clamp((-r.top - vh) / Math.max(1, r.height - 2 * vh));
+    // the pinned run is the walk, then its last screen is the wipe out to Selected Work
+    const run = Math.max(1, r.height - 2 * vh);
+    const p = clamp(-r.top / run);
+    const wipeK = reduce ? 0 : clamp((-r.top - run) / (vh * 0.9));
     wipe(wipeK);
-    section.classList.toggle('is-in', wipeK >= 1);
-    bar?.classList.toggle('on-light', wipeK > 0.6 && r.bottom > vh * 0.08);
+    bar?.classList.toggle('on-light', r.top < vh * 0.04 && wipeK < 0.75);
 
     // scroll covers the whole walk; the drift adds a slow lead on top, and gives it back when
     // you scroll up, so the top of the section is always NIFT and the end always INDmoney
     const scrollU = p * LAST;
     if (scrollU < prevScroll) auto = Math.max(0, auto - (prevScroll - scrollU) * 1.5);
     prevScroll = scrollU;
-    if (!reduce && wipeK >= 1) auto += AUTO * dt;          // the slow drift, only once it's on screen
+    if (!reduce && r.top <= 0) auto += AUTO * dt;          // the slow drift, only once the stage is pinned
     auto = Math.min(auto, LAST - scrollU);
     const target = scrollU + auto;
     pos += (target - pos) * (reduce ? 1 : 1 - Math.pow(0.0025, dt));   // ease toward it (~frame-rate independent)

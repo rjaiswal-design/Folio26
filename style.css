@@ -193,18 +193,23 @@ a:focus-visible, button:focus-visible { outline: none; }
 /* after bguillaume.info: a pinned stage; the cutout walks NIFT → Zee5 → Zepto → INDmoney
    in a straight line, left to right. The world (240vw wide) slides under it (journey.js),
    so the camera follows the walker. */
-/* light section. It starts a screen early (pulled up over the hero) so its stage is already
-   pinned while the hero scrolls away, and it wipes in as horizontal bands (after pxpush.com) */
+/* light section, after the hero as in v1. Its last screen is the hand-off to Selected Work:
+   the dark, textured page rises over the pinned stage from the bottom up in rippling
+   horizontal bands (after pxpush.com), so the work section continues straight out of it */
 .journey {
   --j-bg: #eeece6; --j-ink: #141414; --j-dim: rgba(20, 20, 20, .56);
-  position: relative; z-index: 1; height: 620vh; margin-top: -100vh; margin-top: -100svh; color: var(--j-ink);
+  position: relative; z-index: 1; height: 620vh; color: var(--j-ink);
 }
 .journey__stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: var(--j-bg); }
-.journey:not(.is-in) .journey__stage { pointer-events: none; }
-/* scanlines over the stage while the bands come in */
-.journey__stage::after {
-  content: ""; position: absolute; inset: 0; z-index: 6; pointer-events: none;
-  background: repeating-linear-gradient(to bottom, rgba(20, 20, 30, .14) 0 1px, transparent 1px 3px);
+.journey__wipe {
+  position: absolute; inset: 0; z-index: 8; pointer-events: none;
+  background: var(--texture);
+  clip-path: inset(100% 0 0 0);
+}
+/* scanlines on the rising bands, fading as the front clears the top */
+.journey__wipe::after {
+  content: ""; position: absolute; inset: 0;
+  background: repeating-linear-gradient(to bottom, rgba(255, 255, 255, .07) 0 1px, transparent 1px 3px);
   opacity: var(--scan, 0);
 }
 .journey__world {
@@ -286,7 +291,7 @@ a:focus-visible, button:focus-visible { outline: none; }
 /* see-through: the darkening from the dotted photo into near-black is a gradient drawn in
    the fixed WebGL layer, tracking this section's top edge (hero.js). Hairlines run through
    the marquee; the project cards sit on the dark page below it. */
-.work { position: relative; z-index: 1; }
+.work { position: relative; z-index: 1; background: var(--texture); }   /* opaque: it continues straight out of the journey's dark wipe */
 
 .cell { padding-left: var(--gutter); padding-right: var(--gutter); min-width: 0; }
 .cell--1 { grid-column: 1; padding-left: var(--pad); }
