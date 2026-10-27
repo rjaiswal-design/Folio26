@@ -193,14 +193,15 @@ a:focus-visible, button:focus-visible { outline: none; }
 /* after bguillaume.info: a pinned stage; the cutout walks NIFT → Zee5 → Zepto → INDmoney
    in a straight line, left to right. The world (240vw wide) slides under it (journey.js),
    so the camera follows the walker. */
-/* light section, after the hero as in v1. Its last screen is the hand-off to Selected Work:
+/* see-through like v1's About: the fixed WebGL layer's dotted photo shows behind it, with the
+   page hairlines on top. After the hero as in v1. Its last screen is the hand-off to Selected Work:
    the dark, textured page rises over the pinned stage from the bottom up in rippling
    horizontal bands (after pxpush.com), so the work section continues straight out of it */
 .journey {
-  --j-bg: #eeece6; --j-ink: #141414; --j-dim: rgba(20, 20, 20, .56);
-  position: relative; z-index: 1; height: 620vh; color: var(--j-ink);
+  --j-ink: var(--fg); --j-dim: var(--fg-dim);
+  position: relative; z-index: 1; height: 620vh; color: var(--j-ink); border-top: 1px solid var(--line);
 }
-.journey__stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: var(--j-bg); }
+.journey__stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: var(--vlines); }
 .journey__wipe {
   position: absolute; inset: 0; z-index: 8; pointer-events: none;
   background: var(--texture);
@@ -214,11 +215,11 @@ a:focus-visible, button:focus-visible { outline: none; }
 }
 .journey__world {
   position: absolute; left: 0; top: 0; width: 240vw; height: 100vh; height: 100svh; will-change: transform;
-  background: radial-gradient(circle, rgba(20, 20, 20, .12) 0 1px, transparent 1.5px) 0 0 / 22px 22px;   /* the ground */
+  background: radial-gradient(circle, rgba(255, 255, 255, .08) 0 1px, transparent 1.5px) 0 0 / 22px 22px;   /* the ground */
 }
 .journey__path { position: absolute; inset: 0; }
 .journey__path svg { width: 100%; height: 100%; }
-.journey__path polyline { fill: none; stroke: rgba(20, 20, 20, .28); stroke-width: 2px; stroke-dasharray: 2 10; vector-effect: non-scaling-stroke; stroke-linecap: round; }
+.journey__path polyline { fill: none; stroke: rgba(255, 255, 255, .22); stroke-width: 2px; stroke-dasharray: 2 10; vector-effect: non-scaling-stroke; stroke-linecap: round; }
 
 /* each stop: an office front standing just behind the point the walker stops on */
 .stop { position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); width: 0; height: 0; }
@@ -228,8 +229,8 @@ a:focus-visible, button:focus-visible { outline: none; }
   background:
     repeating-linear-gradient(90deg, transparent 0 calc(12.5% - 3px), rgba(0, 0, 0, .22) calc(12.5% - 3px) 12.5%),
     linear-gradient(170deg, var(--c2), var(--c1));
-  box-shadow: 0 40px 80px rgba(40, 30, 20, .18), inset 0 0 0 1px rgba(255, 255, 255, .12);
-  opacity: .32; filter: saturate(.5);
+  box-shadow: 0 40px 80px rgba(0, 0, 0, .5), inset 0 0 0 1px rgba(255, 255, 255, .12);
+  opacity: .38; filter: saturate(.6);
   transform: scale(.96); transform-origin: 50% 100%;
   transition: opacity 600ms var(--ease-out), filter 600ms var(--ease-out), transform 700ms var(--ease-out);
 }
@@ -253,10 +254,10 @@ a:focus-visible, button:focus-visible { outline: none; }
   position: absolute; z-index: 3; left: 50%; top: 62%; margin: 0; width: clamp(110px, 11vw, 210px); translate: -50% -97%;   /* feet on the ground line */
   pointer-events: none;
 }
-.walker__img { display: block; width: 100%; height: auto; filter: grayscale(1) contrast(1.12) drop-shadow(0 18px 30px rgba(40, 30, 20, .25)); transform-origin: 50% 100%; }
+.walker__img { display: block; width: 100%; height: auto; filter: grayscale(1) contrast(1.12) drop-shadow(0 18px 30px rgba(0, 0, 0, .55)); transform-origin: 50% 100%; }
 .walker__shadow {
   position: absolute; left: 50%; bottom: -2%; width: 70%; height: 22px; translate: -50% 0; border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(40, 30, 20, .35), transparent);
+  background: radial-gradient(closest-side, rgba(0, 0, 0, .7), transparent);
   transform: scale(var(--shadow, 1)); opacity: calc(.4 + var(--shadow, 1) * .5);
 }
 
@@ -265,23 +266,20 @@ a:focus-visible, button:focus-visible { outline: none; }
 .jcard {
   position: absolute; left: 0; bottom: 0; width: 100%;
   padding: 22px 24px; border-radius: 18px;
-  background: rgba(255, 255, 255, .7); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
-  box-shadow: inset 0 0 0 1px rgba(20, 20, 20, .08), 0 20px 50px rgba(40, 30, 20, .1);
+  background: rgba(10, 12, 12, .62); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08);
   opacity: 0; transform: translateY(12px); filter: blur(4px);
   transition: opacity 260ms var(--ease-out), transform 360ms var(--ease-out), filter 260ms var(--ease-out);
 }
 .jcard.is-on { opacity: 1; transform: none; filter: none; }
 .jcard__over { margin: 0; color: var(--j-dim); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; }
 .jcard__title { margin: 8px 0 6px; font-family: var(--display); font-weight: 500; font-size: clamp(26px, 2.4vw, 40px); letter-spacing: -0.02em; }
-.jcard__body { margin: 0; color: rgba(20, 20, 20, .72); font-size: 15px; line-height: 1.5; }
+.jcard__body { margin: 0; color: rgba(255, 255, 255, .7); font-size: 15px; line-height: 1.5; }
 .journey__intro {
   position: absolute; z-index: 4; left: var(--pad); right: var(--pad); top: calc(var(--nav-h) + 12px);
   display: flex; justify-content: space-between; margin: 0;
   color: var(--j-dim); font-size: clamp(11px, .8vw, 13px); letter-spacing: .14em; text-transform: uppercase;
 }
-/* the fixed top bar turns dark while it sits over the light stage */
-.bar--top { transition: opacity .8s var(--ease-out) .5s, color 300ms ease; }
-.bar--top.on-light { color: #141414; }
 
 @media (prefers-reduced-motion: reduce) {
   .jcard, .stop__bldg { transition: opacity 200ms ease; transform: none; filter: none; }

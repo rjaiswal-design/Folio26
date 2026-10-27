@@ -1,4 +1,4 @@
-// About: the journey. A pinned, light stage holds a wide "world" with the four offices side by
+// About: the journey. A pinned, see-through stage holds a wide "world" with the four offices side by
 // side. The cutout walks left to right between them and the camera (the world's translate)
 // keeps it centred, so the offices slide past.
 //
@@ -20,7 +20,6 @@ if (section) {
   const stops = [...section.querySelectorAll('.stop')];
   const cards = [...section.querySelectorAll('.jcard')];
   const counter = section.querySelector('.journey__count');
-  const bar = document.querySelector('.bar--top');
   const N = stops.length;
 
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -93,7 +92,6 @@ if (section) {
     const p = clamp(-r.top / run);
     const wipeK = reduce ? 0 : clamp((-r.top - run) / (vh * 0.9));
     wipe(wipeK);
-    bar?.classList.toggle('on-light', r.top < vh * 0.04 && wipeK < 0.75);
 
     // scroll covers the whole walk; the drift adds a slow lead on top, and gives it back when
     // you scroll up, so the top of the section is always NIFT and the end always INDmoney
@@ -134,7 +132,6 @@ if (section) {
   new IntersectionObserver(([e]) => {
     visible = e.isIntersecting;
     if (visible) { last = performance.now(); requestAnimationFrame(frame); }
-    else bar?.classList.remove('on-light');
   }).observe(section);
   addEventListener('resize', measure);
   img.complete || img.addEventListener('load', measure, { once: true });
