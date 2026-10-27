@@ -191,8 +191,8 @@ a:focus-visible, button:focus-visible { outline: none; }
 
 /* ═════════════════════════ ABOUT · THE JOURNEY ═════════════════════════ */
 /* after bguillaume.info: a pinned stage; the cutout walks NIFT → Zee5 → Zepto → INDmoney
-   along a path that turns right, down, then left. The world (240vw × 220vh) is moved under it
-   by journey.js, so the camera follows the walker. */
+   in a straight line, left to right. The world (240vw wide) slides under it (journey.js),
+   so the camera follows the walker. */
 /* light section. It starts a screen early (pulled up over the hero) so its stage is already
    pinned while the hero scrolls away, and it wipes in as horizontal bands (after pxpush.com) */
 .journey {
@@ -208,12 +208,12 @@ a:focus-visible, button:focus-visible { outline: none; }
   opacity: var(--scan, 0);
 }
 .journey__world {
-  position: absolute; left: 0; top: 0; width: 240vw; height: 220vh; will-change: transform;
+  position: absolute; left: 0; top: 0; width: 240vw; height: 100vh; height: 100svh; will-change: transform;
   background: radial-gradient(circle, rgba(20, 20, 20, .12) 0 1px, transparent 1.5px) 0 0 / 22px 22px;   /* the ground */
 }
 .journey__path { position: absolute; inset: 0; }
 .journey__path svg { width: 100%; height: 100%; }
-.journey__path polygon { fill: none; stroke: rgba(20, 20, 20, .28); stroke-width: 2px; stroke-dasharray: 2 10; vector-effect: non-scaling-stroke; stroke-linecap: round; }
+.journey__path polyline { fill: none; stroke: rgba(20, 20, 20, .28); stroke-width: 2px; stroke-dasharray: 2 10; vector-effect: non-scaling-stroke; stroke-linecap: round; }
 
 /* each stop: an office front standing just behind the point the walker stops on */
 .stop { position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); width: 0; height: 0; }

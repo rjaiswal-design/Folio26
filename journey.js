@@ -1,9 +1,9 @@
-// About: the journey. A pinned, light stage holds a large "world" with four office stops on a
-// loop that turns through all four directions (right, down, left, up). The cutout walks it and
-// the camera (the world's translate) keeps it centred, so the offices slide past.
+// About: the journey. A pinned, light stage holds a wide "world" with the four offices side by
+// side. The cutout walks left to right between them and the camera (the world's translate)
+// keeps it centred, so the offices slide past.
 //
-// After bguillaume.info, the walk never fully stops: it creeps forward on its own at a slow
-// pace, and scrolling pushes it further (or back). The position eases toward its target, so
+// After bguillaume.info, the walk creeps forward on its own at a slow pace until INDmoney, and
+// scrolling pushes it further (or back). The position eases toward its target, so
 // a flick of the wheel carries a little momentum.
 //
 // The section starts a screen early, pulled up over the hero; over that first screen the stage
@@ -26,7 +26,7 @@ if (section) {
   const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);   // ease-in-out: on-screen movement
   const DWELL = 0.34;          // share of each leg spent standing at a stop
   const AUTO = 1 / 9;          // legs per second when nobody scrolls: one office every ~9s
-  const SCROLL_LEGS = 3.3;     // the scroll run takes you NIFT → INDmoney (and a beat)
+  const LAST = N - 1;         // u runs 0 (NIFT) → N-1 (INDmoney)
 
   // stop positions in world px (the world is 240vw × 220vh; stops carry % coordinates)
   let W = 1, H = 1, pts = [];
@@ -68,18 +68,18 @@ if (section) {
     stage.style.setProperty('--scan', (0.9 * (1 - clamp((k - 0.75) / 0.25))).toFixed(3));
   }
 
-  /* ── the walk ── u counts legs along the loop (0 = NIFT, 1 = Zee5, …), wrapping every N */
-  let auto = 0, pos = 0, last = performance.now(), visible = false;
+  /* ── the walk ── u counts stops walked (0 = NIFT, 1 = Zee5, …) */
+  let auto = 0, pos = 0, prevScroll = 0, last = performance.now(), visible = false;
   let lastActive = -1, walked = 0, prevX = 0, prevY = 0, face = 1;
 
   function place(u) {
-    const w = ((u % N) + N) % N;
-    const leg = Math.floor(w), f = w - leg;
-    const A = pts[leg], B = pts[(leg + 1) % N];
+    const w = clamp(u, 0, LAST);
+    const leg = Math.min(Math.floor(w), LAST - 1), f = w - leg;
+    const A = pts[leg], B = pts[leg + 1];
     const k = clamp((f - DWELL) / (1 - DWELL));        // stand, then walk to the next stop
     const t = ease(k);
     return { x: A.x + (B.x - A.x) * t, y: A.y + (B.y - A.y) * t, moving: Math.sin(Math.PI * k), A, B,
-             active: k > 0.5 ? (leg + 1) % N : leg };
+             active: k > 0.5 ? leg + 1 : leg };
   }
 
   function frame(now) {
@@ -93,14 +93,20 @@ if (section) {
     section.classList.toggle('is-in', wipeK >= 1);
     bar?.classList.toggle('on-light', wipeK > 0.6 && r.bottom > vh * 0.08);
 
+    // scroll covers the whole walk; the drift adds a slow lead on top, and gives it back when
+    // you scroll up, so the top of the section is always NIFT and the end always INDmoney
+    const scrollU = p * LAST;
+    if (scrollU < prevScroll) auto = Math.max(0, auto - (prevScroll - scrollU) * 1.5);
+    prevScroll = scrollU;
     if (!reduce && wipeK >= 1) auto += AUTO * dt;          // the slow drift, only once it's on screen
-    const target = p * SCROLL_LEGS + auto;
+    auto = Math.min(auto, LAST - scrollU);
+    const target = scrollU + auto;
     pos += (target - pos) * (reduce ? 1 : 1 - Math.pow(0.0025, dt));   // ease toward it (~frame-rate independent)
     if (Math.abs(target - pos) < 1e-4) pos = target;
 
     const { x, y, moving, A, B, active } = place(pos);
-    const cx = innerWidth / 2 - x, cy = vh * 0.62 - y;
-    world.style.transform = `translate3d(${cx.toFixed(1)}px, ${cy.toFixed(1)}px, 0)`;
+    const cx = innerWidth / 2 - x;
+    world.style.transform = `translate3d(${cx.toFixed(1)}px, 0, 0)`;
 
     // the walk: bob with each step, lean into the direction of travel, face where we're going
     const dx = x - prevX, dy = y - prevY;
