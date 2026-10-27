@@ -1,26 +1,32 @@
-// About: the journey. A pinned stage holds a large "world" with four office stops on a path
-// that turns through four directions (right, down, left). Scroll moves the cutout along the
-// path; the camera (the world's translate) keeps it centred, so it feels like walking while
-// the offices slide past. It pauses at each stop while that stop's card shows.
+// About: the journey. A pinned, light stage holds a large "world" with four office stops on a
+// loop that turns through all four directions (right, down, left, up). The cutout walks it and
+// the camera (the world's translate) keeps it centred, so the offices slide past.
+//
+// After bguillaume.info, the walk never fully stops: it creeps forward on its own at a slow
+// pace, and scrolling pushes it further (or back). The position eases toward its target, so
+// a flick of the wheel carries a little momentum.
+//
+// The section starts a screen early, pulled up over the hero; over that first screen the stage
+// wipes in as horizontal bands of different heights (after pxpush.com), with scanlines that
+// fade as the last bands close.
 const section = document.querySelector('.journey');
 if (section) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const stage = section.querySelector('.journey__stage');
   const world = section.querySelector('.journey__world');
   const walker = section.querySelector('.walker');
   const img = walker.querySelector('.walker__img');
   const stops = [...section.querySelectorAll('.stop')];
   const cards = [...section.querySelectorAll('.jcard')];
   const counter = section.querySelector('.journey__count');
+  const bar = document.querySelector('.bar--top');
+  const N = stops.length;
 
-  // scroll timeline: pause at a stop, walk to the next, pause, …
-  const PLAN = [
-    { dwell: [0.00, 0.10] }, { walk: [0.10, 0.34] },
-    { dwell: [0.34, 0.42] }, { walk: [0.42, 0.60] },
-    { dwell: [0.60, 0.68] }, { walk: [0.68, 0.90] },
-    { dwell: [0.90, 1.00] },
-  ];
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);   // ease-in-out: on-screen movement
+  const DWELL = 0.34;          // share of each leg spent standing at a stop
+  const AUTO = 1 / 9;          // legs per second when nobody scrolls: one office every ~9s
+  const SCROLL_LEGS = 3.3;     // the scroll run takes you NIFT → INDmoney (and a beat)
 
   // stop positions in world px (the world is 240vw × 220vh; stops carry % coordinates)
   let W = 1, H = 1, pts = [];
@@ -29,51 +35,92 @@ if (section) {
     pts = stops.map((s) => ({ x: (parseFloat(s.style.getPropertyValue('--x')) / 100) * W, y: (parseFloat(s.style.getPropertyValue('--y')) / 100) * H }));
   };
 
-  let lastLeg = -1, walked = 0, prevX = 0, prevY = 0, face = 1;
-  function frame() {
-    const r = section.getBoundingClientRect();
-    const p = clamp(-r.top / Math.max(1, r.height - innerHeight));
-    // where on the path are we? the last plan step that has started decides
-    let x = pts[0].x, y = pts[0].y, moving = 0, active = 0, A = pts[0], B = pts[0];
-    PLAN.forEach((step, i) => {
-      const [a, b] = step.dwell || step.walk;
-      if (p < a) return;
-      if (step.dwell) {
-        const s = i / 2;
-        x = pts[s].x; y = pts[s].y; moving = 0; active = s; A = B = pts[s];
-      } else {
-        const from = (i - 1) / 2, k = clamp((p - a) / (b - a)), t = ease(k);
-        A = pts[from]; B = pts[from + 1];
-        x = A.x + (B.x - A.x) * t; y = A.y + (B.y - A.y) * t;
-        moving = Math.sin(Math.PI * k);
-        active = k > 0.5 ? from + 1 : from;
-      }
-    });
+  /* ── the band wipe ── random band heights (seeded, so it's the same every visit) */
+  const bands = [];
+  {
+    let seed = 7;
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    let y = 0;
+    while (y < 1) {
+      const h = Math.min(1 - y, 0.02 + rnd() * 0.11);
+      bands.push({ y, h, at: rnd() * 0.55 });   // `at`: when in the wipe this band starts opening
+      y += h;
+    }
+  }
+  function wipe(k) {
+    if (k >= 1 || reduce) { stage.style.clipPath = ''; stage.style.setProperty('--scan', 0); return; }
+    const vw = stage.clientWidth, vh = stage.clientHeight;
+    let d = '';
+    for (const b of bands) {
+      const t = ease(clamp((k - b.at) / 0.45));
+      if (t <= 0) continue;
+      const mid = (b.y + b.h / 2) * vh, half = (b.h * vh * t) / 2 + 0.5;   // each band opens from its centre line
+      d += `M0 ${(mid - half).toFixed(1)}H${vw}V${(mid + half).toFixed(1)}H0Z`;
+    }
+    stage.style.clipPath = d ? `path('${d}')` : 'inset(50% 0 50% 0)';
+    stage.style.setProperty('--scan', (0.9 * (1 - clamp((k - 0.7) / 0.3))).toFixed(3));
+  }
 
-    // camera: keep the walker at the centre of the screen (a little low, so the offices stand above)
-    const cx = innerWidth / 2 - x, cy = innerHeight * 0.62 - y;
+  /* ── the walk ── u counts legs along the loop (0 = NIFT, 1 = Zee5, …), wrapping every N */
+  let auto = 0, pos = 0, last = performance.now(), visible = false;
+  let lastActive = -1, walked = 0, prevX = 0, prevY = 0, face = 1;
+
+  function place(u) {
+    const w = ((u % N) + N) % N;
+    const leg = Math.floor(w), f = w - leg;
+    const A = pts[leg], B = pts[(leg + 1) % N];
+    const k = clamp((f - DWELL) / (1 - DWELL));        // stand, then walk to the next stop
+    const t = ease(k);
+    return { x: A.x + (B.x - A.x) * t, y: A.y + (B.y - A.y) * t, moving: Math.sin(Math.PI * k), A, B,
+             active: k > 0.5 ? (leg + 1) % N : leg };
+  }
+
+  function frame(now) {
+    const dt = Math.min(0.1, (now - last) / 1000); last = now;
+    const r = section.getBoundingClientRect();
+    const vh = innerHeight;
+    // the first screen of the section is the wipe; the rest is the walk
+    const wipeK = clamp(-r.top / (vh * 0.9));
+    const p = clamp((-r.top - vh) / Math.max(1, r.height - 2 * vh));
+    wipe(wipeK);
+    section.classList.toggle('is-in', wipeK >= 1);
+    bar?.classList.toggle('on-light', wipeK > 0.6 && r.bottom > vh * 0.08);
+
+    if (!reduce && wipeK >= 1) auto += AUTO * dt;          // the slow drift, only once it's on screen
+    const target = p * SCROLL_LEGS + auto;
+    pos += (target - pos) * (reduce ? 1 : 1 - Math.pow(0.0025, dt));   // ease toward it (~frame-rate independent)
+    if (Math.abs(target - pos) < 1e-4) pos = target;
+
+    const { x, y, moving, A, B, active } = place(pos);
+    const cx = innerWidth / 2 - x, cy = vh * 0.62 - y;
     world.style.transform = `translate3d(${cx.toFixed(1)}px, ${cy.toFixed(1)}px, 0)`;
 
     // the walk: bob with each step, lean into the direction of travel, face where we're going
     const dx = x - prevX, dy = y - prevY;
     walked += Math.hypot(dx, dy);
     prevX = x; prevY = y;
-    if (Math.abs(dx) > 0.5) face = dx < 0 ? -1 : 1;
-    const step = reduce ? 0 : Math.abs(Math.sin(walked / 70)) * 16 * moving;
-    const lean = reduce ? 0 : (Math.abs(B.x - A.x) > 1 ? Math.sign(B.x - A.x) * 4 : 0) * moving + Math.sin(walked / 70) * 2.5 * moving;
-    img.style.transform = `translateY(${(-step).toFixed(1)}px) rotate(${lean.toFixed(2)}deg) scaleX(${face})`;
-    walker.style.setProperty('--shadow', (1 - step / 40).toFixed(3));
+    if (Math.abs(dx) > 0.3) face = dx < 0 ? -1 : 1;
+    const bob = reduce ? 0 : Math.abs(Math.sin(walked / 70)) * 16 * moving;
+    const dir = Math.sign(dx) || Math.sign(B.x - A.x);
+    const lean = reduce ? 0 : (Math.abs(B.x - A.x) > 1 ? dir * 4 : 0) * moving + Math.sin(walked / 70) * 2.5 * moving;
+    img.style.transform = `translateY(${(-bob).toFixed(1)}px) rotate(${lean.toFixed(2)}deg) scaleX(${face})`;
+    walker.style.setProperty('--shadow', (1 - bob / 40).toFixed(3));
 
-    // the stop we're at (or arriving at) lights up and shows its card
-    stops.forEach((s, i) => s.classList.toggle('is-on', i === active));
-    cards.forEach((c, i) => c.classList.toggle('is-on', i === active));
-    if (active !== lastLeg && counter) { counter.textContent = `0${active + 1} / 0${stops.length}`; lastLeg = active; }
+    if (active !== lastActive) {
+      stops.forEach((s, i) => s.classList.toggle('is-on', i === active));
+      cards.forEach((c, i) => c.classList.toggle('is-on', i === active));
+      if (counter) counter.textContent = `0${active + 1} / 0${N}`;
+      lastActive = active;
+    }
+    if (visible) requestAnimationFrame(frame);
   }
 
-  let queued = false;
-  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; frame(); }); } };
-  measure(); frame();
-  addEventListener('scroll', queue, { passive: true });
-  addEventListener('resize', () => { measure(); queue(); });
-  img.complete || img.addEventListener('load', () => { measure(); frame(); }, { once: true });
+  measure();
+  new IntersectionObserver(([e]) => {
+    visible = e.isIntersecting;
+    if (visible) { last = performance.now(); requestAnimationFrame(frame); }
+    else bar?.classList.remove('on-light');
+  }).observe(section);
+  addEventListener('resize', measure);
+  img.complete || img.addEventListener('load', measure, { once: true });
 }
