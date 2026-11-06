@@ -5,17 +5,19 @@
 // The walk is tied straight to the scroll, like atulkhola.com's brands rail: no auto motion and
 // no pauses, just one continuous sideways glide (the page scroll itself is smoothed by Lenis).
 //
-// The section's last screen stays pinned while Selected Work rises over it (its band-edged top
-// is in work.js / style.css).
+// The section's last screen hands over to Selected Work: the dark page rises over the pinned
+// stage from the bottom up as rippling horizontal bands (after pxpush.com), with scanlines that
+// fade as the front clears the top. Selected Work's first screen is see-through and overlaps
+// this last screen, so its heading rides up over the dark as the bands close; no empty frame.
 const section = document.querySelector('.journey');
 if (section) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const stage = section.querySelector('.journey__stage');
+  const cover = section.querySelector('.journey__wipe');
   const world = section.querySelector('.journey__world');
   const walker = section.querySelector('.walker');
   const img = walker.querySelector('.walker__img');
   const stops = [...section.querySelectorAll('.stop')];
-  const cards = [...section.querySelectorAll('.jcard')];
   const counter = section.querySelector('.journey__count');
   const N = stops.length;
 
@@ -28,6 +30,40 @@ if (section) {
     W = world.offsetWidth; H = world.offsetHeight;
     pts = stops.map((s) => ({ x: (parseFloat(s.style.getPropertyValue('--x')) / 100) * W, y: (parseFloat(s.style.getPropertyValue('--y')) / 100) * H }));
   };
+
+  /* ── the band wipe ── a front rises from the bottom of the screen to the top. Behind it the
+     dark cover is solid; just ahead of it, in a ripple zone, it shows through as horizontal bands that
+     open upward from their bottom edges, thin near the front's leading edge and fuller behind.
+     Band heights and a little jitter are seeded, so it's the same every visit. */
+  const bands = [];
+  {
+    let seed = 11;
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    let y = 0;
+    while (y < 1) {
+      const h = Math.min(1 - y, 0.012 + rnd() * rnd() * 0.075);
+      bands.push({ y, h, j: rnd() });
+      y += h;
+    }
+  }
+  const ZONE = 0.55;   // ripple zone, as a share of the screen height
+  function wipe(k) {
+    if (k <= 0) { cover.style.clipPath = ''; return; }   // back to the stylesheet's fully-hidden inset
+    if (k >= 1 || reduce) { cover.style.clipPath = 'none'; cover.style.setProperty('--scan', 0); return; }
+    const vw = stage.clientWidth, vh = stage.clientHeight;
+    const front = 1 - k * (1 + ZONE);   // leading edge, 1 = bottom of the screen → -ZONE = past the top
+    let d = '';
+    for (const b of bands) {
+      // how far behind the leading edge this band is, 0..1 across the zone (jittered so it ripples)
+      const t = clamp((b.y + b.h - front - b.j * 0.12) / (ZONE * 0.88));
+      if (t <= 0) continue;
+      const open = t >= 1 ? 1 : Math.pow(t, 1.6);
+      const bottom = (b.y + b.h) * vh, top = bottom - b.h * vh * open;
+      d += `M0 ${(top - 0.5).toFixed(1)}H${vw}V${(bottom + 0.5).toFixed(1)}H0Z`;
+    }
+    cover.style.clipPath = d ? `path('${d}')` : 'inset(100% 0 0 0)';
+    cover.style.setProperty('--scan', (0.9 * (1 - clamp((k - 0.75) / 0.25))).toFixed(3));
+  }
 
   /* ── the walk ── u counts stops walked (0 = NIFT, 1 = Zee5, …) */
   let visible = false;
@@ -45,9 +81,11 @@ if (section) {
   function frame() {
     const r = section.getBoundingClientRect();
     const vh = innerHeight;
-    // the pinned run is the walk; over the last screen Selected Work rises over the stage
+    // the pinned run is the walk, then its last screen is the wipe out to Selected Work
     const run = Math.max(1, r.height - 2 * vh);
     const p = clamp(-r.top / run);
+    const wipeK = reduce ? 0 : clamp((-r.top - run) / (vh * 0.9));
+    wipe(wipeK);
 
     // a short beat at each end, then the scroll maps straight onto the walk
     const u = clamp((p - 0.04) / 0.92) * LAST;
@@ -69,7 +107,6 @@ if (section) {
 
     if (active !== lastActive) {
       stops.forEach((s, i) => s.classList.toggle('is-on', i === active));
-      cards.forEach((c, i) => c.classList.toggle('is-on', i === active));
       if (counter) counter.textContent = `0${active + 1} / 0${N}`;
       lastActive = active;
     }

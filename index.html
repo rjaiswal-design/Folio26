@@ -84,19 +84,47 @@
          world moves. journey.js drives everything from the scroll. -->
     <section class="journey" id="about" aria-label="About">
       <div class="journey__stage">
-        <div class="journey__world" aria-hidden="true">
-          <div class="journey__path"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="12,62 88,62" /></svg></div>
-          <div class="stop" data-stop="0" style="--x:12;--y:62;--c1:#8c1d2f;--c2:#e0485f">
-            <div class="stop__bldg"><span class="stop__sign">NIFT</span><i class="stop__win"></i></div>
+        <div class="journey__world">
+          <div class="journey__path" aria-hidden="true"></div>
+          <div class="stop" data-stop="0" style="--x:12;--y:48">
+            <article class="poster poster--nift">
+              <header class="poster__top mono"><span>01 · Where it started</span><span>Design school</span><span>NIFT</span></header>
+              <h3 class="poster__big"><span>Learning</span><span>to see</span></h3>
+              <img class="poster__st poster__st--a" src="assets/collage/eye.webp" alt="" />
+              <img class="poster__st poster__st--b" src="assets/collage/puzzle.webp" alt="" />
+              <img class="poster__st poster__st--c" src="assets/collage/star.webp" alt="" />
+              <p class="poster__body">Design school. Learned to see before learning to ship.</p>
+              <footer class="poster__foot mono"><span>National Institute of Fashion Technology</span><span>Chapter 01</span></footer>
+            </article>
           </div>
-          <div class="stop" data-stop="1" style="--x:37.33;--y:62;--c1:#4b1677;--c2:#a24ef0">
-            <div class="stop__bldg"><span class="stop__sign">ZEE5</span><i class="stop__win"></i></div>
+          <div class="stop" data-stop="1" style="--x:37.33;--y:48">
+            <article class="poster poster--zee5">
+              <header class="poster__top mono"><span>02 · First product team</span><span>Streaming</span><span>ZEE5</span></header>
+              <h3 class="poster__big"><span>Made for</span><span>millions</span></h3>
+              <div class="poster__screens" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+              <img class="poster__st poster__st--a" src="assets/stickers/scream.webp" alt="" />
+              <p class="poster__body">Designing for millions of viewers on one of India’s largest streaming platforms.</p>
+              <footer class="poster__foot mono"><span>OTT · Video</span><span>Chapter 02</span></footer>
+            </article>
           </div>
-          <div class="stop" data-stop="2" style="--x:62.67;--y:62;--c1:#3a0b6a;--c2:#ff3e8a">
-            <div class="stop__bldg"><span class="stop__sign">zepto</span><i class="stop__win"></i></div>
+          <div class="stop" data-stop="2" style="--x:62.67;--y:48">
+            <article class="poster poster--zepto">
+              <div class="poster__half" aria-hidden="true"><span>10</span><span>min</span></div>
+              <header class="poster__top mono"><span>03 · Quick commerce</span><span>Zepto</span></header>
+              <h3 class="poster__big"><span>Every tap</span><span>converts</span></h3>
+              <img class="poster__st poster__st--a" src="assets/stickers/fish.webp" alt="" />
+              <p class="poster__body">Onboarding, search and Zepto Cafe, where every tap was a conversion.</p>
+              <footer class="poster__foot mono"><span>Onboarding · Search · Cafe</span><span>Chapter 03</span></footer>
+            </article>
           </div>
-          <div class="stop" data-stop="3" style="--x:88;--y:62;--c1:#0b4d36;--c2:#2fd99b">
-            <div class="stop__bldg"><span class="stop__sign">INDmoney</span><i class="stop__win"></i></div>
+          <div class="stop" data-stop="3" style="--x:88;--y:48">
+            <article class="poster poster--ind">
+              <header class="poster__top mono"><span>04 · Now</span><span>Senior Product Designer</span><span>INDmoney</span></header>
+              <h3 class="poster__big"><span>Money,</span><span>made simple</span></h3>
+              <img class="poster__phone" src="wealth-tracking/assets/s10-iphone@2x.png" alt="" />
+              <p class="poster__body">Leading Platform, Wealth Tracking &amp; Lending: finance products that turn complex problems into simple, useful experiences.</p>
+              <footer class="poster__foot mono"><span>Platform · Wealth · Lending</span><span>Chapter 04</span></footer>
+            </article>
           </div>
         </div>
 
@@ -105,21 +133,14 @@
           <img class="walker__img" src="assets/portrait-cutout.png" alt="" width="1000" height="1600" />
         </figure>
 
-        <ol class="journey__cards">
-          <li class="jcard" data-card="0"><p class="jcard__over mono">01 · Where it started</p><h3 class="jcard__title">NIFT</h3><p class="jcard__body">Design school. Learned to see before learning to ship.</p></li>
-          <li class="jcard" data-card="1"><p class="jcard__over mono">02 · First product team</p><h3 class="jcard__title">Zee5</h3><p class="jcard__body">Designing for millions of viewers on one of India’s largest streaming platforms.</p></li>
-          <li class="jcard" data-card="2"><p class="jcard__over mono">03 · Quick commerce</p><h3 class="jcard__title">Zepto</h3><p class="jcard__body">Onboarding, search and Zepto Cafe, where every tap was a conversion.</p></li>
-          <li class="jcard" data-card="3"><p class="jcard__over mono">04 · Now · Senior Product Designer</p><h3 class="jcard__title">INDmoney</h3><p class="jcard__body">Leading Platform, Wealth Tracking &amp; Lending: finance products that turn complex problems into simple, useful experiences.</p></li>
-        </ol>
 
+        <div class="journey__wipe" aria-hidden="true"></div>
         <p class="journey__intro mono"><span>About · the journey so far</span><span class="journey__count" data-count>01 / 04</span></p>
       </div>
     </section>
 
     <!-- ───────── FOLD 02 · SELECTED WORK ───────── -->
     <section class="work" id="work" aria-label="Selected work">
-      <!-- the leading edge: rippling bands above the section's top, so it rises over the journey -->
-      <div class="work__rise" aria-hidden="true"></div>
       <div class="marquee" aria-hidden="true">
         <div class="marquee__track">
           <span>Selected Work</span><span class="o">●</span><span>Selected Work</span><span class="o">●</span>

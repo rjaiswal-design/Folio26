@@ -199,52 +199,119 @@ a:focus-visible, button:focus-visible { outline: none; }
    so the camera follows the walker. */
 /* see-through like v1's About: the fixed WebGL layer's dotted photo shows behind it, with the
    page hairlines on top. After the hero as in v1. Its last screen is the hand-off to Selected Work:
-   Selected Work rises over the pinned stage, its top edge breaking into rippling horizontal
-   bands (after pxpush.com) */
+   the dark, textured page rises over the pinned stage from the bottom up in rippling
+   horizontal bands (after pxpush.com), with Selected Work's heading riding up over it */
 .journey {
   --j-ink: var(--fg); --j-dim: var(--fg-dim);
   position: relative; z-index: 1; height: 620vh; color: var(--j-ink); border-top: 1px solid var(--line);
 }
 .journey__stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: var(--vlines); }
+.journey__wipe {
+  position: absolute; inset: 0; z-index: 8; pointer-events: none;
+  background: var(--texture);
+  clip-path: inset(100% 0 0 0);
+}
+/* scanlines on the rising bands, fading as the front clears the top */
+.journey__wipe::after {
+  content: ""; position: absolute; inset: 0;
+  background: repeating-linear-gradient(to bottom, rgba(255, 255, 255, .07) 0 1px, transparent 1px 3px);
+  opacity: var(--scan, 0);
+}
+.journey__stage {
+  /* one poster per stage, centred on screen; 4:3, as large as the screen allows */
+  --pw: min(58vw, 92vh, 1000px); --ph: calc(var(--pw) * .75);
+  --ground: calc(48% + var(--ph) / 2 + 2.4vh);
+}
 .journey__world {
-  position: absolute; left: 0; top: 0; width: 240vw; height: 100vh; height: 100svh; will-change: transform;
+  position: absolute; left: 0; top: 0; width: max(300vw, calc(var(--pw) * 4.7)); height: 100%; will-change: transform;
   background: radial-gradient(circle, rgba(255, 255, 255, .08) 0 1px, transparent 1.5px) 0 0 / 22px 22px;   /* the ground */
 }
-.journey__path { position: absolute; inset: 0; }
-.journey__path svg { width: 100%; height: 100%; }
-.journey__path polyline { fill: none; stroke: rgba(255, 255, 255, .22); stroke-width: 2px; stroke-dasharray: 2 10; vector-effect: non-scaling-stroke; stroke-linecap: round; }
+/* the walkway under the posters */
+.journey__path { position: absolute; left: 6%; right: 6%; top: var(--ground); border-top: 2px dashed rgba(255, 255, 255, .2); }
 
-/* each stop: an office front standing just behind the point the walker stops on */
 .stop { position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); width: 0; height: 0; }
-.stop__bldg {
-  position: absolute; left: 50%; bottom: 1.5vh; width: clamp(300px, 48vw, 900px); aspect-ratio: 1.3; translate: -50% 0;
-  border-radius: 18px 18px 6px 6px;
-  background:
-    repeating-linear-gradient(90deg, transparent 0 calc(12.5% - 3px), rgba(0, 0, 0, .22) calc(12.5% - 3px) 12.5%),
-    linear-gradient(170deg, var(--c2), var(--c1));
-  box-shadow: 0 40px 80px rgba(0, 0, 0, .5), inset 0 0 0 1px rgba(255, 255, 255, .12);
-  opacity: .38; filter: saturate(.6);
-  transform: scale(.96); transform-origin: 50% 100%;
+
+/* ── the posters (after the editorial references in Figma: flat colour, giant condensed type,
+   cut-out visuals, tiny mono labels in the corners) ── */
+.poster {
+  position: absolute; left: 0; top: 0; width: var(--pw); height: var(--ph); translate: -50% -50%;
+  overflow: hidden; isolation: isolate; container-type: inline-size;
+  display: grid; grid-template-rows: auto 1fr auto; padding: 2.6cqw 3cqw;
+  background: var(--pbg); color: var(--pfg);
+  box-shadow: 0 50px 100px rgba(0, 0, 0, .45);
+  opacity: .32; filter: saturate(.4); transform: scale(.94);
   transition: opacity 600ms var(--ease-out), filter 600ms var(--ease-out), transform 700ms var(--ease-out);
 }
-.stop.is-on .stop__bldg { opacity: 1; filter: none; transform: none; }
-/* a lit sign over the door */
-.stop__sign {
-  position: absolute; left: 50%; top: 9%; translate: -50% 0; white-space: nowrap;
-  font-family: var(--display); font-weight: 800; font-stretch: 125%; font-variation-settings: "wdth" 125;
-  font-size: clamp(28px, 4vw, 76px); letter-spacing: -0.01em; color: #fff;
-  text-shadow: 0 0 24px color-mix(in srgb, var(--c2) 80%, transparent);
+.stop.is-on .poster { opacity: 1; filter: none; transform: none; }
+.poster__top, .poster__foot {
+  position: relative; z-index: 3; display: flex; justify-content: space-between; gap: 2cqw;
+  font-size: max(9px, 1.05cqw); line-height: 1.25; letter-spacing: .08em; text-transform: uppercase; font-weight: 500;
 }
-/* a glowing doorway the walker stands in front of */
-.stop__win {
-  position: absolute; left: 50%; bottom: 0; width: 18%; height: 40%; translate: -50% 0;
-  border-radius: 10px 10px 0 0; background: linear-gradient(to bottom, rgba(255, 255, 255, .85), rgba(255, 255, 255, .25));
-  box-shadow: 0 0 60px rgba(255, 255, 255, .35);
+.poster__big {
+  position: relative; z-index: 1; align-self: center; margin: 0;
+  display: flex; flex-direction: column;
+  font-family: var(--display); font-weight: 800; font-stretch: 62%; font-variation-settings: "wdth" 62;
+  font-size: 15.5cqw; line-height: .82; letter-spacing: -0.01em; text-transform: uppercase;
 }
+.poster__body {
+  position: absolute; z-index: 3; right: 3cqw; bottom: 8.5cqw; width: 30cqw; margin: 0;
+  font-size: max(11px, 1.5cqw); line-height: 1.3; font-weight: 600; text-transform: uppercase; letter-spacing: .01em;
+}
+.poster__st { position: absolute; z-index: 2; height: auto; pointer-events: none; filter: drop-shadow(0 1.2cqw 1.6cqw rgba(0, 0, 0, .3)); }
 
-/* the walker stays at the centre of the screen; journey.js bobs, leans and turns the cutout */
+/* 01 · NIFT: tomato field, cream type, a collage of cut-outs */
+.poster--nift { --pbg: #d6492f; --pfg: #f3ead8; }
+.poster--nift .poster__big { padding-left: 10cqw; }
+.poster--nift .poster__big span:last-child { padding-left: 14cqw; }
+.poster--nift .poster__st--a { width: 24cqw; right: 7cqw; top: 13cqw; rotate: 8deg; }
+.poster--nift .poster__st--b { width: 11cqw; right: 30cqw; top: 9cqw; rotate: -14deg; }
+.poster--nift .poster__st--c { width: 8cqw; left: 4cqw; bottom: 12cqw; rotate: 12deg; }
+
+/* 02 · ZEE5: near-black, giant grey type split around a wall of screens */
+.poster--zee5 { --pbg: #151515; --pfg: #e9e6e1; box-shadow: 0 50px 100px rgba(0, 0, 0, .45), inset 0 0 0 1px rgba(255, 255, 255, .14); }
+.poster--zee5 .poster__big { font-size: 13cqw; }
+.poster--zee5 .poster__big { text-align: center; align-items: center; justify-content: space-between; align-self: stretch; color: #d9d6d0; }
+.poster__screens {
+  position: absolute; z-index: 2; left: 50%; top: 50%; translate: -50% -50%; width: 46cqw;
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 1cqw; rotate: -4deg;
+}
+.poster__screens i { aspect-ratio: 2 / 3; border-radius: .8cqw; background: linear-gradient(160deg, #a24ef0, #4b1677 70%); box-shadow: 0 1.4cqw 3cqw rgba(0, 0, 0, .6); }
+.poster__screens i:nth-child(2) { background: linear-gradient(160deg, #ff8a3d, #8c1d4f 70%); translate: 0 -2cqw; }
+.poster__screens i:nth-child(3) { background: linear-gradient(160deg, #3ad0ff, #182c7a 70%); translate: 0 1.5cqw; }
+.poster__screens i:nth-child(4) { background: linear-gradient(160deg, #ffd23d, #8a4b12 70%); translate: 0 -1cqw; }
+.poster__screens i:nth-child(5) { background: linear-gradient(160deg, #ff5fa2, #5a1060 70%); }
+.poster--zee5 .poster__st--a { width: 12cqw; right: 6cqw; bottom: 8cqw; rotate: 10deg; }
+.poster--zee5 .poster__body { left: 3cqw; right: auto; width: 22cqw; color: #bdb8b0; }
+
+/* 03 · Zepto: split field, purple half with a giant 10 MIN, acid-lime half for the words */
+.poster--zepto { --pbg: #e6f24a; --pfg: #1d0b3a; }
+.poster__half {
+  position: absolute; z-index: 0; left: 0; top: 0; bottom: 0; width: 44%;
+  display: flex; flex-direction: column; justify-content: center; padding-left: 3cqw;
+  background: #3b1173; color: #ff3e8a;
+  font-family: var(--display); font-weight: 900; font-stretch: 62%; font-variation-settings: "wdth" 62;
+  font-size: 22cqw; line-height: .8; text-transform: uppercase;
+}
+.poster--zepto .poster__top { margin-left: 46%; }
+.poster--zepto .poster__big { margin-left: 47%; font-size: 10cqw; }
+.poster--zepto .poster__body { left: 47%; right: auto; width: 34cqw; }
+.poster--zepto .poster__foot { margin-left: 46%; }
+.poster--zepto .poster__st--a { width: 15cqw; left: 32cqw; top: 8cqw; rotate: 14deg; }
+
+/* 04 · INDmoney: electric green, giant white type with the product cut out over it */
+.poster--ind { --pbg: #0f8a5f; --pfg: #fff; }
+.poster--ind .poster__big { font-size: 13.5cqw; }
+.poster__phone {
+  position: absolute; z-index: 2; right: 16cqw; top: 6cqw; width: 21cqw; height: auto; rotate: 6deg;
+  filter: drop-shadow(0 2cqw 3cqw rgba(0, 0, 0, .4));
+}
+.poster--ind .poster__body { width: 28cqw; }
+
+/* the walker stands on the walkway at the poster's lower-right corner; journey.js bobs, leans
+   and turns the cutout while the posters slide past */
 .walker {
-  position: absolute; z-index: 3; left: 50%; top: 62%; margin: 0; width: clamp(110px, 11vw, 210px); translate: -50% -97%;   /* feet on the ground line */
+  position: absolute; z-index: 3; left: calc(50% + var(--pw) / 2 + 3.5vw); top: var(--ground); margin: 0;
+  width: clamp(90px, 9vw, 170px); translate: -50% -97%;
   pointer-events: none;
 }
 .walker__img { display: block; width: 100%; height: auto; filter: grayscale(1) contrast(1.12) drop-shadow(0 18px 30px rgba(0, 0, 0, .55)); transform-origin: 50% 100%; }
@@ -254,20 +321,16 @@ a:focus-visible, button:focus-visible { outline: none; }
   transform: scale(var(--shadow, 1)); opacity: calc(.4 + var(--shadow, 1) * .5);
 }
 
-/* the cards: one per stop, bottom left */
-.journey__cards { position: absolute; z-index: 4; left: var(--pad); bottom: clamp(28px, 5vh, 64px); width: min(420px, calc(100vw - 2 * var(--pad))); margin: 0; padding: 0; list-style: none; }
-.jcard {
-  position: absolute; left: 0; bottom: 0; width: 100%;
-  padding: 22px 24px; border-radius: 18px;
-  background: rgba(10, 12, 12, .62); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08);
-  opacity: 0; transform: translateY(12px); filter: blur(4px);
-  transition: opacity 260ms var(--ease-out), transform 360ms var(--ease-out), filter 260ms var(--ease-out);
+@media (max-width: 700px) {
+  .journey__stage { --pw: min(86vw, 52vh); --ph: calc(var(--pw) * 1.3); --ground: calc(50% + var(--ph) / 2 + 2vh); }
+  .stop { top: 50%; }
+  .poster { grid-template-rows: auto 1fr auto; padding: 4cqw; }
+  .poster__big { font-size: 24cqw; }
+  .poster__body { left: 4cqw; right: auto; width: 62cqw; font-size: 3.4cqw; bottom: 12cqw; }
+  .poster--zepto .poster__body { left: 4cqw; width: 62cqw; }
+  .poster__top, .poster__foot { font-size: 2.4cqw; }
+  .walker { left: calc(50% + var(--pw) / 2 - 10vw); }
 }
-.jcard.is-on { opacity: 1; transform: none; filter: none; }
-.jcard__over { margin: 0; color: var(--j-dim); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; }
-.jcard__title { margin: 8px 0 6px; font-family: var(--display); font-weight: 500; font-size: clamp(26px, 2.4vw, 40px); letter-spacing: -0.02em; }
-.jcard__body { margin: 0; color: rgba(255, 255, 255, .7); font-size: 15px; line-height: 1.5; }
 .journey__intro {
   position: absolute; z-index: 4; left: var(--pad); right: var(--pad); top: calc(var(--nav-h) + 12px);
   display: flex; justify-content: space-between; margin: 0;
@@ -275,30 +338,18 @@ a:focus-visible, button:focus-visible { outline: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .jcard, .stop__bldg { transition: opacity 200ms ease; transform: none; filter: none; }
+  .poster { transition: opacity 200ms ease; transform: none; filter: none; }
 }
 
 /* ═════════════════════════ FOLD 02 · SELECTED WORK ═════════════════════════ */
 /* see-through: the darkening from the dotted photo into near-black is a gradient drawn in
    the fixed WebGL layer, tracking this section's top edge (hero.js). Hairlines run through
    the marquee; the project cards sit on the dark page below it. */
-.work {
-  position: relative; z-index: 2; background: var(--texture);
-  margin-top: -100vh; margin-top: -100svh;   /* rises over the journey's last, pinned screen */
-}
-/* the leading edge (after pxpush.com): above the section's top, the same dark page shows
-   through horizontal bands that are thin far ahead and close up toward the edge. It rides up
-   with the section, so the bands sweep the screen from bottom to top and the content follows
-   straight behind. The band mask is generated in work.js. */
-.work__rise {
-  position: absolute; left: 0; right: 0; bottom: 100%; height: 60vh; pointer-events: none;
-  background: var(--texture);
-  -webkit-mask: var(--bands) 0 0 / 100% 100% no-repeat; mask: var(--bands) 0 0 / 100% 100% no-repeat;
-}
-.work__rise::after {
-  content: ""; position: absolute; inset: 0;
-  background: repeating-linear-gradient(to bottom, rgba(255, 255, 255, .06) 0 1px, transparent 1px 3px);
-}
+.work { position: relative; z-index: 2; margin-top: -100vh; margin-top: -100svh; }
+/* Selected Work's first screen overlaps the journey's last, pinned screen and is see-through:
+   its heading rides up over the dark band wipe (journey.js) and then sits on that same dark
+   cover as the stage scrolls away beneath it. From there down the page is solid and textured. */
+.work::after { content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: 100vh; top: 100svh; bottom: 0; background: var(--texture); }
 
 .cell { padding-left: var(--gutter); padding-right: var(--gutter); min-width: 0; }
 .cell--1 { grid-column: 1; padding-left: var(--pad); }
