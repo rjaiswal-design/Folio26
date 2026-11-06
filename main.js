@@ -9,6 +9,7 @@ import Lenis from 'lenis';
    the native scroll; reduced motion skips it. */
 const lenis = matchMedia('(prefers-reduced-motion: reduce)').matches ? null : new Lenis({ lerp: 0.1, syncTouch: false });
 if (lenis) {
+  window.lenis = lenis;   // handy from the console
   const raf = (t) => { lenis.raf(t); requestAnimationFrame(raf); };
   requestAnimationFrame(raf);
 }

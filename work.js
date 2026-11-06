@@ -100,3 +100,23 @@ document.querySelectorAll('.cafe').forEach((cafe) => {
     else if (!e.isIntersecting && timer) { clearInterval(timer); timer = 0; }
   }, { threshold: 0.4 }).observe(cafe);
 });
+
+/* the band mask for Selected Work's leading edge: seeded band heights, each opening upward from
+   its bottom edge, from slivers at the far (top) end to solid at the section's edge */
+{
+  const rise = document.querySelector('.work__rise');
+  if (rise) {
+    let seed = 11;
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    let rects = '', y = 0;
+    while (y < 1) {
+      const h = Math.min(1 - y, 0.02 + rnd() * rnd() * 0.12), j = rnd();
+      const t = Math.min(1, Math.max(0, (y + h - j * 0.18) / 0.85));
+      const open = Math.pow(t, 1.8) * h;
+      if (open > 0.0015) rects += `<rect x="0" y="${(y + h - open).toFixed(4)}" width="1" height="${(open + 0.002).toFixed(4)}"/>`;
+      y += h;
+    }
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1" preserveAspectRatio="none" shape-rendering="crispEdges">${rects}</svg>`;
+    rise.style.setProperty('--bands', `url("data:image/svg+xml,${encodeURIComponent(svg)}")`);
+  }
+}
