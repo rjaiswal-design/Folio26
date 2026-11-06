@@ -231,81 +231,110 @@ a:focus-visible, button:focus-visible { outline: none; }
 
 .stop { position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); width: 0; height: 0; }
 
-/* ── the posters (after the editorial references in Figma: flat colour, giant condensed type,
-   cut-out visuals, tiny mono labels in the corners) ── */
+/* ── the posters ── each one follows one of the editorial references in Figma (node 500-14):
+   a flat field, giant condensed type, one strong image, and tiny bold caps labels pinned to a grid.
+   Everything is placed in cqw so the poster scales as one piece (4:3, so its height is 75cqw). */
 .poster {
+  --pbg: #111; --pfg: #fff;
   position: absolute; left: 0; top: 0; width: var(--pw); height: var(--ph); translate: -50% -50%;
   overflow: hidden; isolation: isolate; container-type: inline-size;
-  display: grid; grid-template-rows: auto 1fr auto; padding: 2.6cqw 3cqw;
   background: var(--pbg); color: var(--pfg);
   box-shadow: 0 50px 100px rgba(0, 0, 0, .45);
   opacity: .32; filter: saturate(.4); transform: scale(.94);
   transition: opacity 600ms var(--ease-out), filter 600ms var(--ease-out), transform 700ms var(--ease-out);
 }
 .stop.is-on .poster { opacity: 1; filter: none; transform: none; }
-.poster__top, .poster__foot {
-  position: relative; z-index: 3; display: flex; justify-content: space-between; gap: 2cqw;
-  font-size: max(9px, 1.05cqw); line-height: 1.25; letter-spacing: .08em; text-transform: uppercase; font-weight: 500;
+.poster > * { position: absolute; margin: 0; }
+
+/* the tiny labels: bold grotesk caps, tight leading, like the references (not mono) */
+.pl {
+  z-index: 3; font-family: var(--display); font-weight: 700; font-stretch: 100%; font-variation-settings: "wdth" 100;
+  font-size: 1.22cqw; line-height: 1.12; letter-spacing: .01em; text-transform: uppercase;
 }
-.poster__big {
-  position: relative; z-index: 1; align-self: center; margin: 0;
-  display: flex; flex-direction: column;
+.pl--r { text-align: right; }
+/* the giant type */
+.pb {
+  z-index: 1; display: flex; flex-direction: column;
   font-family: var(--display); font-weight: 800; font-stretch: 62%; font-variation-settings: "wdth" 62;
-  font-size: 15.5cqw; line-height: .82; letter-spacing: -0.01em; text-transform: uppercase;
+  line-height: .84; letter-spacing: -.005em; text-transform: uppercase; white-space: nowrap;
 }
-.poster__body {
-  position: absolute; z-index: 3; right: 3cqw; bottom: 8.5cqw; width: 30cqw; margin: 0;
-  font-size: max(11px, 1.5cqw); line-height: 1.3; font-weight: 600; text-transform: uppercase; letter-spacing: .01em;
+/* framed images: the picture fills its frame, cropped and scaled from a focal point */
+.pf { z-index: 2; overflow: hidden; }
+.pf img {
+  width: 100%; height: 100%; object-fit: cover; object-position: var(--fx, 50%) var(--fy, 50%);
+  transform: scale(var(--z, 1)); transform-origin: var(--fx, 50%) var(--fy, 50%);
 }
-.poster__st { position: absolute; z-index: 2; height: auto; pointer-events: none; filter: drop-shadow(0 1.2cqw 1.6cqw rgba(0, 0, 0, .3)); }
 
-/* 01 · NIFT: tomato field, cream type, a collage of cut-outs */
-.poster--nift { --pbg: #d6492f; --pfg: #f3ead8; }
-.poster--nift .poster__big { padding-left: 10cqw; }
-.poster--nift .poster__big span:last-child { padding-left: 14cqw; }
-.poster--nift .poster__st--a { width: 24cqw; right: 7cqw; top: 13cqw; rotate: 8deg; }
-.poster--nift .poster__st--b { width: 11cqw; right: 30cqw; top: 9cqw; rotate: -14deg; }
-.poster--nift .poster__st--c { width: 8cqw; left: 4cqw; bottom: 12cqw; rotate: 12deg; }
+/* 01 · NIFT, after "Music & Design" */
+.poster--nift { --pbg: #d9503a; --pfg: #f2ebdd; }
+.pb--nift { left: 2.6cqw; top: 5.4cqw; font-size: 16.5cqw; }
+.pb--nift span:last-child { padding-left: 15cqw; }
+.pb--nift-sub { left: 2.6cqw; bottom: 2.4cqw; font-size: 7.6cqw; line-height: .86; }
+.poster--nift .pf { background: #e9e2d4; }
+.poster--nift .pf img { filter: grayscale(1) contrast(1.1); mix-blend-mode: multiply; }
+.poster--nift .pf--warm { background: linear-gradient(170deg, #c9b7d6 0%, #f0c7a8 55%, #f39a6b 100%); }
+.poster--nift .pf--warm img { filter: none; mix-blend-mode: normal; }
 
-/* 02 · ZEE5: near-black, giant grey type split around a wall of screens */
-.poster--zee5 { --pbg: #151515; --pfg: #e9e6e1; box-shadow: 0 50px 100px rgba(0, 0, 0, .45), inset 0 0 0 1px rgba(255, 255, 255, .14); }
-.poster--zee5 .poster__big { font-size: 13cqw; }
-.poster--zee5 .poster__big { text-align: center; align-items: center; justify-content: space-between; align-self: stretch; color: #d9d6d0; }
-.poster__screens {
-  position: absolute; z-index: 2; left: 50%; top: 50%; translate: -50% -50%; width: 46cqw;
-  display: grid; grid-template-columns: repeat(5, 1fr); gap: 1cqw; rotate: -4deg;
+/* 02 · ZEE5, after "Unsolicited Passion" */
+.poster--zee5 { --pbg: #121212; --pfg: #e8e5df; }
+.poster--zee5::before {   /* paper grain over the whole sheet */
+  content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none;
+  background: url("assets/paper.jpg") center / cover; mix-blend-mode: multiply; opacity: .16;
 }
-.poster__screens i { aspect-ratio: 2 / 3; border-radius: .8cqw; background: linear-gradient(160deg, #a24ef0, #4b1677 70%); box-shadow: 0 1.4cqw 3cqw rgba(0, 0, 0, .6); }
-.poster__screens i:nth-child(2) { background: linear-gradient(160deg, #ff8a3d, #8c1d4f 70%); translate: 0 -2cqw; }
-.poster__screens i:nth-child(3) { background: linear-gradient(160deg, #3ad0ff, #182c7a 70%); translate: 0 1.5cqw; }
-.poster__screens i:nth-child(4) { background: linear-gradient(160deg, #ffd23d, #8a4b12 70%); translate: 0 -1cqw; }
-.poster__screens i:nth-child(5) { background: linear-gradient(160deg, #ff5fa2, #5a1060 70%); }
-.poster--zee5 .poster__st--a { width: 12cqw; right: 6cqw; bottom: 8cqw; rotate: 10deg; }
-.poster--zee5 .poster__body { left: 3cqw; right: auto; width: 22cqw; color: #bdb8b0; }
+.pb--zee5 {
+  left: 0; right: 0; align-items: center; color: #dedad3;
+  font-weight: 800; font-stretch: 100%; font-variation-settings: "wdth" 100; font-size: 15.2cqw; line-height: .84; letter-spacing: -.025em;
+}
+.pb--top { top: 1.8cqw; }
+.pb--bot { bottom: 1.8cqw; }
+.pf--zee5 { left: 35.5cqw; top: 21.5cqw; width: 29cqw; height: 32cqw; background: #e8e5df; }
+.pf--zee5 img { filter: contrast(1.15); mix-blend-mode: multiply; }
+.pcols {
+  left: 4cqw; right: 4cqw; top: 35cqw; z-index: 1;
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 2cqw; color: #e8e5df;
+}
+.pcols .pl { position: static; white-space: nowrap; }
+.pcols .pl:nth-child(2) { padding-left: 1cqw; }
+.pcols .pl:nth-child(3) { padding-left: 4cqw; }
+.pcols .pl:last-child { text-align: right; }
 
-/* 03 · Zepto: split field, purple half with a giant 10 MIN, acid-lime half for the words */
-.poster--zepto { --pbg: #e6f24a; --pfg: #1d0b3a; }
-.poster__half {
-  position: absolute; z-index: 0; left: 0; top: 0; bottom: 0; width: 44%;
-  display: flex; flex-direction: column; justify-content: center; padding-left: 3cqw;
-  background: #3b1173; color: #ff3e8a;
-  font-family: var(--display); font-weight: 900; font-stretch: 62%; font-variation-settings: "wdth" 62;
-  font-size: 22cqw; line-height: .8; text-transform: uppercase;
+/* 03 · Zepto, after "Project Becoming" */
+.poster--zepto { --pbg: #e3f53b; --pfg: #20255c; }
+.pf--bleed { left: 0; top: 0; bottom: 0; width: 44.6cqw; }
+/* a sky behind the cut-out head, like the reference's portrait against blue */
+.pf--sky, .pj img.pf--sky { background: linear-gradient(180deg, #2f6fc4 0%, #6fa6de 55%, #b5d3ee 100%); }
+.pf--sky img { object-fit: cover; object-position: 50% 0%; transform: scale(1.9) translate(-3%, 4%); transform-origin: 50% 0%; }
+.pf--bleed img { transform: scale(2.1) translate(-2%, 5%); }
+.pb--zepto {   /* the promise, set over the image */
+  left: 2.8cqw; bottom: 1.4cqw; z-index: 3; display: block; color: #e3f53b;
+  font-size: 30cqw; line-height: .78; letter-spacing: -.03em;
 }
-.poster--zepto .poster__top { margin-left: 46%; }
-.poster--zepto .poster__big { margin-left: 47%; font-size: 10cqw; }
-.poster--zepto .poster__body { left: 47%; right: auto; width: 34cqw; }
-.poster--zepto .poster__foot { margin-left: 46%; }
-.poster--zepto .poster__st--a { width: 15cqw; left: 32cqw; top: 8cqw; rotate: 14deg; }
+.pb--zepto small { display: block; font-size: 9cqw; line-height: .9; letter-spacing: 0; padding-left: .8cqw; }
+.pj {
+  left: 47.5cqw; right: 3cqw; bottom: 3cqw; z-index: 3;
+  font-family: var(--display); font-weight: 700; font-stretch: 100%; font-variation-settings: "wdth" 100;
+  font-size: 1.95cqw; line-height: 1.16; text-transform: uppercase; text-align: justify; hyphens: auto; letter-spacing: .005em;
+}
+.pj img {   /* the little framed repeat that the paragraph wraps around */
+  float: left; width: 8.2cqw; height: 8.8cqw; margin: 6.8cqw 1.4cqw 0 0; object-fit: cover; object-position: 50% 4%;
+}
 
-/* 04 · INDmoney: electric green, giant white type with the product cut out over it */
-.poster--ind { --pbg: #0f8a5f; --pfg: #fff; }
-.poster--ind .poster__big { font-size: 13.5cqw; }
-.poster__phone {
-  position: absolute; z-index: 2; right: 16cqw; top: 6cqw; width: 21cqw; height: auto; rotate: 6deg;
-  filter: drop-shadow(0 2cqw 3cqw rgba(0, 0, 0, .4));
+/* 04 · INDmoney, after "King of Rock" */
+.poster--ind { --pbg: #1d22f2; --pfg: #f4f2ee; }
+.pb--ind { inset: 0; display: block; font-size: 17cqw; line-height: .8; }
+.pb--ind span { position: absolute; }
+.pb--ind .w1 { left: 3cqw; top: 11cqw; }
+.pb--ind .w2 { right: 3.5cqw; top: 25.5cqw; }
+.pb--ind .w3 { left: 3cqw; top: 40cqw; }
+.pc {   /* the product, cut out in front of the type */
+  left: 44cqw; top: 6cqw; width: 18cqw; height: auto; z-index: 2; rotate: -4deg;
+  filter: drop-shadow(0 2.4cqw 3.4cqw rgba(0, 0, 0, .45));
 }
-.poster--ind .poster__body { width: 28cqw; }
+.pspec {
+  right: 3cqw; bottom: 9cqw; z-index: 3; display: grid; grid-template-columns: auto 13cqw; column-gap: 8cqw; row-gap: 3.4cqw;
+  font-family: var(--display); font-weight: 700; font-size: 1.1cqw; line-height: 1.12; text-transform: uppercase;
+}
+.pspec dt, .pspec dd { margin: 0; }
 
 /* the walker stands on the walkway at the poster's lower-right corner; journey.js bobs, leans
    and turns the cutout while the posters slide past */
@@ -322,13 +351,8 @@ a:focus-visible, button:focus-visible { outline: none; }
 }
 
 @media (max-width: 700px) {
-  .journey__stage { --pw: min(86vw, 52vh); --ph: calc(var(--pw) * 1.3); --ground: calc(50% + var(--ph) / 2 + 2vh); }
+  .journey__stage { --pw: 92vw; --ph: calc(var(--pw) * .75); --ground: calc(50% + var(--ph) / 2 + 2vh); }
   .stop { top: 50%; }
-  .poster { grid-template-rows: auto 1fr auto; padding: 4cqw; }
-  .poster__big { font-size: 24cqw; }
-  .poster__body { left: 4cqw; right: auto; width: 62cqw; font-size: 3.4cqw; bottom: 12cqw; }
-  .poster--zepto .poster__body { left: 4cqw; width: 62cqw; }
-  .poster__top, .poster__foot { font-size: 2.4cqw; }
   .walker { left: calc(50% + var(--pw) / 2 - 10vw); }
 }
 .journey__intro {
