@@ -22,6 +22,8 @@ if (section) {
   const N = stops.length;
 
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+  let lastEnter = -1;
   const LAST = N - 1;         // u runs 0 (NIFT) → N-1 (INDmoney)
 
   // stop positions in world px (the world is 240vw × 220vh; stops carry % coordinates)
@@ -87,8 +89,27 @@ if (section) {
     const wipeK = reduce ? 0 : clamp((-r.top - run) / (vh * 0.9));
     wipe(wipeK);
 
-    // a short beat at each end, then the scroll maps straight onto the walk
-    const u = clamp((p - 0.04) / 0.92) * LAST;
+    // the entrance: as the section comes up over the hero the posters rise from below the fold and
+    // roll upright (tilted back on their bottom edge, then flat), neighbours a beat behind the first.
+    // It finishes just after the stage pins; only then does the scroll start the sideways walk.
+    const ENTER_END = 0.35 * vh;                       // px of pinned scroll the entrance runs into
+    const enter = reduce ? 1 : clamp((vh * 0.65 - r.top) / (vh * 0.65 + ENTER_END));
+    if (enter !== lastEnter) {
+      stops.forEach((s, i) => {
+        const e = easeOut(clamp(enter * 1.15 - i * 0.1));
+        s.style.transform = e >= 1 ? '' :
+          `perspective(1600px) translate3d(0, ${((1 - e) * 70).toFixed(2)}vh, 0) rotateX(${((1 - e) * 32).toFixed(2)}deg)`;
+        s.style.opacity = e >= 1 ? '' : Math.min(1, e * 2.2).toFixed(3);
+      });
+      const ew = easeOut(clamp(enter * 1.15 - 0.12));
+      walker.style.transform = ew >= 1 ? '' : `translate3d(0, ${((1 - ew) * 60).toFixed(2)}vh, 0)`;
+      walker.style.opacity = ew >= 1 ? '' : Math.min(1, ew * 2).toFixed(3);
+      lastEnter = enter;
+    }
+
+    // then the scroll maps straight onto the walk, with a short beat at the end
+    const walk0 = ENTER_END + 0.1 * vh;
+    const u = clamp((-r.top - walk0) / (run * 0.96 - walk0)) * LAST;
 
     const { x, y, moving, A, B, active } = place(u);
     const cx = innerWidth / 2 - x;

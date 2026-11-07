@@ -229,7 +229,7 @@ a:focus-visible, button:focus-visible { outline: none; }
 /* the walkway under the posters */
 .journey__path { position: absolute; left: 6%; right: 6%; top: var(--ground); border-top: 2px dashed rgba(255, 255, 255, .2); }
 
-.stop { position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); width: 0; height: 0; }
+.stop { position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); width: 0; height: 0; transform-origin: 0 calc(var(--ph) / 2); will-change: transform; }
 
 /* ── the posters ── each one follows one of the editorial references in Figma (node 500-14):
    a flat field, giant condensed type, one strong image, and tiny bold caps labels pinned to a grid.
@@ -252,6 +252,11 @@ a:focus-visible, button:focus-visible { outline: none; }
   font-size: 1.22cqw; line-height: 1.12; letter-spacing: .01em; text-transform: uppercase;
 }
 .pl--r { text-align: right; }
+/* the supporting description: one short sentence, sentence case, clearly secondary to the giant type */
+.pd {
+  z-index: 3; width: 22cqw; font-family: var(--display); font-weight: 500; font-stretch: 100%; font-variation-settings: "wdth" 100;
+  font-size: 1.55cqw; line-height: 1.25;
+}
 /* the giant type */
 .pb {
   z-index: 1; display: flex; flex-direction: column;
@@ -267,9 +272,9 @@ a:focus-visible, button:focus-visible { outline: none; }
 
 /* 01 · NIFT, after "Music & Design" */
 .poster--nift { --pbg: #d9503a; --pfg: #f2ebdd; }
-.pb--nift { left: 2.6cqw; top: 5.4cqw; font-size: 16.5cqw; }
-.pb--nift span:last-child { padding-left: 15cqw; }
-.pb--nift-sub { left: 2.6cqw; bottom: 2.4cqw; font-size: 7.6cqw; line-height: .86; }
+.pb--nift { left: 2.6cqw; top: 5.4cqw; font-size: 19cqw; }
+.pb--nift span:last-child { padding-left: 13cqw; }
+.pb--nift-sub { left: 2.6cqw; bottom: 2.4cqw; font-size: 6.6cqw; line-height: .86; }
 .poster--nift .pf { background: #e9e2d4; }
 .poster--nift .pf img { filter: grayscale(1) contrast(1.1); mix-blend-mode: multiply; }
 .poster--nift .pf--warm { background: linear-gradient(170deg, #c9b7d6 0%, #f0c7a8 55%, #f39a6b 100%); }
@@ -285,18 +290,17 @@ a:focus-visible, button:focus-visible { outline: none; }
   left: 0; right: 0; align-items: center; color: #dedad3;
   font-weight: 800; font-stretch: 100%; font-variation-settings: "wdth" 100; font-size: 15.2cqw; line-height: .84; letter-spacing: -.025em;
 }
-.pb--top { top: 1.8cqw; }
-.pb--bot { bottom: 1.8cqw; }
-.pf--zee5 { left: 35.5cqw; top: 21.5cqw; width: 29cqw; height: 32cqw; background: #e8e5df; }
+.pb--top { top: 1.4cqw; font-size: 22cqw; line-height: .8; }
+.pb--bot { bottom: 3cqw; font-size: 7.2cqw; line-height: .9; letter-spacing: -.02em; }
+.pf--zee5 { left: 39cqw; top: 20.5cqw; width: 22cqw; height: 26cqw; background: #e8e5df; }
 .pf--zee5 img { filter: contrast(1.15); mix-blend-mode: multiply; }
 .pcols {
-  left: 4cqw; right: 4cqw; top: 35cqw; z-index: 1;
-  display: grid; grid-template-columns: repeat(4, 1fr); gap: 2cqw; color: #e8e5df;
+  left: 4cqw; right: 4cqw; top: 25cqw; z-index: 1;
+  display: grid; grid-template-columns: 28cqw 1fr 28cqw; color: #e8e5df;
 }
-.pcols .pl { position: static; white-space: nowrap; }
-.pcols .pl:nth-child(2) { padding-left: 1cqw; }
-.pcols .pl:nth-child(3) { padding-left: 4cqw; }
-.pcols .pl:last-child { text-align: right; }
+.pcols > * { position: static; white-space: nowrap; }
+.pcols .pd { grid-column: 1; grid-row: 2; white-space: normal; margin-top: 2cqw; width: auto; color: #bdb8b0; }
+.pcols .pl:last-child { grid-column: 3; grid-row: 1; text-align: right; }
 
 /* 03 · Zepto, after "Project Becoming" */
 .poster--zepto { --pbg: #e3f53b; --pfg: #20255c; }
@@ -305,15 +309,15 @@ a:focus-visible, button:focus-visible { outline: none; }
 .pf--sky, .pj img.pf--sky { background: linear-gradient(180deg, #2f6fc4 0%, #6fa6de 55%, #b5d3ee 100%); }
 .pf--sky img { object-fit: cover; object-position: 50% 0%; transform: scale(1.9) translate(-3%, 4%); transform-origin: 50% 0%; }
 .pf--bleed img { transform: scale(2.1) translate(-2%, 5%); }
-.pb--zepto {   /* the promise, set over the image */
-  left: 2.8cqw; bottom: 1.4cqw; z-index: 3; display: block; color: #e3f53b;
-  font-size: 30cqw; line-height: .78; letter-spacing: -.03em;
+.pb--zepto { left: 47.5cqw; top: 9cqw; font-size: 17cqw; line-height: .82; color: var(--pfg); }
+.pb--zepto small {
+  font-size: 4.6cqw; line-height: 1; letter-spacing: -.01em; margin-top: 1.4cqw;
+  font-weight: 800; font-stretch: 100%; font-variation-settings: "wdth" 100;
 }
-.pb--zepto small { display: block; font-size: 9cqw; line-height: .9; letter-spacing: 0; padding-left: .8cqw; }
 .pj {
   left: 47.5cqw; right: 3cqw; bottom: 3cqw; z-index: 3;
   font-family: var(--display); font-weight: 700; font-stretch: 100%; font-variation-settings: "wdth" 100;
-  font-size: 1.95cqw; line-height: 1.16; text-transform: uppercase; text-align: justify; hyphens: auto; letter-spacing: .005em;
+  font-size: 1.9cqw; line-height: 1.18; text-transform: uppercase; text-align: justify; letter-spacing: .005em;
 }
 .pj img {   /* the little framed repeat that the paragraph wraps around */
   float: left; width: 8.2cqw; height: 8.8cqw; margin: 6.8cqw 1.4cqw 0 0; object-fit: cover; object-position: 50% 4%;
@@ -322,12 +326,13 @@ a:focus-visible, button:focus-visible { outline: none; }
 /* 04 · INDmoney, after "King of Rock" */
 .poster--ind { --pbg: #1d22f2; --pfg: #f4f2ee; }
 .pb--ind { inset: 0; display: block; font-size: 17cqw; line-height: .8; }
+.pb--ind .w2, .pb--ind .w3 { font-size: 9.6cqw; }
 .pb--ind span { position: absolute; }
-.pb--ind .w1 { left: 3cqw; top: 11cqw; }
-.pb--ind .w2 { right: 3.5cqw; top: 25.5cqw; }
-.pb--ind .w3 { left: 3cqw; top: 40cqw; }
+.pb--ind .w1 { font-size: 15.5cqw; left: 2.6cqw; top: 11cqw; text-transform: none; letter-spacing: -.02em; }
+.pb--ind .w2 { left: 3cqw; top: 26.5cqw; }
+.pb--ind .w3 { left: 3cqw; top: 34.5cqw; }
 .pc {   /* the product, cut out in front of the type */
-  left: 44cqw; top: 6cqw; width: 18cqw; height: auto; z-index: 2; rotate: -4deg;
+  left: 71cqw; top: 5cqw; width: 19cqw; height: auto; z-index: 2; rotate: 5deg;
   filter: drop-shadow(0 2.4cqw 3.4cqw rgba(0, 0, 0, .45));
 }
 .pspec {
