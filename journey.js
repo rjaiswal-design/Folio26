@@ -80,36 +80,61 @@ if (section) {
              active: f > 0.5 ? leg + 1 : leg };
   }
 
-  function frame() {
+  // Smoothed state: the scroll sets targets and what you see coasts toward them every frame
+  // (after pxpush.com's works carousel, whose position keeps gliding on the scroll's momentum and
+  // eases out instead of stopping dead). On top of Lenis this reads as one continuous glide.
+  let cur = null, lastT = 0;
+  const posters = stops.map((s) => s.querySelector('.poster'));
+
+  function frame(now = performance.now()) {
+    const dt = lastT ? Math.min(4, (now - lastT) / 16.667) : 1;
+    lastT = now;
     const r = section.getBoundingClientRect();
     const vh = innerHeight;
     // the pinned run is the walk, then its last screen is the wipe out to Selected Work
     const run = Math.max(1, r.height - 2 * vh);
-    const p = clamp(-r.top / run);
     const wipeK = reduce ? 0 : clamp((-r.top - run) / (vh * 0.9));
     wipe(wipeK);
 
-    // the entrance: as the section comes up over the hero the posters rise from below the fold and
-    // roll upright (tilted back on their bottom edge, then flat), neighbours a beat behind the first.
-    // It finishes just after the stage pins; only then does the scroll start the sideways walk.
-    const ENTER_END = 0.35 * vh;                       // px of pinned scroll the entrance runs into
-    const enter = reduce ? 1 : clamp((vh * 0.65 - r.top) / (vh * 0.65 + ENTER_END));
+    // targets. The entrance runs while the section comes up over the hero and a little into the
+    // pin; the walk starts before it lands, so the hand-off never has a still beat in it.
+    const ENTER_END = 0.25 * vh;
+    const enterT = reduce ? 1 : clamp((vh * 0.75 - r.top) / (vh * 0.75 + ENTER_END));
+    const walk0 = 0;
+    const uT = clamp((-r.top - walk0) / (run * 0.96 - walk0)) * LAST;
+
+    if (!cur || reduce) cur = { enter: enterT, u: uT };
+    else {
+      const k = 1 - Math.pow(1 - 0.11, dt);
+      cur.enter += (enterT - cur.enter) * k;
+      cur.u += (uT - cur.u) * k;
+      if (Math.abs(enterT - cur.enter) < 1e-4) cur.enter = enterT;
+      if (Math.abs(uT - cur.u) < 1e-4) cur.u = uT;
+    }
+    const enter = cur.enter, u = cur.u;
+
+    // the entrance: the posters rise from below the fold and roll upright (tilted back on their
+    // bottom edge, then flat), neighbours a beat behind the first; the walker rises with them
     if (enter !== lastEnter) {
       stops.forEach((s, i) => {
-        const e = easeOut(clamp(enter * 1.15 - i * 0.1));
+        const e = easeOut(clamp(enter * 1.12 - i * 0.08));
         s.style.transform = e >= 1 ? '' :
-          `perspective(1600px) translate3d(0, ${((1 - e) * 70).toFixed(2)}vh, 0) rotateX(${((1 - e) * 32).toFixed(2)}deg)`;
+          `perspective(1600px) translate3d(0, ${((1 - e) * 65).toFixed(3)}vh, 0) rotateX(${((1 - e) * 28).toFixed(3)}deg)`;
         s.style.opacity = e >= 1 ? '' : Math.min(1, e * 2.2).toFixed(3);
       });
-      const ew = easeOut(clamp(enter * 1.15 - 0.12));
-      walker.style.transform = ew >= 1 ? '' : `translate3d(0, ${((1 - ew) * 60).toFixed(2)}vh, 0)`;
+      const ew = easeOut(clamp(enter * 1.12 - 0.1));
+      walker.style.transform = ew >= 1 ? '' : `translate3d(0, ${((1 - ew) * 60).toFixed(3)}vh, 0)`;
       walker.style.opacity = ew >= 1 ? '' : Math.min(1, ew * 2).toFixed(3);
       lastEnter = enter;
     }
 
-    // then the scroll maps straight onto the walk, with a short beat at the end
-    const walk0 = ENTER_END + 0.1 * vh;
-    const u = clamp((-r.top - walk0) / (run * 0.96 - walk0)) * LAST;
+    // focus follows the walk continuously: the poster you're at is full, its neighbours recede
+    posters.forEach((p, i) => {
+      const d = reduce ? (Math.round(u) === i ? 0 : 1) : clamp(Math.abs(u - i));
+      const sd = d * d * (3 - 2 * d);
+      p.style.opacity = (1 - 0.66 * sd).toFixed(3);
+      p.style.transform = `scale(${(1 - 0.06 * sd).toFixed(4)})`;
+    });
 
     const { x, y, moving, A, B, active } = place(u);
     const cx = innerWidth / 2 - x;
@@ -131,13 +156,14 @@ if (section) {
       if (counter) counter.textContent = `0${active + 1} / 0${N}`;
       lastActive = active;
     }
-    if (visible) requestAnimationFrame(frame);
+    if (visible) requestAnimationFrame(frame); else running = false;
   }
 
+  let running = false;
   measure();
   new IntersectionObserver(([e]) => {
     visible = e.isIntersecting;
-    if (visible) requestAnimationFrame(frame);
+    if (visible && !running) { running = true; lastT = 0; requestAnimationFrame(frame); }
   }).observe(section);
   addEventListener('resize', measure);
   img.complete || img.addEventListener('load', measure, { once: true });

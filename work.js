@@ -101,3 +101,20 @@ document.querySelectorAll('.cafe').forEach((cafe) => {
   }, { threshold: 0.4 }).observe(cafe);
 });
 
+
+// Selected Work's heading (after pxpush.com's first fold): the band's top and bottom hairlines
+// draw in from the left, then the words rise into the band. Once, when it comes into view.
+{
+  const band = document.querySelector('.work .marquee');
+  const work = band?.closest('.work');
+  if (band && !reduce) {
+    band.classList.add('has-reveal'); work.classList.add('has-reveal');
+    band.querySelectorAll('.marquee__track > span').forEach((s, i) => s.style.setProperty('--i', i));
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      band.classList.add('is-in'); work.classList.add('is-in');
+      io.disconnect();
+    }, { rootMargin: '0px 0px -22% 0px' });
+    io.observe(band);
+  }
+}
