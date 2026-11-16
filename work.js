@@ -3,6 +3,9 @@
 // on arrival, then the last few digits keep ticking a little, like a live portfolio.
 // Zepto Cafe: the menu drifts (CSS); every few seconds an item is added and the cart slides up.
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// the Selected Work heading is fully in once its top has risen to this share of the screen height;
+// the cards only start coming in from there
+const HEAD_FULL = 0.45;
 
 function odometer(el) {
   const target = el.dataset.odometer;
@@ -223,7 +226,14 @@ const dealt = new WeakMap();
       // twisting and turning, and lands flat and face up exactly at the end
       const s = 1 - Math.pow(1 - clamp(p), 2);
       const f = p >= 1 ? 1 : 0.22 + 0.78 * clamp(p);   // already part-way into the twist as it appears
-      const below = (1 - s) * (vh - (pair.getBoundingClientRect().top + (innerWidth <= 900 ? t.card.offsetTop : 0)) + 10);   // px: starts at the bottom edge of the screen
+      const stacked = innerWidth <= 900;
+      // desktop: 300px further down than its place (400px below the heading instead of 100px);
+      // stacked: from just under the screen
+      const below = (1 - s) * (stacked ? vh - (pair.getBoundingClientRect().top + t.card.offsetTop) + 10 : 300);
+      // nothing shows before the run starts; it fades up over the first moment of it
+      const appear = clamp(p * 12);
+      t.card.style.opacity = appear >= 1 ? '' : appear.toFixed(3);
+      if (t.gl) t.gl.el.style.opacity = appear.toFixed(3);
       const lift = `translate3d(0, ${below.toFixed(1)}px, 0)`;
       if (f <= 0 || f >= 1) {
         if (t.gl) t.gl.el.style.display = 'none';
@@ -250,7 +260,7 @@ const dealt = new WeakMap();
       const g = clamp(f / TW), x = clamp((f - TW) / (1 - TW));
       const lean = Math.sin(Math.PI * g);
       t.gl.el.style.display = 'block';
-      t.gl.el.style.opacity = (1 - x).toFixed(3);
+      t.gl.el.style.opacity = ((1 - x) * appear).toFixed(3);
       t.gl.el.style.transform = `${lift} rotateZ(${(-4 * lean).toFixed(3)}deg)`;
       if (x > 0) {
         t.card.style.visibility = '';
@@ -270,8 +280,11 @@ const dealt = new WeakMap();
       const dt = lastT ? Math.min(4, (now - lastT) / 16.667) : 1;
       lastT = now;
       // the run: from the cards' top entering at the bottom of the screen to the heading under the nav
-      const top = pair.getBoundingClientRect().top, endTop = navH + gap;
-      const base = clamp((vh - top) / Math.max(1, vh - endTop));
+      // the run: from the heading being fully in (its top at HEAD_FULL of the screen) to the heading
+      // under the nav; the cards start 400px below the heading and land 100px below it
+      const top = pair.getBoundingClientRect().top, bandTop = band.getBoundingClientRect().top;
+      const startTop = vh * HEAD_FULL;
+      const base = clamp((startTop - bandTop) / Math.max(1, startTop - navH));
       const k = 1 - Math.pow(1 - 0.14, dt);
       const stacked = innerWidth <= 900;   // one column: each card runs as it comes up the screen
       tracks.forEach((t, i) => {
@@ -357,7 +370,7 @@ document.querySelectorAll('.cafe').forEach((cafe) => {
     const frame = () => {
       const vh = innerHeight, top = band.getBoundingClientRect().top;
       const clip = clamp((vh * 0.9 - top) / (vh * 0.2));
-      const fade = clamp((vh * 0.9 - top) / (vh * 0.9));
+      const fade = clamp((vh * 0.9 - top) / (vh * (0.9 - HEAD_FULL)));
       const key = clip.toFixed(4) + fade.toFixed(4);
       if (key !== last) {
         last = key;
