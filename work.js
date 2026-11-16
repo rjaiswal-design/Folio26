@@ -88,7 +88,7 @@ const dealt = new WeakMap();
   if (!reduce && cards.length) {
     const pair = cards[0].parentElement;
     const band = document.querySelector('.work .marquee');
-    const LAG = 0.1;   // the second card trails the first by this share of the run
+    const LAG = 0.2;   // the second card trails the first by this share of the run
     const clamp = (v) => Math.min(1, Math.max(0, v));
     const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);   // ease-in-out
     const easeOut = (t) => 1 - Math.pow(1 - t, 3);
@@ -121,17 +121,45 @@ const dealt = new WeakMap();
       .then(([three, h2i]) => { THREE = three; toCanvas = h2i.toCanvas; })
       .catch(() => {});
 
+    // The snapshot library can't read the cross-origin Google Fonts sheet, and without the real
+    // fonts the frozen card wouldn't match the live one. So build the font CSS here: the latin
+    // faces of the page's Google Fonts plus Basier, each file inlined, handed to every snapshot.
+    let fontCSS = null;
+    const toData = (url) => fetch(url).then((r) => r.blob()).then((b) => new Promise((res) => {
+      const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(b);
+    }));
+    async function fonts() {
+      if (fontCSS !== null) return fontCSS;
+      let css = '';
+      try {
+        const link = document.querySelector('link[href*="fonts.googleapis.com/css"]');
+        if (link) {
+          const text = await fetch(link.href).then((r) => r.text());
+          // keep the latin blocks only (each block is preceded by a /* subset */ comment)
+          const blocks = text.split(/(?=\/\*\s*[\w-]+\s*\*\/)/).filter((b) => /^\/\*\s*latin\s*\*\//.test(b));
+          for (const b of blocks) {
+            const m = b.match(/url\((https:[^)]+)\)/);
+            css += m ? b.replace(m[1], await toData(m[1])) : '';
+          }
+        }
+        css += `@font-face { font-family: "Basier"; src: url(${await toData('wealth-tracking/fonts/basier-semibold.ttf')}) format("truetype"); font-weight: 600; }`;
+      } catch (e) { /* the snapshot falls back to whatever fonts it can find */ }
+      fontCSS = css;
+      return css;
+    }
+
     async function snapshot(t) {
       await libs;
       if (!THREE || !toCanvas) return;
+      const fontEmbedCSS = await fonts();
       const W = t.card.offsetWidth, H = t.card.offsetHeight;
       const pixelRatio = Math.min(2, devicePixelRatio || 1);
       try {
         const [front, back] = await Promise.all([
-          toCanvas(t.card, { pixelRatio, width: W, height: H, cacheBust: false,
+          toCanvas(t.card, { pixelRatio, width: W, height: H, cacheBust: false, fontEmbedCSS,
             style: { transform: 'none', visibility: 'visible', opacity: '1', backgroundColor: '#141515', margin: '0' },
             filter: (n) => !(n.classList && n.classList.contains('pcard__back')) }),
-          toCanvas(t.back, { pixelRatio, width: W, height: H, cacheBust: false,
+          toCanvas(t.back, { pixelRatio, width: W, height: H, cacheBust: false, fontEmbedCSS,
             style: { transform: 'none', opacity: '1', visibility: 'visible', position: 'static', inset: 'auto', width: `${W}px`, height: `${H}px` } }),
         ]);
         build(t, front, back, W, H, pixelRatio);
@@ -200,6 +228,7 @@ const dealt = new WeakMap();
       if (f <= 0 || f >= 1) {
         if (t.gl) t.gl.el.style.display = 'none';
         t.card.style.visibility = '';
+        t.card.style.opacity = '';
         t.card.style.transform = p >= 1 ? '' : `perspective(1600px) ${lift} rotateY(${f >= 1 ? 0 : 180}deg)`;
         t.back.style.opacity = f >= 1 ? 0 : 1;
         t.card.style.backgroundColor = p >= 1 ? '' : (f >= 1 ? '' : 'rgb(20, 21, 21)');
@@ -215,11 +244,25 @@ const dealt = new WeakMap();
         t.card.style.backgroundColor = 'rgb(20, 21, 21)';
         return;
       }
-      t.card.style.visibility = 'hidden';
+      // the twist finishes a little early (TW); over the last stretch the flat snapshot hands over
+      // to the live card at the same spot, one fading out as the other fades in, so there's no swap
+      const TW = 0.86;
+      const g = clamp(f / TW), x = clamp((f - TW) / (1 - TW));
+      const lean = Math.sin(Math.PI * g);
       t.gl.el.style.display = 'block';
-      // the whole card leans into the turn and eases back square as it lands
-      t.gl.el.style.transform = `${lift} rotateZ(${(-4 * arc).toFixed(3)}deg)`;
-      t.gl.material.uniforms.uF.value = f;
+      t.gl.el.style.opacity = (1 - x).toFixed(3);
+      t.gl.el.style.transform = `${lift} rotateZ(${(-4 * lean).toFixed(3)}deg)`;
+      if (x > 0) {
+        t.card.style.visibility = '';
+        t.card.style.opacity = x.toFixed(3);
+        t.card.style.transform = `perspective(1600px) ${lift}`;
+        t.card.style.backgroundColor = '';
+        t.back.style.opacity = 0;
+      } else {
+        t.card.style.visibility = 'hidden';
+        t.card.style.opacity = '';
+      }
+      t.gl.material.uniforms.uF.value = g;
       t.gl.renderer.render(t.gl.scene, t.gl.camera);
     }
 
