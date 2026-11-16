@@ -507,7 +507,9 @@ a:focus-visible, button:focus-visible { outline: none; }
 .pcard { margin: 0; }
 .pcard__stage {
   position: relative; isolation: isolate; overflow: hidden;
-  height: clamp(460px, 46vw, 680px);
+  /* the whole card (stage + info row) fits in one screen */
+  height: clamp(340px, min(46vw, 100vh - 250px), 680px);
+  height: clamp(340px, min(46vw, 100svh - 250px), 680px);
   display: flex; justify-content: center; align-items: flex-start;
   padding-top: clamp(40px, 4.4vw, 72px);
   border-bottom: 1px solid rgba(255, 255, 255, .07);
@@ -536,12 +538,9 @@ a:focus-visible, button:focus-visible { outline: none; }
 }
 .pcard__label { color: rgba(255, 255, 255, .45); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; }
 
-/* ── the deal-in ── each case-study card arrives face down and flips over (after a trading-card
-   flip): it rises in showing its back, lifts a touch, turns over fast with a twist as it goes edge-on,
-   lands turned and tilted, and wobbles flat. work.js runs it once per card. The card clips its
-   children (overflow), so instead of a 3D back face the back is a cover shown while the card faces
-   away, mirrored so it reads the right way round. */
-.pcard.is-waiting { opacity: 0; }
+/* ── the deal-in ── each case-study card slides up face down and turns over as it arrives,
+   scrubbed by the scroll (work.js). The card clips its children (overflow), so instead of a 3D
+   back face the back is a cover shown while the card faces away, mirrored to read correctly. */
 .pcard__back {
   position: absolute; inset: 0; z-index: 6; border-radius: inherit; overflow: hidden; pointer-events: none;
   opacity: 0; transform: scaleX(-1);

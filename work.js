@@ -62,33 +62,18 @@ function odometer(el) {
   };
 }
 
-// The deal-in (after a trading-card flip, see style.css): each case-study card slides in face
-// down from below and turns over, driven by the scroll. Resolves card.dealt once the front is up, so the mockup's own animation
-// (the net-worth reels) waits for the card to land.
+// The deal-in: as the pair scrolls up into view, each case-study card slides up from below
+// face down and turns over in one continuous motion, landing flat and face up exactly as it
+// arrives. Scroll drives it both ways; no lift, no twist, no settle. The second card runs a
+// step behind the first. Resolves dealt(card) once the front is up, so the mockup's own
+// animation (the net-worth reels) waits for the card to land.
 const dealt = new WeakMap();
 {
   const cards = [...document.querySelectorAll('.pcard')];
-  // transform lists match frame to frame so every step interpolates
-  const T = (y, rx, ry, rz, sk, s) =>
-    `perspective(1400px) translate3d(0, ${y}px, 0) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg) skewY(${sk}deg) scale(${s})`;
-  const FLIP = 0.52;   // where the card passes edge-on and the back gives way to the front
-  const frames = [
-    { offset: 0,    transform: T(320, 18, 180, -4, 0, .9), opacity: 0, easing: 'cubic-bezier(.3, .2, .25, 1)' },
-    { offset: 0.28, transform: T(0, 0, 180, -1.5, 0, 1), opacity: 1, easing: 'cubic-bezier(.45, 0, .55, 1)' },
-    { offset: 0.38, transform: T(-6, -6, 194, 2, 0, 1.04), opacity: 1, easing: 'cubic-bezier(.5, 0, 1, .6)' },
-    { offset: 0.47, transform: T(-8, -4, 128, 1, -5, 1.06), opacity: 1, easing: 'linear' },
-    { offset: FLIP, transform: T(-8, -2, 90, 0, 9, 1.06), opacity: 1, easing: 'linear' },
-    { offset: 0.57, transform: T(-6, 0, 48, -1, 6, 1.05), opacity: 1, easing: 'cubic-bezier(0, .4, .5, 1)' },
-    { offset: 0.66, transform: T(-2, 2, -22, 2.5, 0, 1.02), opacity: 1, easing: 'cubic-bezier(.45, 0, .55, 1)' },
-    { offset: 0.78, transform: T(0, -1, 9, -1.4, 0, 1), opacity: 1, easing: 'cubic-bezier(.45, 0, .55, 1)' },
-    { offset: 0.89, transform: T(0, 0, -3.5, .5, 0, 1), opacity: 1, easing: 'cubic-bezier(.45, 0, .55, 1)' },
-    { offset: 1,    transform: T(0, 0, 0, 0, 0, 1), opacity: 1 },
-  ];
-  const DUR = 1800;
-
   cards.forEach((card, i) => {
     let resolve;
     dealt.set(card, new Promise((r) => { resolve = r; }));
+    card.dealResolve = resolve;
     if (reduce) { resolve(); return; }
     const [brand, ...rest] = (card.querySelector('.card__over')?.textContent || '').split('·').map((t) => t.trim());
     const back = document.createElement('div');
@@ -98,47 +83,44 @@ const dealt = new WeakMap();
       <span class="pcard__back-word">${brand}</span>
       <span class="pcard__back-bot mono">${rest.join(' · ') || 'Selected work'}</span>`;
     card.append(back);
-    card.classList.add('is-waiting');
-    card.dealIndex = i;
-    card.dealResolve = resolve;
   });
 
-  // Scrubbed by the scroll: as the pair comes up from the bottom of the screen the cards slide in
-  // and turn over in the same motion, so scrolling drives the flip forward (and back). The second
-  // card runs a step behind the first, like a parallax. What you see eases toward the scroll
-  // position every frame, so it glides on top of Lenis instead of stepping.
   if (!reduce && cards.length) {
     const pair = cards[0].parentElement;
-    const LAG = 0.1;   // the second card's head start given away, as a share of the run
-    const tracks = cards.map((card) => {
-      const back = card.querySelector('.pcard__back');
-      card.classList.remove('is-waiting');
-      const anims = [
-        card.animate(frames, { duration: DUR, fill: 'both' }),
-        // the front is see-through at rest; give it a body while it turns, then let it go clear
-        card.animate([{ backgroundColor: '#141515' }, { backgroundColor: '#141515', offset: 0.72 }, { backgroundColor: 'rgba(20, 21, 21, 0)' }],
-          { duration: DUR, fill: 'both' }),
-        // the back shows until the card goes edge-on, then the front takes over
-        back.animate([{ opacity: 1 }, { opacity: 1, offset: FLIP }, { opacity: 0, offset: FLIP }, { opacity: 0 }], { duration: DUR, fill: 'both' }),
-      ];
-      anims.forEach((a) => a.pause());
-      return { card, anims, cur: 0, done: false };
-    });
+    const LAG = 0.12;   // the second card trails the first by this share of the run
     const clamp = (v) => Math.min(1, Math.max(0, v));
+    const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);   // ease-in-out
+    const tracks = cards.map((card) => ({ card, back: card.querySelector('.pcard__back'), cur: -1, shown: -1, done: false }));
     let on = false, lastT = 0;
+
+    function paint(t, p) {
+      const e = ease(p);                       // the turn: eases in and out, no overshoot
+      const s = 1 - Math.pow(1 - p, 3);        // the slide: mostly done early, so you see the turn
+      const ry = 180 * (1 - e);
+      const y = (1 - s) * 34;                  // vh below its place
+      const rx = (1 - s) * 12;                 // tipped back a little while it rises
+      t.card.style.transform = p >= 1 ? '' :
+        `perspective(1600px) translate3d(0, ${y.toFixed(3)}vh, 0) rotateX(${rx.toFixed(3)}deg) rotateY(${ry.toFixed(3)}deg)`;
+      t.card.style.opacity = p >= 1 ? '' : clamp(p * 6).toFixed(3);
+      // the back faces you until the card is edge-on; the front is see-through at rest, so it
+      // gets a dark body while it turns and lets go of it as the card lands
+      t.back.style.opacity = ry > 90 ? 1 : 0;
+      t.card.style.backgroundColor = p >= 1 ? '' : `rgba(20, 21, 21, ${clamp((1 - e) / 0.25).toFixed(3)})`;
+    }
+
     const frame = (now = performance.now()) => {
       const dt = lastT ? Math.min(4, (now - lastT) / 16.667) : 1;
       lastT = now;
-      // the run: from the pair's top at the bottom of the screen to its top at 25% down
-      const vh = innerHeight, top = pair.getBoundingClientRect().top;
-      const base = clamp((vh - top) / (vh * 0.75));
-      const k = 1 - Math.pow(1 - 0.14, dt);
+      // the run: from the pair's top at the bottom of the screen until the whole pair is in view
+      const vh = innerHeight, r = pair.getBoundingClientRect();
+      const endTop = Math.min(vh * 0.55, vh * 0.94 - r.height);
+      const base = clamp((vh * 0.95 - r.top) / (vh * 0.95 - endTop));
+      const k = 1 - Math.pow(1 - 0.16, dt);
       tracks.forEach((t, i) => {
         const target = clamp((base - i * LAG) / (1 - LAG));
-        t.cur += (target - t.cur) * k;
+        t.cur = t.cur < 0 ? target : t.cur + (target - t.cur) * k;
         if (Math.abs(target - t.cur) < 1e-4) t.cur = target;
-        const time = t.cur * DUR;
-        t.anims.forEach((a) => { a.currentTime = time; });
+        if (t.cur !== t.shown) { paint(t, t.cur); t.shown = t.cur; }
         if (t.cur >= 1 && !t.done) { t.done = true; t.card.dealResolve(); }
       });
       if (on) requestAnimationFrame(frame);
