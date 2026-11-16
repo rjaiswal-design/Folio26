@@ -563,21 +563,6 @@ a:focus-visible, button:focus-visible { outline: none; }
 .pcard__back-top { top: clamp(28px, 2.8vw, 42px); }
 .pcard__back-bot { bottom: clamp(28px, 2.8vw, 42px); }
 
-/* the glint (main.js): a diagonal streak of light centred under the cursor, after v1's work
-   previews; --glint (0–1) is how strongly it shows, driven by cursor speed */
-.card__glint {
-  position: absolute; inset: 0; z-index: 4; pointer-events: none; border-radius: inherit;
-  opacity: var(--glint, 0); mix-blend-mode: screen;
-  background:
-    linear-gradient(118deg,
-      transparent calc(var(--gx, 70%) - 26%),
-      rgba(255, 255, 255, .1) calc(var(--gx, 70%) - 12%),
-      rgba(255, 255, 255, .6) var(--gx, 70%),
-      rgba(255, 255, 255, .1) calc(var(--gx, 70%) + 9%),
-      transparent calc(var(--gx, 70%) + 20%)),
-    radial-gradient(380px circle at var(--gx, 70%) var(--gy, 40%), rgba(255, 255, 255, .2), transparent 70%);
-}
-
 /* the twist stand-in (work.js): a WebGL canvas over the card's slot that draws the card as one
    continuous bending surface while it turns */
 .pcard-twist { position: absolute; z-index: 2; display: none; pointer-events: none; }

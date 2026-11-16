@@ -122,48 +122,63 @@ startHero({
 });
 
 /* ───────── Selected work: cards ─────────
-   A soft glow follows the pointer across each card (eased, so it trails a little), and a glint
-   rides it, after v1's work previews: a diagonal streak of light that sits under the cursor and
-   flares with how fast the cursor moves (speed → light, eased 8% a frame, so it swells and
-   settles rather than flickering), with the card's visual brightening along with it. At rest it
-   fades to a faint sheen. Only on devices that really hover; touch gets the static card. */
+   A soft glow follows the pointer across each card (eased, so it trails a little). On top of it,
+   the glint from v1's work previews, ported as-is (sjfolio26.vercel.app, main.js): each frame the
+   horizontal mouse speed (0–100px/frame) drives
+     rotation   = speed mapped onto ±60° over 0–175, its sign set by the direction of travel and
+                  whether the card sits in the top or bottom half of the screen
+     brightness = speed mapped 1 → 8
+   both eased toward their targets by 8% a frame (the wobble), so a flick swings the card and
+   flashes it bright, and it settles back as the cursor slows. Only once the card has landed, and
+   only on devices that really hover; touch gets the static card. */
 if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const mouse = { x: 0, y: 0 };
+  addEventListener('mousemove', (e) => { mouse.x = e.clientX; mouse.y = e.clientY; }, { passive: true });
+  const lerp = (a, b, n) => a + (b - a) * n;
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const map = (v, a, b, c, d) => c + ((v - a) * (d - c)) / (b - a);
+
   document.querySelectorAll('.card').forEach((card) => {
-    const glint = document.createElement('span');
-    glint.className = 'card__glint';
-    glint.setAttribute('aria-hidden', 'true');
-    card.append(glint);
-    const stage = card.querySelector('.pcard__stage, .card__media');
-    let raf = 0, tx = 0.7, ty = 0.4, x = 0.7, y = 0.4, over = false;
-    let px = null, py = null, speed = 0, glow = 0;
+    let raf = 0, tx = 0.7, ty = 0.4, x = 0.7, y = 0.4;
+    let over = false, first = true, area = 'down', prev = { x: 0, y: 0 };
+    const anim = { rot: 0, bri: 1 };
     const tick = () => {
+      // the soft glow
       x += (tx - x) * 0.16; y += (ty - y) * 0.16;
       card.style.setProperty('--gx', `${(x * 100).toFixed(2)}%`);
       card.style.setProperty('--gy', `${(y * 100).toFixed(2)}%`);
-      // the glint: a faint sheen while the cursor is on the card, flaring with its speed
-      const target = over ? (still ? 0.35 : clamp(0.22 + speed / 30, 0, 1)) : 0;
-      glow += (target - glow) * 0.08;
-      speed *= 0.85;                                   // speed reads as a burst that dies away
-      // only once the card has landed (the deal-in owns its transform until then)
-      const settled = !card.style.transform && card.style.visibility !== 'hidden';
-      const g = settled ? glow : 0;
-      card.style.setProperty('--glint', g.toFixed(3));
-      if (stage) stage.style.filter = g > 0.002 ? `brightness(${(1 + 0.45 * Math.max(0, g - 0.22) / 0.78).toFixed(3)})` : '';
-      const moving = Math.abs(tx - x) + Math.abs(ty - y) > 0.001 || Math.abs(target - glow) > 0.002 || speed > 0.05;
-      raf = moving ? requestAnimationFrame(tick) : 0;
-      if (!raf && !over) { card.style.setProperty('--glint', 0); if (stage) stage.style.filter = ''; }
+      // the glint (v1)
+      const landed = !card.style.transform && card.style.visibility !== 'hidden';
+      let rot = 0, bri = 1;
+      if (over && landed) {
+        const b = card.getBoundingClientRect();
+        if (first) area = b.top + b.height / 2 <= innerHeight / 2 ? 'up' : 'down';
+        const dx = mouse.x - prev.x;
+        const speed = clamp(Math.abs(dx), 0, 100);
+        const swing = dx < 0 ? (area === 'up' ? 60 : -60) : (area === 'up' ? -60 : 60);
+        rot = first || still ? 0 : map(speed, 0, 175, 0, swing);
+        bri = first || still ? 1 : map(speed, 0, 100, 1, 8);
+        first = false;
+      }
+      prev = { x: mouse.x, y: mouse.y };
+      anim.rot = lerp(anim.rot, rot, 0.08); anim.bri = lerp(anim.bri, bri, 0.08);
+      const idle = Math.abs(anim.rot) < 0.01 && Math.abs(anim.bri - 1) < 0.002;
+      card.style.rotate = idle ? '' : `${anim.rot.toFixed(2)}deg`;
+      card.style.filter = idle ? '' : `brightness(${anim.bri.toFixed(3)})`;
+      const gliding = Math.abs(tx - x) + Math.abs(ty - y) > 0.001;
+      raf = over || gliding || !idle ? requestAnimationFrame(tick) : 0;
     };
     card.addEventListener('pointermove', (e) => {
       const r = card.getBoundingClientRect();
       tx = (e.clientX - r.left) / r.width; ty = (e.clientY - r.top) / r.height;
-      if (px !== null) speed = Math.max(speed, Math.min(60, Math.hypot(e.clientX - px, e.clientY - py)));
-      px = e.clientX; py = e.clientY;
-      over = true;
       if (!raf) raf = requestAnimationFrame(tick);
     });
-    card.addEventListener('pointerleave', () => { over = false; px = py = null; if (!raf) raf = requestAnimationFrame(tick); });
+    card.addEventListener('pointerenter', (e) => {
+      over = true; first = true; prev = { x: e.clientX, y: e.clientY }; mouse.x = e.clientX; mouse.y = e.clientY;
+      if (!raf) raf = requestAnimationFrame(tick);
+    });
+    card.addEventListener('pointerleave', () => { over = false; if (!raf) raf = requestAnimationFrame(tick); });
   });
 }
 

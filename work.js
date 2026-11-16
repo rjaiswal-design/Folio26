@@ -5,7 +5,7 @@
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // the Selected Work heading is fully in once its top has risen to this share of the screen height;
 // the cards only start coming in from there
-const HEAD_FULL = 0.45;
+const HEAD_FULL = 0.72;
 
 function odometer(el) {
   const target = el.dataset.odometer;
@@ -91,9 +91,9 @@ const dealt = new WeakMap();
   if (!reduce && cards.length) {
     const pair = cards[0].parentElement;
     const band = document.querySelector('.work .marquee');
-    // the second card replays the first card's run 600ms later (a time delay, still scroll-led):
+    // the second card replays the first card's run 300ms later (a time delay, still scroll-led):
     // a short history of the run's progress, read back at now − DELAY
-    const DELAY = 600, hist = [];
+    const DELAY = 300, hist = [];
     const delayed = (now, v) => {
       hist.push([now, v]);
       while (hist.length > 2 && hist[1][0] <= now - DELAY) hist.shift();
@@ -170,7 +170,7 @@ const dealt = new WeakMap();
       try {
         const [front, back] = await Promise.all([
           toCanvas(t.card, { pixelRatio, width: W, height: H, cacheBust: false, fontEmbedCSS,
-            style: { transform: 'none', visibility: 'visible', opacity: '1', backgroundColor: '#141515', margin: '0' },
+            style: { transform: 'none', rotate: '0deg', filter: 'none', visibility: 'visible', opacity: '1', backgroundColor: '#141515', margin: '0' },
             filter: (n) => !(n.classList && n.classList.contains('pcard__back')) }),
           toCanvas(t.back, { pixelRatio, width: W, height: H, cacheBust: false, fontEmbedCSS,
             style: { transform: 'none', opacity: '1', visibility: 'visible', position: 'static', inset: 'auto', width: `${W}px`, height: `${H}px` } }),
@@ -381,7 +381,7 @@ document.querySelectorAll('.cafe').forEach((cafe) => {
     const frame = () => {
       const vh = innerHeight, top = band.getBoundingClientRect().top;
       const clip = clamp((vh * 0.9 - top) / (vh * 0.2));
-      const fade = clamp((vh * 0.9 - top) / (vh * (0.9 - HEAD_FULL)));
+      const fade = clamp((vh - top) / (vh * (1 - HEAD_FULL)));
       const key = clip.toFixed(4) + fade.toFixed(4);
       if (key !== last) {
         last = key;
