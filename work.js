@@ -189,12 +189,13 @@ const dealt = new WeakMap();
 
     const snapAll = () => tracks.forEach((t) => { snapshot(t); });
 
-    // p 0 → 1 over the run: the card slides up (mostly in the first half) and turns over with the
-    // twist (second half), both eased so it reads as one fluid motion
+    // p 0 → 1 over the run: the card slides up and turns over with the twist at the same time
     function paint(t, p) {
-      const s = easeOut(clamp(p / 0.6));
-      const f = clamp((p - 0.3) / 0.7);
-      const below = (1 - s) * (vh - (pair.getBoundingClientRect().top + (innerWidth <= 900 ? t.card.offsetTop : 0)) + 60);   // px: starts just under the screen
+      // one motion over the whole run: the card comes up from the bottom of the screen already
+      // twisting and turning, and lands flat and face up exactly at the end
+      const s = 1 - Math.pow(1 - clamp(p), 2);
+      const f = p >= 1 ? 1 : 0.22 + 0.78 * clamp(p);   // already part-way into the twist as it appears
+      const below = (1 - s) * (vh - (pair.getBoundingClientRect().top + (innerWidth <= 900 ? t.card.offsetTop : 0)) + 10);   // px: starts at the bottom edge of the screen
       const lift = `translate3d(0, ${below.toFixed(1)}px, 0)`;
       if (f <= 0 || f >= 1) {
         if (t.gl) t.gl.el.style.display = 'none';
