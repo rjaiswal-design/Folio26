@@ -62,8 +62,8 @@ function odometer(el) {
   };
 }
 
-// The deal-in (after a trading-card flip, see style.css): each case-study card rises in face
-// down, then turns over. Resolves card.dealt once the front is up, so the mockup's own animation
+// The deal-in (after a trading-card flip, see style.css): each case-study card slides in face
+// down from below and turns over, driven by the scroll. Resolves card.dealt once the front is up, so the mockup's own animation
 // (the net-worth reels) waits for the card to land.
 const dealt = new WeakMap();
 {
@@ -73,7 +73,7 @@ const dealt = new WeakMap();
     `perspective(1400px) translate3d(0, ${y}px, 0) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg) skewY(${sk}deg) scale(${s})`;
   const FLIP = 0.52;   // where the card passes edge-on and the back gives way to the front
   const frames = [
-    { offset: 0,    transform: T(150, 16, 180, -3, 0, .92), opacity: 0, easing: 'cubic-bezier(.16, 1, .3, 1)' },
+    { offset: 0,    transform: T(320, 18, 180, -4, 0, .9), opacity: 0, easing: 'cubic-bezier(.3, .2, .25, 1)' },
     { offset: 0.28, transform: T(0, 0, 180, -1.5, 0, 1), opacity: 1, easing: 'cubic-bezier(.45, 0, .55, 1)' },
     { offset: 0.38, transform: T(-6, -6, 194, 2, 0, 1.04), opacity: 1, easing: 'cubic-bezier(.5, 0, 1, .6)' },
     { offset: 0.47, transform: T(-8, -4, 128, 1, -5, 1.06), opacity: 1, easing: 'linear' },
@@ -84,7 +84,7 @@ const dealt = new WeakMap();
     { offset: 0.89, transform: T(0, 0, -3.5, .5, 0, 1), opacity: 1, easing: 'cubic-bezier(.45, 0, .55, 1)' },
     { offset: 1,    transform: T(0, 0, 0, 0, 0, 1), opacity: 1 },
   ];
-  const DUR = 1800, STAGGER = 220;
+  const DUR = 1800;
 
   cards.forEach((card, i) => {
     let resolve;
@@ -103,24 +103,51 @@ const dealt = new WeakMap();
     card.dealResolve = resolve;
   });
 
+  // Scrubbed by the scroll: as the pair comes up from the bottom of the screen the cards slide in
+  // and turn over in the same motion, so scrolling drives the flip forward (and back). The second
+  // card runs a step behind the first, like a parallax. What you see eases toward the scroll
+  // position every frame, so it glides on top of Lenis instead of stepping.
   if (!reduce && cards.length) {
-    const io = new IntersectionObserver((entries) => {
-      entries.filter((e) => e.isIntersecting).forEach((e) => {
-        const card = e.target, i = card.dealIndex;
-        io.unobserve(card);
-        const back = card.querySelector('.pcard__back');
-        const delay = i * STAGGER;
-        card.classList.remove('is-waiting');
-        card.animate(frames, { duration: DUR, delay, fill: 'backwards' });
+    const pair = cards[0].parentElement;
+    const LAG = 0.1;   // the second card's head start given away, as a share of the run
+    const tracks = cards.map((card) => {
+      const back = card.querySelector('.pcard__back');
+      card.classList.remove('is-waiting');
+      const anims = [
+        card.animate(frames, { duration: DUR, fill: 'both' }),
         // the front is see-through at rest; give it a body while it turns, then let it go clear
         card.animate([{ backgroundColor: '#141515' }, { backgroundColor: '#141515', offset: 0.72 }, { backgroundColor: 'rgba(20, 21, 21, 0)' }],
-          { duration: DUR, delay, fill: 'backwards', easing: 'ease-out' });
+          { duration: DUR, fill: 'both' }),
         // the back shows until the card goes edge-on, then the front takes over
-        back.animate([{ opacity: 1 }, { opacity: 1, offset: FLIP }, { opacity: 0, offset: FLIP }, { opacity: 0 }],
-          { duration: DUR, delay, fill: 'backwards' }).finished.then(() => card.dealResolve());
+        back.animate([{ opacity: 1 }, { opacity: 1, offset: FLIP }, { opacity: 0, offset: FLIP }, { opacity: 0 }], { duration: DUR, fill: 'both' }),
+      ];
+      anims.forEach((a) => a.pause());
+      return { card, anims, cur: 0, done: false };
+    });
+    const clamp = (v) => Math.min(1, Math.max(0, v));
+    let on = false, lastT = 0;
+    const frame = (now = performance.now()) => {
+      const dt = lastT ? Math.min(4, (now - lastT) / 16.667) : 1;
+      lastT = now;
+      // the run: from the pair's top at the bottom of the screen to its top at 25% down
+      const vh = innerHeight, top = pair.getBoundingClientRect().top;
+      const base = clamp((vh - top) / (vh * 0.75));
+      const k = 1 - Math.pow(1 - 0.14, dt);
+      tracks.forEach((t, i) => {
+        const target = clamp((base - i * LAG) / (1 - LAG));
+        t.cur += (target - t.cur) * k;
+        if (Math.abs(target - t.cur) < 1e-4) t.cur = target;
+        const time = t.cur * DUR;
+        t.anims.forEach((a) => { a.currentTime = time; });
+        if (t.cur >= 1 && !t.done) { t.done = true; t.card.dealResolve(); }
       });
-    }, { threshold: 0.3 });
-    cards.forEach((c) => io.observe(c));
+      if (on) requestAnimationFrame(frame);
+    };
+    frame();
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !on) { on = true; lastT = 0; requestAnimationFrame(frame); }
+      else if (!e.isIntersecting) on = false;
+    }, { rootMargin: '20% 0px 20% 0px' }).observe(pair);
   }
 }
 
