@@ -5,10 +5,9 @@
 // The walk is tied straight to the scroll, like atulkhola.com's brands rail: no auto motion and
 // no pauses, just one continuous sideways glide (the page scroll itself is smoothed by Lenis).
 //
-// The section's last screen hands over to Selected Work: the dark page rises over the pinned
-// stage from the bottom up as rippling horizontal bands (after pxpush.com), with scanlines that
-// fade as the front clears the top. Selected Work's first screen is see-through and overlaps
-// this last screen, so its heading rides up over the dark as the bands close; no empty frame.
+// The section's last screen hands over to Selected Work exactly as pxpush.com's first section hands
+// over to its second: ten blades in the dark page colour grow up from their bottom edges, bottom
+// first, as the stage scrolls away and Selected Work rises solid from below to meet them.
 const section = document.querySelector('.journey');
 if (section) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -33,38 +32,27 @@ if (section) {
     pts = stops.map((s) => ({ x: (parseFloat(s.style.getPropertyValue('--x')) / 100) * W, y: (parseFloat(s.style.getPropertyValue('--y')) / 100) * H }));
   };
 
-  /* ── the band wipe ── a front rises from the bottom of the screen to the top. Behind it the
-     dark cover is solid; just ahead of it, in a ripple zone, it shows through as horizontal bands that
-     open upward from their bottom edges, thin near the front's leading edge and fuller behind.
-     Band heights and a little jitter are seeded, so it's the same every visit. */
-  const bands = [];
-  {
-    let seed = 11;
-    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-    let y = 0;
-    while (y < 1) {
-      const h = Math.min(1 - y, 0.012 + rnd() * rnd() * 0.075);
-      bands.push({ y, h, j: rnd() });
-      y += h;
-    }
-  }
-  const ZONE = 0.55;   // ripple zone, as a share of the screen height
-  function wipe(k) {
-    if (k <= 0) { cover.style.clipPath = ''; return; }   // back to the stylesheet's fully-hidden inset
-    if (k >= 1 || reduce) { cover.style.clipPath = 'none'; cover.style.setProperty('--scan', 0); return; }
-    const vw = stage.clientWidth, vh = stage.clientHeight;
-    const front = 1 - k * (1 + ZONE);   // leading edge, 1 = bottom of the screen → -ZONE = past the top
+  /* ── the blade wipe ── after pxpush.com's hand-off from its first section to the second, to the
+     letter: ten equal horizontal blades in the next section's colour, each growing upward from its
+     own bottom edge (scaleY 0 → 1.01, power4.out), the bottom blade first and each one above it
+     0.04 later, scrubbed over the first 80% of a screen of scroll. While they grow, this stage
+     scrolls away with them and Selected Work rises solid from below, so the blades and the
+     section meet at the same edge. Only four or five blades are ever part-way open at once. */
+  const BLADES = 10, EACH = 0.5, STAGGER = 0.04, TOTAL = EACH + STAGGER * (BLADES - 1);
+  const quintOut = (t) => 1 - Math.pow(1 - t, 5);
+  function wipe(p) {
+    if (p <= 0) { cover.style.clipPath = ''; return; }   // back to the stylesheet's fully-hidden inset
+    if (p >= 1 || reduce) { cover.style.clipPath = 'none'; return; }
+    const vw = stage.clientWidth, vh = stage.clientHeight, h = vh / BLADES;
+    const time = p * TOTAL;
     let d = '';
-    for (const b of bands) {
-      // how far behind the leading edge this band is, 0..1 across the zone (jittered so it ripples)
-      const t = clamp((b.y + b.h - front - b.j * 0.12) / (ZONE * 0.88));
+    for (let i = BLADES - 1; i >= 0; i--) {
+      const t = clamp((time - (BLADES - 1 - i) * STAGGER) / EACH);
       if (t <= 0) continue;
-      const open = t >= 1 ? 1 : Math.pow(t, 1.6);
-      const bottom = (b.y + b.h) * vh, top = bottom - b.h * vh * open;
+      const bottom = (i + 1) * h, top = bottom - h * 1.01 * quintOut(t);
       d += `M0 ${(top - 0.5).toFixed(1)}H${vw}V${(bottom + 0.5).toFixed(1)}H0Z`;
     }
     cover.style.clipPath = d ? `path('${d}')` : 'inset(100% 0 0 0)';
-    cover.style.setProperty('--scan', (0.9 * (1 - clamp((k - 0.75) / 0.25))).toFixed(3));
   }
 
   /* ── the walk ── u counts stops walked (0 = NIFT, 1 = Zee5, …) */
@@ -93,8 +81,11 @@ if (section) {
     const vh = innerHeight;
     // the pinned run is the walk, then its last screen is the wipe out to Selected Work
     const run = Math.max(1, r.height - 2 * vh);
-    const wipeK = reduce ? 0 : clamp((-r.top - run) / (vh * 0.9));
-    wipe(wipeK);
+    // the last screen: the stage scrolls away (as pxpush's first section does, its blades on it)
+    // while the blades close over 80% of that scroll
+    const out = clamp((-r.top - run) / vh);
+    stage.style.transform = out > 0 ? `translate3d(0, ${(-out * vh).toFixed(1)}px, 0)` : '';
+    wipe(reduce ? 0 : clamp(out / 0.8));
 
     // targets. The entrance runs while the section comes up over the hero and a little into the
     // pin; the walk starts before it lands, so the hand-off never has a still beat in it.

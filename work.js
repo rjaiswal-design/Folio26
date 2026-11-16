@@ -62,11 +62,73 @@ function odometer(el) {
   };
 }
 
+// The deal-in (after a trading-card flip, see style.css): each case-study card rises in face
+// down, then turns over. Resolves card.dealt once the front is up, so the mockup's own animation
+// (the net-worth reels) waits for the card to land.
+const dealt = new WeakMap();
+{
+  const cards = [...document.querySelectorAll('.pcard')];
+  // transform lists match frame to frame so every step interpolates
+  const T = (y, rx, ry, rz, sk, s) =>
+    `perspective(1400px) translate3d(0, ${y}px, 0) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg) skewY(${sk}deg) scale(${s})`;
+  const FLIP = 0.52;   // where the card passes edge-on and the back gives way to the front
+  const frames = [
+    { offset: 0,    transform: T(150, 16, 180, -3, 0, .92), opacity: 0, easing: 'cubic-bezier(.16, 1, .3, 1)' },
+    { offset: 0.28, transform: T(0, 0, 180, -1.5, 0, 1), opacity: 1, easing: 'cubic-bezier(.45, 0, .55, 1)' },
+    { offset: 0.38, transform: T(-6, -6, 194, 2, 0, 1.04), opacity: 1, easing: 'cubic-bezier(.5, 0, 1, .6)' },
+    { offset: 0.47, transform: T(-8, -4, 128, 1, -5, 1.06), opacity: 1, easing: 'linear' },
+    { offset: FLIP, transform: T(-8, -2, 90, 0, 9, 1.06), opacity: 1, easing: 'linear' },
+    { offset: 0.57, transform: T(-6, 0, 48, -1, 6, 1.05), opacity: 1, easing: 'cubic-bezier(0, .4, .5, 1)' },
+    { offset: 0.66, transform: T(-2, 2, -22, 2.5, 0, 1.02), opacity: 1, easing: 'cubic-bezier(.45, 0, .55, 1)' },
+    { offset: 0.78, transform: T(0, -1, 9, -1.4, 0, 1), opacity: 1, easing: 'cubic-bezier(.45, 0, .55, 1)' },
+    { offset: 0.89, transform: T(0, 0, -3.5, .5, 0, 1), opacity: 1, easing: 'cubic-bezier(.45, 0, .55, 1)' },
+    { offset: 1,    transform: T(0, 0, 0, 0, 0, 1), opacity: 1 },
+  ];
+  const DUR = 1800, STAGGER = 220;
+
+  cards.forEach((card, i) => {
+    let resolve;
+    dealt.set(card, new Promise((r) => { resolve = r; }));
+    if (reduce) { resolve(); return; }
+    const [brand, ...rest] = (card.querySelector('.card__over')?.textContent || '').split('·').map((t) => t.trim());
+    const back = document.createElement('div');
+    back.className = 'pcard__back';
+    back.setAttribute('aria-hidden', 'true');
+    back.innerHTML = `<span class="pcard__back-top mono">Case study 0${i + 1} / 0${cards.length}</span>
+      <span class="pcard__back-word">${brand}</span>
+      <span class="pcard__back-bot mono">${rest.join(' · ') || 'Selected work'}</span>`;
+    card.append(back);
+    card.classList.add('is-waiting');
+    card.dealIndex = i;
+    card.dealResolve = resolve;
+  });
+
+  if (!reduce && cards.length) {
+    const io = new IntersectionObserver((entries) => {
+      entries.filter((e) => e.isIntersecting).forEach((e) => {
+        const card = e.target, i = card.dealIndex;
+        io.unobserve(card);
+        const back = card.querySelector('.pcard__back');
+        const delay = i * STAGGER;
+        card.classList.remove('is-waiting');
+        card.animate(frames, { duration: DUR, delay, fill: 'backwards' });
+        // the front is see-through at rest; give it a body while it turns, then let it go clear
+        card.animate([{ backgroundColor: '#141515' }, { backgroundColor: '#141515', offset: 0.72 }, { backgroundColor: 'rgba(20, 21, 21, 0)' }],
+          { duration: DUR, delay, fill: 'backwards', easing: 'ease-out' });
+        // the back shows until the card goes edge-on, then the front takes over
+        back.animate([{ opacity: 1 }, { opacity: 1, offset: FLIP }, { opacity: 0, offset: FLIP }, { opacity: 0 }],
+          { duration: DUR, delay, fill: 'backwards' }).finished.then(() => card.dealResolve());
+      });
+    }, { threshold: 0.3 });
+    cards.forEach((c) => io.observe(c));
+  }
+}
+
 document.querySelectorAll('[data-odometer]').forEach((el) => {
   const o = odometer(el);
   let started = false;
   new IntersectionObserver(([e]) => {
-    if (e.isIntersecting && !started) { started = true; setTimeout(() => o.start(), 150); }
+    if (e.isIntersecting && !started) { started = true; (dealt.get(el.closest('.pcard')) || Promise.resolve()).then(() => setTimeout(() => o.start(), 150)); }
     else if (started && !e.isIntersecting) o.stop();
     else if (started && e.isIntersecting && !o.running) o.resume();
   }, { threshold: 0.5 }).observe(el);
@@ -102,19 +164,44 @@ document.querySelectorAll('.cafe').forEach((cafe) => {
 });
 
 
-// Selected Work's heading (after pxpush.com's first fold): the band's top and bottom hairlines
-// draw in from the left, then the words rise into the band. Once, when it comes into view.
+// Selected Work's heading, after pxpush.com's second section, scrubbed by the scroll:
+// - the band is clipped open from the left while its top rises from 90% to 70% of the screen
+// - each word starts 100px back and transparent and comes forward (power4.out, 0.5 each), in a
+//   random order 0.03 apart, while the band's top rises from 90% of the screen to the top
 {
   const band = document.querySelector('.work .marquee');
-  const work = band?.closest('.work');
   if (band && !reduce) {
-    band.classList.add('has-reveal'); work.classList.add('has-reveal');
-    band.querySelectorAll('.marquee__track > span').forEach((s, i) => s.style.setProperty('--i', i));
-    const io = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return;
-      band.classList.add('is-in'); work.classList.add('is-in');
-      io.disconnect();
-    }, { rootMargin: '0px 0px -22% 0px' });
-    io.observe(band);
+    band.classList.add('is-scrubbed');
+    const words = [...band.querySelectorAll('.marquee__track > span')];
+    // a fixed shuffle, so the order is random but the same on every visit
+    let seed = 7;
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    const order = words.map((_, i) => i);
+    for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+    const EACH = 0.5, GAP = 0.03, TOTAL = EACH + GAP * (words.length - 1);
+    const clamp = (v) => Math.min(1, Math.max(0, v));
+    const quintOut = (t) => 1 - Math.pow(1 - t, 5);
+    let last = null, on = false;
+    const frame = () => {
+      const vh = innerHeight, top = band.getBoundingClientRect().top;
+      const clip = clamp((vh * 0.9 - top) / (vh * 0.2));
+      const fade = clamp((vh * 0.9 - top) / (vh * 0.9));
+      const key = clip.toFixed(4) + fade.toFixed(4);
+      if (key !== last) {
+        last = key;
+        band.style.clipPath = clip >= 1 ? '' : `inset(0 ${((1 - clip) * 100).toFixed(3)}vw 0 0)`;
+        words.forEach((w, i) => {
+          const e = quintOut(clamp((fade * TOTAL - order[i] * GAP) / EACH));
+          w.style.opacity = e >= 1 ? '' : e.toFixed(3);
+          w.style.transform = e >= 1 ? '' : `translate3d(0, 0, ${(-100 * (1 - e)).toFixed(2)}px)`;
+        });
+      }
+      if (on) requestAnimationFrame(frame);
+    };
+    frame();
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !on) { on = true; requestAnimationFrame(frame); }
+      else if (!e.isIntersecting) { on = false; frame(); }
+    }, { rootMargin: '10% 0px 10% 0px' }).observe(band);
   }
 }

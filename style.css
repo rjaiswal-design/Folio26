@@ -211,12 +211,6 @@ a:focus-visible, button:focus-visible { outline: none; }
   background: var(--texture);
   clip-path: inset(100% 0 0 0);
 }
-/* scanlines on the rising bands, fading as the front clears the top */
-.journey__wipe::after {
-  content: ""; position: absolute; inset: 0;
-  background: repeating-linear-gradient(to bottom, rgba(255, 255, 255, .07) 0 1px, transparent 1px 3px);
-  opacity: var(--scan, 0);
-}
 .journey__stage {
   /* one poster per stage, centred on screen; 4:3, as large as the screen allows */
   --pw: min(58vw, 92vh, 1000px); --ph: calc(var(--pw) * .75);
@@ -374,42 +368,15 @@ a:focus-visible, button:focus-visible { outline: none; }
    the fixed WebGL layer, tracking this section's top edge (hero.js). Hairlines run through
    the marquee; the project cards sit on the dark page below it. */
 .work { position: relative; z-index: 2; margin-top: -100vh; margin-top: -100svh; }
-/* Selected Work's first screen overlaps the journey's last, pinned screen and is see-through:
-   its heading rides up over the dark band wipe (journey.js) and then sits on that same dark
-   cover as the stage scrolls away beneath it. From there down the page is solid and textured. */
-.work::after { content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: 100vh; top: 100svh; bottom: 0; background: var(--texture); }
+/* Selected Work overlaps the journey's last screen and is solid from its top edge: it rises from
+   below as the stage scrolls away and the blades close (journey.js), meeting them at one edge. */
+.work::after { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--texture); }
 
 .cell { padding-left: var(--gutter); padding-right: var(--gutter); min-width: 0; }
 .cell--1 { grid-column: 1; padding-left: var(--pad); }
 .cell--2 { grid-column: 2; }
 .cell--3 { grid-column: 3; padding-right: var(--pad); }
 .cell--23 { grid-column: 2 / 4; padding-right: var(--pad); }
-
-/* a + wherever a row's top border crosses one of the four hairlines */
-/* + marks where a row's horizontal line crosses the four hairlines. Drawn with full-width
-   gradients, exactly like --vlines, so they share the same x positions to the pixel:
-   a 1px vertical arm on each hairline (11px tall) and an 11px horizontal arm centred on it.
-   The arm row (y = 5) sits on the line: own top border → top: -6px (absolute boxes start
-   inside the border); a line belonging to the element above or at the edge → see below. */
-.work::before {
-  content: ""; position: absolute; left: 0; right: 0; top: -6px; height: 11px; z-index: 2;
-  pointer-events: none; opacity: .55;
-  background:
-    linear-gradient(to right,
-      transparent calc(var(--vx) - 5.5px), var(--fg) calc(var(--vx) - 5.5px) calc(var(--vx) + 5.5px),
-      transparent calc(var(--vx) + 5.5px) calc(33.333% - 5.5px), var(--fg) calc(33.333% - 5.5px) calc(33.333% + 5.5px),
-      transparent calc(33.333% + 5.5px) calc(66.666% - 5.5px), var(--fg) calc(66.666% - 5.5px) calc(66.666% + 5.5px),
-      transparent calc(66.666% + 5.5px) calc(100% - var(--vx) - 5.5px), var(--fg) calc(100% - var(--vx) - 5.5px) calc(100% - var(--vx) + 5.5px),
-      transparent calc(100% - var(--vx) + 5.5px)) 0 5px / 100% 1px no-repeat,
-    linear-gradient(to right,
-      transparent calc(var(--vx) - .5px), var(--fg) calc(var(--vx) - .5px) calc(var(--vx) + .5px),
-      transparent calc(var(--vx) + .5px) calc(33.333% - .5px), var(--fg) calc(33.333% - .5px) calc(33.333% + .5px),
-      transparent calc(33.333% + .5px) calc(66.666% - .5px), var(--fg) calc(66.666% - .5px) calc(66.666% + .5px),
-      transparent calc(66.666% + .5px) calc(100% - var(--vx) - .5px), var(--fg) calc(100% - var(--vx) - .5px) calc(100% - var(--vx) + .5px),
-      transparent calc(100% - var(--vx) + .5px)) 0 0 / 100% 11px no-repeat;
-}
-/* .work's line is the marquee's top border, at the very top of .work itself */
-.work::before { top: -5px; }
 
 /* marquee band */
 .marquee {
@@ -418,31 +385,14 @@ a:focus-visible, button:focus-visible { outline: none; }
   border-bottom: 1px solid var(--line);
   padding: clamp(14px, 1.8vw, 28px) 0;
   position: relative;
-  background: var(--vlines);
 }
 .marquee__track { display: inline-flex; align-items: center; animation: marquee 32s linear infinite; }
 
-/* the reveal (after pxpush.com's first fold): the band's two hairlines draw in from the left,
-   then the words rise up into the band from behind its bottom edge. work.js adds .is-in once,
-   when the band comes into view. The borders are redrawn as pseudo-elements so they can scale. */
-.marquee.has-reveal { border-color: transparent; }
-.marquee.has-reveal::before, .marquee.has-reveal::after {
-  content: ""; position: absolute; left: 0; right: 0; height: 1px; z-index: 1; background: var(--line);
-  transform: scaleX(0); transform-origin: 0 50%;
-  transition: transform 1100ms cubic-bezier(.77, 0, .175, 1);
-}
-.marquee.has-reveal::before { top: -1px; }
-.marquee.has-reveal::after { bottom: -1px; transition-delay: 140ms; }
-.marquee.has-reveal .marquee__track { clip-path: inset(-12% -100vw -8% -100vw); }
-.marquee.has-reveal .marquee__track > span {
-  display: inline-block; transform: translate3d(0, 115%, 0); transform-origin: 50% 100%;
-  transition: transform 1000ms cubic-bezier(.23, 1, .32, 1);
-  transition-delay: calc(650ms + var(--i, 0) * 45ms);
-}
-.marquee.has-reveal.is-in::before, .marquee.has-reveal.is-in::after { transform: scaleX(1); }
-.marquee.has-reveal.is-in .marquee__track > span { transform: none; }
-.work.has-reveal::before { opacity: 0; transition: opacity 500ms ease 900ms; }
-.work.has-reveal.is-in::before { opacity: .55; }
+/* the entrance (after pxpush.com's second section): as the band comes up, a clip opens it from the
+   left (hairlines and all), and each word comes forward out of the page and fades in, in a random
+   order. Both are scrubbed by the scroll in work.js. */
+.marquee.is-scrubbed .marquee__track { perspective: 1000px; }
+.marquee.is-scrubbed .marquee__track > span { display: inline-block; transform-origin: 50% 100%; will-change: transform, opacity; }
 .marquee__track span {
   font-size: clamp(48px, 8.4vw, 160px);
   line-height: .9;
@@ -585,6 +535,35 @@ a:focus-visible, button:focus-visible { outline: none; }
   background: linear-gradient(160deg, #fff 30%, var(--brand-dot)); -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 .pcard__label { color: rgba(255, 255, 255, .45); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; }
+
+/* ── the deal-in ── each case-study card arrives face down and flips over (after a trading-card
+   flip): it rises in showing its back, lifts a touch, turns over fast with a twist as it goes edge-on,
+   lands turned and tilted, and wobbles flat. work.js runs it once per card. The card clips its
+   children (overflow), so instead of a 3D back face the back is a cover shown while the card faces
+   away, mirrored so it reads the right way round. */
+.pcard.is-waiting { opacity: 0; }
+.pcard__back {
+  position: absolute; inset: 0; z-index: 6; border-radius: inherit; overflow: hidden; pointer-events: none;
+  opacity: 0; transform: scaleX(-1);
+  display: grid; place-items: center; text-align: center;
+  background:
+    radial-gradient(circle, color-mix(in srgb, var(--brand-dot) 55%, transparent) 0 1.2px, transparent 1.6px) 0 0 / 14px 14px,
+    linear-gradient(150deg, var(--brand-b) 0%, var(--brand-a) 70%);
+  color: #fff;
+}
+.pcard__back::before {
+  content: ""; position: absolute; inset: clamp(12px, 1.2vw, 18px);
+  border: 1px solid rgba(255, 255, 255, .4); border-radius: calc(var(--card-r) - 8px);
+}
+.pcard__back-word {
+  font-family: var(--display); font-weight: 800; font-stretch: 62%; font-variation-settings: "wdth" 62;
+  font-size: clamp(64px, 8vw, 132px); line-height: .84; letter-spacing: -0.01em; text-transform: uppercase;
+}
+.pcard__back-top, .pcard__back-bot {
+  position: absolute; left: 0; right: 0; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; opacity: .8;
+}
+.pcard__back-top { top: clamp(28px, 2.8vw, 42px); }
+.pcard__back-bot { bottom: clamp(28px, 2.8vw, 42px); }
 
 /* the net-worth figure: a patch the colour of the app's header covers the exported digits,
    and reels (one per digit) roll into the real number when the card arrives (main.js) */
