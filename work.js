@@ -79,57 +79,79 @@ const dealt = new WeakMap();
     const back = document.createElement('div');
     back.className = 'pcard__back';
     back.setAttribute('aria-hidden', 'true');
-    back.innerHTML = `<span class="pcard__back-top mono">Case study 0${i + 1} / 0${cards.length}</span>
-      <span class="pcard__back-word">${brand}</span>
-      <span class="pcard__back-bot mono">${rest.join(' · ') || 'Selected work'}</span>`;
+    const title = card.querySelector('.card__title')?.textContent.trim() || '';
+    back.innerHTML = `<span class="pcard__back-top mono"><span>0${i + 1}</span><span>${rest.join(' · ')}</span></span>
+      <span class="pcard__back-mark"><span class="pcard__back-word">${brand}</span><span class="pcard__back-sub mono">${title}</span></span>
+      <span class="pcard__back-bot mono"><span>Case study</span><span>0${i + 1} / 0${cards.length}</span></span>`;
     card.append(back);
   });
 
   if (!reduce && cards.length) {
     const pair = cards[0].parentElement;
-    const LAG = 0.12;   // the second card trails the first by this share of the run
+    const deal = document.querySelector('.work__deal'), pin = document.querySelector('.work__pin');
     const clamp = (v) => Math.min(1, Math.max(0, v));
     const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);   // ease-in-out
+    const easeOut = (t) => 1 - Math.pow(1 - t, 3);
     const tracks = cards.map((card) => ({ card, back: card.querySelector('.pcard__back'), cur: -1, shown: -1, done: false }));
-    let on = false, lastT = 0;
+    const held = () => getComputedStyle(pin).position === 'sticky';
+    let on = false, lastT = 0, vh = innerHeight;
 
+    // fit the card's stage so the whole card sits under the heading while it's held
+    const fit = () => {
+      vh = innerHeight;
+      if (!held()) { pair.style.removeProperty('--stage-h'); return; }
+      const stage = cards[0].querySelector('.pcard__stage');
+      const rest = cards[0].offsetHeight - stage.offsetHeight;                 // the info row
+      const room = pin.clientHeight - (pair.getBoundingClientRect().top - pin.getBoundingClientRect().top) - rest - 28;
+      pair.style.setProperty('--stage-h', `${Math.max(260, Math.min(680, room))}px`);
+    };
+
+    // p runs 0 → 2: 0–1 the card slides up face down, 1–2 it turns over where it landed
     function paint(t, p) {
-      const e = ease(p);                       // the turn: eases in and out, no overshoot
-      const s = 1 - Math.pow(1 - p, 3);        // the slide: mostly done early, so you see the turn
-      const ry = 180 * (1 - e);
-      const y = (1 - s) * 34;                  // vh below its place
-      const rx = (1 - s) * 12;                 // tipped back a little while it rises
-      t.card.style.transform = p >= 1 ? '' :
-        `perspective(1600px) translate3d(0, ${y.toFixed(3)}vh, 0) rotateX(${rx.toFixed(3)}deg) rotateY(${ry.toFixed(3)}deg)`;
-      t.card.style.opacity = p >= 1 ? '' : clamp(p * 6).toFixed(3);
-      // the back faces you until the card is edge-on; the front is see-through at rest, so it
-      // gets a dark body while it turns and lets go of it as the card lands
+      const s = easeOut(clamp(p)), f = ease(clamp(p - 1));
+      const below = vh - pair.getBoundingClientRect().top + 40;                // px to sit just below the screen
+      const ry = 180 * (1 - f);
+      t.card.style.transform = p >= 2 ? '' :
+        `perspective(1600px) translate3d(0, ${((1 - s) * below).toFixed(1)}px, 0) rotateY(${ry.toFixed(3)}deg)`;
       t.back.style.opacity = ry > 90 ? 1 : 0;
-      t.card.style.backgroundColor = p >= 1 ? '' : `rgba(20, 21, 21, ${clamp((1 - e) / 0.25).toFixed(3)})`;
+      // the front is see-through at rest: a dark body while it turns, let go as it lands
+      t.card.style.backgroundColor = p >= 2 ? '' : `rgba(20, 21, 21, ${clamp((1 - f) / 0.2).toFixed(3)})`;
     }
 
     const frame = (now = performance.now()) => {
       const dt = lastT ? Math.min(4, (now - lastT) / 16.667) : 1;
       lastT = now;
-      // the run: from the pair's top at the bottom of the screen until the whole pair is in view
-      const vh = innerHeight, r = pair.getBoundingClientRect();
-      const endTop = Math.min(vh * 0.55, vh * 0.94 - r.height);
-      const base = clamp((vh * 0.95 - r.top) / (vh * 0.95 - endTop));
       const k = 1 - Math.pow(1 - 0.16, dt);
+      let P = [];
+      if (held()) {
+        // held: scroll through the runway; both cards slide (the second a step behind), then both turn
+        const run = deal.offsetHeight - pin.offsetHeight;
+        const navH = parseFloat(getComputedStyle(pin).top) || 0;
+        const q = clamp((navH - deal.getBoundingClientRect().top) / (run * 0.9));
+        P = tracks.map((_, i) => clamp((q - i * 0.08) / 0.5) + clamp((q - 0.5 - i * 0.08) / 0.42));
+      } else {
+        // stacked (small screens): each card slides and turns as it comes up the screen
+        P = tracks.map((t) => {
+          const top = t.card.parentElement.getBoundingClientRect().top + t.card.offsetTop;
+          return 2 * clamp((vh * 0.98 - top) / (vh * 0.6));
+        });
+      }
       tracks.forEach((t, i) => {
-        const target = clamp((base - i * LAG) / (1 - LAG));
+        const target = P[i];
         t.cur = t.cur < 0 ? target : t.cur + (target - t.cur) * k;
         if (Math.abs(target - t.cur) < 1e-4) t.cur = target;
         if (t.cur !== t.shown) { paint(t, t.cur); t.shown = t.cur; }
-        if (t.cur >= 1 && !t.done) { t.done = true; t.card.dealResolve(); }
+        if (t.cur >= 2 && !t.done) { t.done = true; t.card.dealResolve(); }
       });
       if (on) requestAnimationFrame(frame);
     };
+    fit();
+    addEventListener('resize', () => { fit(); tracks.forEach((t) => { t.shown = -1; }); });
     frame();
     new IntersectionObserver(([e]) => {
       if (e.isIntersecting && !on) { on = true; lastT = 0; requestAnimationFrame(frame); }
       else if (!e.isIntersecting) on = false;
-    }, { rootMargin: '20% 0px 20% 0px' }).observe(pair);
+    }, { rootMargin: '20% 0px 20% 0px' }).observe(deal);
   }
 }
 
@@ -194,7 +216,8 @@ document.querySelectorAll('.cafe').forEach((cafe) => {
     const frame = () => {
       const vh = innerHeight, top = band.getBoundingClientRect().top;
       const clip = clamp((vh * 0.9 - top) / (vh * 0.2));
-      const fade = clamp((vh * 0.9 - top) / (vh * 0.9));
+      const navH = parseFloat(getComputedStyle(band.closest('.work__pin') || band).top) || 0;
+      const fade = clamp((vh * 0.9 - top) / (vh * 0.9 - navH));
       const key = clip.toFixed(4) + fade.toFixed(4);
       if (key !== last) {
         last = key;
