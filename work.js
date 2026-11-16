@@ -87,37 +87,110 @@ const dealt = new WeakMap();
 
   if (!reduce && cards.length) {
     const pair = cards[0].parentElement;
-    const LAG = 0.12;   // the second card trails the first by this share of the run
+    const band = document.querySelector('.work .marquee');
+    const LAG = 0.1;   // the second card trails the first by this share of the run
     const clamp = (v) => Math.min(1, Math.max(0, v));
     const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);   // ease-in-out
-    const tracks = cards.map((card) => ({ card, back: card.querySelector('.pcard__back'), cur: -1, shown: -1, done: false }));
-    let on = false, lastT = 0;
+    const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+    const tracks = cards.map((card) => ({ card, back: card.querySelector('.pcard__back'), cur: -1, shown: -1, done: false, tw: null }));
+    let on = false, lastT = 0, vh = innerHeight, navH = 0, gap = 0;
+    pair.style.position = 'relative';
 
+    // The landing spot: the cards finish when the heading reaches the top, under the nav, and at
+    // that moment the whole card has to be on screen, so the mockup area is sized to the room left.
+    const fit = () => {
+      vh = innerHeight;
+      navH = document.querySelector('.bar--top')?.offsetHeight || 0;
+      gap = pair.getBoundingClientRect().top - band.getBoundingClientRect().top;   // heading top → cards top
+      const stage = cards[0].querySelector('.pcard__stage');
+      const info = cards[0].offsetHeight - stage.offsetHeight;
+      const room = vh - navH - gap - info - 24;
+      pair.style.setProperty('--stage-h', `${Math.round(Math.max(300, Math.min(680, room)))}px`);
+      tracks.forEach((t) => { t.tw?.el.remove(); t.tw = null; t.shown = -1; });
+    };
+
+    // The turn twists, like a card flipped between fingers: the bottom edge leads and the top
+    // trails, so halfway the bottom already shows the front while the top still shows the back,
+    // pinched in the middle; then the top catches up and it lands flat. A flat element can't bend,
+    // so while it turns the card is stood in for by thin horizontal slices of itself, each turning
+    // a little after the one below it, all under one perspective.
+    const SLICES = 44, LEAD = 0.4;
+    function twister(t) {
+      const W = t.card.offsetWidth, H = t.card.offsetHeight;
+      if (t.tw && t.tw.W === W && t.tw.H === H) return t.tw;
+      t.tw?.el.remove();
+      const el = document.createElement('div');
+      el.className = 'pcard-twist';
+      el.setAttribute('aria-hidden', 'true');
+      Object.assign(el.style, { left: `${t.card.offsetLeft}px`, top: `${t.card.offsetTop}px`, width: `${W}px`, height: `${H}px` });
+      const cs = getComputedStyle(t.card), radius = cs.borderRadius;
+      // the slices sit outside the card, so carry its brand colours and corner size over
+      for (const v of ['--brand-a', '--brand-b', '--brand-dot', '--card-r']) el.style.setProperty(v, cs.getPropertyValue(v));
+      const h = H / SLICES, strips = [];
+      for (let i = 0; i < SLICES; i++) {
+        const strip = document.createElement('div');
+        strip.className = 'pcard-twist__strip';
+        Object.assign(strip.style, { top: `${(i * h).toFixed(2)}px`, height: `${(h + 1).toFixed(2)}px` });
+        const front = t.card.cloneNode(true);
+        front.querySelector('.pcard__back')?.remove();
+        front.removeAttribute('href');
+        const back = t.back.cloneNode(true);
+        back.style.inset = 'auto';
+        for (const face of [front, back]) {
+          Object.assign(face.style, { position: 'absolute', left: '0', top: `${(-i * h).toFixed(2)}px`, width: `${W}px`, height: `${H}px`,
+            margin: '0', borderRadius: radius, opacity: '1', visibility: 'visible' });
+        }
+        front.style.transform = 'none'; front.style.backgroundColor = '#141515';
+        back.style.transform = 'scaleX(-1)';
+        strip.append(front, back);
+        el.append(strip);
+        strips.push({ strip, front, back, y: (i + 0.5) / SLICES, side: -1 });
+      }
+      pair.append(el);
+      t.tw = { el, strips, W, H };
+      return t.tw;
+    }
+
+    // p 0 → 1 over the run: the card slides up (mostly in the first half) and turns over with the
+    // twist (second half), both eased so it reads as one fluid motion
     function paint(t, p) {
-      const e = ease(p);                       // the turn: eases in and out, no overshoot
-      const s = 1 - Math.pow(1 - p, 3);        // the slide: mostly done early, so you see the turn
-      const ry = 180 * (1 - e);
-      const y = (1 - s) * 34;                  // vh below its place
-      const rx = (1 - s) * 12;                 // tipped back a little while it rises
-      t.card.style.transform = p >= 1 ? '' :
-        `perspective(1600px) translate3d(0, ${y.toFixed(3)}vh, 0) rotateX(${rx.toFixed(3)}deg) rotateY(${ry.toFixed(3)}deg)`;
-      t.card.style.opacity = p >= 1 ? '' : clamp(p * 6).toFixed(3);
-      // the back faces you until the card is edge-on; the front is see-through at rest, so it
-      // gets a dark body while it turns and lets go of it as the card lands
-      t.back.style.opacity = ry > 90 ? 1 : 0;
-      t.card.style.backgroundColor = p >= 1 ? '' : `rgba(20, 21, 21, ${clamp((1 - e) / 0.25).toFixed(3)})`;
+      const s = easeOut(clamp(p / 0.6));
+      const f = clamp((p - 0.3) / 0.7);
+      const below = (1 - s) * (vh - (pair.getBoundingClientRect().top + (innerWidth <= 900 ? t.card.offsetTop : 0)) + 60);   // px: starts just under the screen
+      const lift = `translate3d(0, ${below.toFixed(1)}px, 0)`;
+      if (f <= 0 || f >= 1) {
+        if (t.tw) t.tw.el.style.display = 'none';
+        t.card.style.visibility = '';
+        t.card.style.transform = p >= 1 ? '' : `perspective(1600px) ${lift} rotateY(${f >= 1 ? 0 : 180}deg)`;
+        t.back.style.opacity = f >= 1 ? 0 : 1;
+        t.card.style.backgroundColor = p >= 1 ? '' : (f >= 1 ? '' : 'rgb(20, 21, 21)');
+        return;
+      }
+      const tw = twister(t);
+      t.card.style.visibility = 'hidden';
+      tw.el.style.display = 'block';
+      // the whole card leans into the turn and eases back square as it lands
+      const arc = Math.sin(Math.PI * f);
+      tw.el.style.transform = `${lift} rotateZ(${(-4 * arc).toFixed(3)}deg)`;
+      for (const st of tw.strips) {
+        const local = clamp((f - (1 - st.y) * LEAD) / (1 - LEAD));   // bottom (y = 1) turns first
+        const ry = 180 * (1 - ease(local));
+        st.strip.style.transform = `rotateY(${ry.toFixed(3)}deg)`;
+        const side = ry > 90 ? 1 : 0;
+        if (side !== st.side) { st.side = side; st.front.style.display = side ? 'none' : ''; st.back.style.display = side ? '' : 'none'; }
+      }
     }
 
     const frame = (now = performance.now()) => {
       const dt = lastT ? Math.min(4, (now - lastT) / 16.667) : 1;
       lastT = now;
-      // the run: from the pair's top at the bottom of the screen until the whole pair is in view
-      const vh = innerHeight, r = pair.getBoundingClientRect();
-      const endTop = Math.min(vh * 0.55, vh * 0.94 - r.height);
-      const base = clamp((vh * 0.95 - r.top) / (vh * 0.95 - endTop));
-      const k = 1 - Math.pow(1 - 0.16, dt);
+      // the run: from the cards' top entering at the bottom of the screen to the heading under the nav
+      const top = pair.getBoundingClientRect().top, endTop = navH + gap;
+      const base = clamp((vh - top) / Math.max(1, vh - endTop));
+      const k = 1 - Math.pow(1 - 0.14, dt);
+      const stacked = innerWidth <= 900;   // one column: each card runs as it comes up the screen
       tracks.forEach((t, i) => {
-        const target = clamp((base - i * LAG) / (1 - LAG));
+        const target = stacked ? clamp((vh - (top + t.card.offsetTop)) / (vh * 0.65)) : clamp((base - i * LAG) / (1 - LAG));
         t.cur = t.cur < 0 ? target : t.cur + (target - t.cur) * k;
         if (Math.abs(target - t.cur) < 1e-4) t.cur = target;
         if (t.cur !== t.shown) { paint(t, t.cur); t.shown = t.cur; }
@@ -125,6 +198,8 @@ const dealt = new WeakMap();
       });
       if (on) requestAnimationFrame(frame);
     };
+    fit();
+    addEventListener('resize', fit);
     frame();
     new IntersectionObserver(([e]) => {
       if (e.isIntersecting && !on) { on = true; lastT = 0; requestAnimationFrame(frame); }

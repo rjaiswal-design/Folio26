@@ -507,9 +507,8 @@ a:focus-visible, button:focus-visible { outline: none; }
 .pcard { margin: 0; }
 .pcard__stage {
   position: relative; isolation: isolate; overflow: hidden;
-  /* the whole card (stage + info row) fits in one screen */
-  height: clamp(340px, min(46vw, 100vh - 250px), 680px);
-  height: clamp(340px, min(46vw, 100svh - 250px), 680px);
+  /* sized by work.js so the whole card is on screen when the heading reaches the top */
+  height: var(--stage-h, clamp(460px, 46vw, 680px));
   display: flex; justify-content: center; align-items: flex-start;
   padding-top: clamp(40px, 4.4vw, 72px);
   border-bottom: 1px solid rgba(255, 255, 255, .07);
@@ -563,6 +562,11 @@ a:focus-visible, button:focus-visible { outline: none; }
 }
 .pcard__back-top { top: clamp(28px, 2.8vw, 42px); }
 .pcard__back-bot { bottom: clamp(28px, 2.8vw, 42px); }
+
+/* the twist stand-in (work.js): slices of the card, each turning about the card's centre line,
+   all under one shared perspective so they read as one bending card */
+.pcard-twist { position: absolute; z-index: 2; display: none; pointer-events: none; perspective: 1600px; perspective-origin: 50% 50%; }
+.pcard-twist__strip { position: absolute; left: 0; right: 0; overflow: hidden; }
 
 /* the net-worth figure: a patch the colour of the app's header covers the exported digits,
    and reels (one per digit) roll into the real number when the card arrives (main.js) */
