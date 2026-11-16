@@ -563,10 +563,10 @@ a:focus-visible, button:focus-visible { outline: none; }
 .pcard__back-top { top: clamp(28px, 2.8vw, 42px); }
 .pcard__back-bot { bottom: clamp(28px, 2.8vw, 42px); }
 
-/* the twist stand-in (work.js): slices of the card, each turning about the card's centre line,
-   all under one shared perspective so they read as one bending card */
-.pcard-twist { position: absolute; z-index: 2; display: none; pointer-events: none; perspective: 1600px; perspective-origin: 50% 50%; }
-.pcard-twist__strip { position: absolute; left: 0; right: 0; overflow: hidden; }
+/* the twist stand-in (work.js): a WebGL canvas over the card's slot that draws the card as one
+   continuous bending surface while it turns */
+.pcard-twist { position: absolute; z-index: 2; display: none; pointer-events: none; }
+.work .wl-group { padding-top: 100px; }   /* the gap between the heading and the cards */
 
 /* the net-worth figure: a patch the colour of the app's header covers the exported digits,
    and reels (one per digit) roll into the real number when the card arrives (main.js) */

@@ -92,7 +92,7 @@ const dealt = new WeakMap();
     const clamp = (v) => Math.min(1, Math.max(0, v));
     const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);   // ease-in-out
     const easeOut = (t) => 1 - Math.pow(1 - t, 3);
-    const tracks = cards.map((card) => ({ card, back: card.querySelector('.pcard__back'), cur: -1, shown: -1, done: false, tw: null }));
+    const tracks = cards.map((card) => ({ card, back: card.querySelector('.pcard__back'), cur: -1, shown: -1, done: false, gl: null }));
     let on = false, lastT = 0, vh = innerHeight, navH = 0, gap = 0;
     pair.style.position = 'relative';
 
@@ -106,50 +106,88 @@ const dealt = new WeakMap();
       const info = cards[0].offsetHeight - stage.offsetHeight;
       const room = vh - navH - gap - info - 24;
       pair.style.setProperty('--stage-h', `${Math.round(Math.max(300, Math.min(680, room)))}px`);
-      tracks.forEach((t) => { t.tw?.el.remove(); t.tw = null; t.shown = -1; });
+      tracks.forEach((t) => { t.shown = -1; });
     };
 
     // The turn twists, like a card flipped between fingers: the bottom edge leads and the top
     // trails, so halfway the bottom already shows the front while the top still shows the back,
-    // pinched in the middle; then the top catches up and it lands flat. A flat element can't bend,
-    // so while it turns the card is stood in for by thin horizontal slices of itself, each turning
-    // a little after the one below it, all under one perspective.
-    const SLICES = 44, LEAD = 0.4;
-    function twister(t) {
+    // pinched in the middle; then the top catches up and it lands flat. A DOM element can't bend,
+    // so while it turns the card is drawn in WebGL as one finely divided, continuous surface,
+    // textured with snapshots of its front and back taken ahead of time. If the snapshots
+    // aren't ready (or WebGL is missing) it falls back to a plain, unbent turn.
+    const LEAD = 0.4, MARGIN = 0.32;   // MARGIN: room around the card for its edges swinging out
+    let THREE = null, toCanvas = null;
+    const libs = Promise.all([import('three'), import('html-to-image')])
+      .then(([three, h2i]) => { THREE = three; toCanvas = h2i.toCanvas; })
+      .catch(() => {});
+
+    async function snapshot(t) {
+      await libs;
+      if (!THREE || !toCanvas) return;
       const W = t.card.offsetWidth, H = t.card.offsetHeight;
-      if (t.tw && t.tw.W === W && t.tw.H === H) return t.tw;
-      t.tw?.el.remove();
-      const el = document.createElement('div');
+      const pixelRatio = Math.min(2, devicePixelRatio || 1);
+      try {
+        const [front, back] = await Promise.all([
+          toCanvas(t.card, { pixelRatio, width: W, height: H, cacheBust: false,
+            style: { transform: 'none', visibility: 'visible', opacity: '1', backgroundColor: '#141515', margin: '0' },
+            filter: (n) => !(n.classList && n.classList.contains('pcard__back')) }),
+          toCanvas(t.back, { pixelRatio, width: W, height: H, cacheBust: false,
+            style: { transform: 'none', opacity: '1', visibility: 'visible', position: 'static', inset: 'auto', width: `${W}px`, height: `${H}px` } }),
+        ]);
+        build(t, front, back, W, H, pixelRatio);
+      } catch (e) { /* stays on the plain turn */ }
+    }
+
+    function build(t, front, back, W, H, pr) {
+      t.gl?.renderer.dispose(); t.gl?.el.remove();
+      const mx = W * MARGIN, my = H * MARGIN;
+      const CW = W + 2 * mx, CH = H + 2 * my;
+      const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, premultipliedAlpha: true });
+      renderer.setPixelRatio(pr);
+      renderer.setSize(CW, CH, false);
+      const el = renderer.domElement;
       el.className = 'pcard-twist';
       el.setAttribute('aria-hidden', 'true');
-      Object.assign(el.style, { left: `${t.card.offsetLeft}px`, top: `${t.card.offsetTop}px`, width: `${W}px`, height: `${H}px` });
-      const cs = getComputedStyle(t.card), radius = cs.borderRadius;
-      // the slices sit outside the card, so carry its brand colours and corner size over
-      for (const v of ['--brand-a', '--brand-b', '--brand-dot', '--card-r']) el.style.setProperty(v, cs.getPropertyValue(v));
-      const h = H / SLICES, strips = [];
-      for (let i = 0; i < SLICES; i++) {
-        const strip = document.createElement('div');
-        strip.className = 'pcard-twist__strip';
-        Object.assign(strip.style, { top: `${(i * h).toFixed(2)}px`, height: `${(h + 1).toFixed(2)}px` });
-        const front = t.card.cloneNode(true);
-        front.querySelector('.pcard__back')?.remove();
-        front.removeAttribute('href');
-        const back = t.back.cloneNode(true);
-        back.style.inset = 'auto';
-        for (const face of [front, back]) {
-          Object.assign(face.style, { position: 'absolute', left: '0', top: `${(-i * h).toFixed(2)}px`, width: `${W}px`, height: `${H}px`,
-            margin: '0', borderRadius: radius, opacity: '1', visibility: 'visible' });
-        }
-        front.style.transform = 'none'; front.style.backgroundColor = '#141515';
-        back.style.transform = 'scaleX(-1)';
-        strip.append(front, back);
-        el.append(strip);
-        strips.push({ strip, front, back, y: (i + 0.5) / SLICES, side: -1 });
-      }
+      Object.assign(el.style, { left: `${t.card.offsetLeft - mx}px`, top: `${t.card.offsetTop - my}px`, width: `${CW}px`, height: `${CH}px` });
       pair.append(el);
-      t.tw = { el, strips, W, H };
-      return t.tw;
+      // a camera matching a CSS perspective of 1600px, in pixel units
+      const D = 1600;
+      const camera = new THREE.PerspectiveCamera(2 * Math.atan(CH / 2 / D) * 180 / Math.PI, CW / CH, 10, 5000);
+      camera.position.set(0, 0, D);
+      const tex = (c) => { const x = new THREE.CanvasTexture(c); x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 4; return x; };
+      const material = new THREE.ShaderMaterial({
+        transparent: true, side: THREE.DoubleSide, depthWrite: false,
+        uniforms: { uF: { value: 0 }, uLead: { value: LEAD }, uFront: { value: tex(front) }, uBack: { value: tex(back) }, uH: { value: H } },
+        vertexShader: `
+          uniform float uF, uLead, uH;
+          varying vec2 vUv; varying float vShade;
+          float ease(float t) { return t < 0.5 ? 4.0 * t * t * t : 1.0 - pow(-2.0 * t + 2.0, 3.0) / 2.0; }
+          void main() {
+            vUv = uv;
+            float yb = 1.0 - uv.y;                                     // 0 at the top edge, 1 at the bottom
+            float local = clamp((uF - (1.0 - yb) * uLead) / (1.0 - uLead), 0.0, 1.0);
+            float a = 3.14159265 * (1.0 - ease(local));                // this row's turn, PI = face down
+            vec3 p = position;
+            p = vec3(p.x * cos(a), p.y, -p.x * sin(a));
+            vShade = 0.78 + 0.22 * abs(cos(a));                        // a touch darker as it goes edge-on
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+          }`,
+        fragmentShader: `
+          uniform sampler2D uFront, uBack;
+          varying vec2 vUv; varying float vShade;
+          void main() {
+            // the back is seen from behind: mirror it so it reads the right way round
+            vec4 c = gl_FrontFacing ? texture2D(uFront, vUv) : texture2D(uBack, vec2(1.0 - vUv.x, vUv.y));
+            gl_FragColor = vec4(c.rgb * vShade, c.a);
+          }`,
+      });
+      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(W, H, 1, 160), material);
+      const scene = new THREE.Scene();
+      scene.add(mesh);
+      t.gl = { el, renderer, scene, camera, mesh, material, W, H };
     }
+
+    const snapAll = () => tracks.forEach((t) => { snapshot(t); });
 
     // p 0 → 1 over the run: the card slides up (mostly in the first half) and turns over with the
     // twist (second half), both eased so it reads as one fluid motion
@@ -159,26 +197,29 @@ const dealt = new WeakMap();
       const below = (1 - s) * (vh - (pair.getBoundingClientRect().top + (innerWidth <= 900 ? t.card.offsetTop : 0)) + 60);   // px: starts just under the screen
       const lift = `translate3d(0, ${below.toFixed(1)}px, 0)`;
       if (f <= 0 || f >= 1) {
-        if (t.tw) t.tw.el.style.display = 'none';
+        if (t.gl) t.gl.el.style.display = 'none';
         t.card.style.visibility = '';
         t.card.style.transform = p >= 1 ? '' : `perspective(1600px) ${lift} rotateY(${f >= 1 ? 0 : 180}deg)`;
         t.back.style.opacity = f >= 1 ? 0 : 1;
         t.card.style.backgroundColor = p >= 1 ? '' : (f >= 1 ? '' : 'rgb(20, 21, 21)');
         return;
       }
-      const tw = twister(t);
-      t.card.style.visibility = 'hidden';
-      tw.el.style.display = 'block';
-      // the whole card leans into the turn and eases back square as it lands
       const arc = Math.sin(Math.PI * f);
-      tw.el.style.transform = `${lift} rotateZ(${(-4 * arc).toFixed(3)}deg)`;
-      for (const st of tw.strips) {
-        const local = clamp((f - (1 - st.y) * LEAD) / (1 - LEAD));   // bottom (y = 1) turns first
-        const ry = 180 * (1 - ease(local));
-        st.strip.style.transform = `rotateY(${ry.toFixed(3)}deg)`;
-        const side = ry > 90 ? 1 : 0;
-        if (side !== st.side) { st.side = side; st.front.style.display = side ? 'none' : ''; st.back.style.display = side ? '' : 'none'; }
+      if (!t.gl) {
+        // no snapshot yet: a plain turn of the whole card
+        const ry = 180 * (1 - ease(f));
+        t.card.style.visibility = '';
+        t.card.style.transform = `perspective(1600px) ${lift} rotateZ(${(-4 * arc).toFixed(3)}deg) rotateY(${ry.toFixed(3)}deg)`;
+        t.back.style.opacity = ry > 90 ? 1 : 0;
+        t.card.style.backgroundColor = 'rgb(20, 21, 21)';
+        return;
       }
+      t.card.style.visibility = 'hidden';
+      t.gl.el.style.display = 'block';
+      // the whole card leans into the turn and eases back square as it lands
+      t.gl.el.style.transform = `${lift} rotateZ(${(-4 * arc).toFixed(3)}deg)`;
+      t.gl.material.uniforms.uF.value = f;
+      t.gl.renderer.render(t.gl.scene, t.gl.camera);
     }
 
     const frame = (now = performance.now()) => {
@@ -199,7 +240,10 @@ const dealt = new WeakMap();
       if (on) requestAnimationFrame(frame);
     };
     fit();
-    addEventListener('resize', fit);
+    let rs = 0;
+    addEventListener('resize', () => { fit(); clearTimeout(rs); rs = setTimeout(snapAll, 250); });
+    // snapshot once the page has settled (fonts and images in), well before the cards are reached
+    (document.fonts?.ready || Promise.resolve()).then(() => (document.readyState === 'complete' ? null : new Promise((r) => addEventListener('load', r, { once: true })))).then(() => setTimeout(snapAll, 300));
     frame();
     new IntersectionObserver(([e]) => {
       if (e.isIntersecting && !on) { on = true; lastT = 0; requestAnimationFrame(frame); }
