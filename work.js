@@ -91,7 +91,17 @@ const dealt = new WeakMap();
   if (!reduce && cards.length) {
     const pair = cards[0].parentElement;
     const band = document.querySelector('.work .marquee');
-    const LAG = 0.2;   // the second card trails the first by this share of the run
+    // the second card replays the first card's run 600ms later (a time delay, still scroll-led):
+    // a short history of the run's progress, read back at now − DELAY
+    const DELAY = 600, hist = [];
+    const delayed = (now, v) => {
+      hist.push([now, v]);
+      while (hist.length > 2 && hist[1][0] <= now - DELAY) hist.shift();
+      const at = now - DELAY;
+      if (hist[0][0] >= at) return hist[0][1];
+      const [t0, v0] = hist[0], [t1, v1] = hist[1] || hist[0];
+      return t1 === t0 ? v1 : v0 + (v1 - v0) * Math.min(1, (at - t0) / (t1 - t0));
+    };
     const clamp = (v) => Math.min(1, Math.max(0, v));
     const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);   // ease-in-out
     const easeOut = (t) => 1 - Math.pow(1 - t, 3);
@@ -287,8 +297,9 @@ const dealt = new WeakMap();
       const base = clamp((startTop - bandTop) / Math.max(1, startTop - navH));
       const k = 1 - Math.pow(1 - 0.14, dt);
       const stacked = innerWidth <= 900;   // one column: each card runs as it comes up the screen
+      const lagged = delayed(now, base);
       tracks.forEach((t, i) => {
-        const target = stacked ? clamp((vh - (top + t.card.offsetTop)) / (vh * 0.65)) : clamp((base - i * LAG) / (1 - LAG));
+        const target = stacked ? clamp((vh - (top + t.card.offsetTop)) / (vh * 0.65)) : (i === 0 ? base : lagged);
         t.cur = t.cur < 0 ? target : t.cur + (target - t.cur) * k;
         if (Math.abs(target - t.cur) < 1e-4) t.cur = target;
         if (t.cur !== t.shown) { paint(t, t.cur); t.shown = t.cur; }
@@ -303,7 +314,7 @@ const dealt = new WeakMap();
     (document.fonts?.ready || Promise.resolve()).then(() => (document.readyState === 'complete' ? null : new Promise((r) => addEventListener('load', r, { once: true })))).then(() => setTimeout(snapAll, 300));
     frame();
     new IntersectionObserver(([e]) => {
-      if (e.isIntersecting && !on) { on = true; lastT = 0; requestAnimationFrame(frame); }
+      if (e.isIntersecting && !on) { on = true; lastT = 0; hist.length = 0; requestAnimationFrame(frame); }
       else if (!e.isIntersecting) on = false;
     }, { rootMargin: '20% 0px 20% 0px' }).observe(pair);
   }

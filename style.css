@@ -702,7 +702,7 @@ a:focus-visible, button:focus-visible { outline: none; }
 }
 .wl-group:first-of-type .wl-group__title { padding-top: clamp(36px, 3.6vw, 64px); }
 .wl-group__count { opacity: .6; }
-.wl-end { padding: clamp(48px, 6vw, 96px) var(--pad) clamp(96px, 10vw, 160px); }
+.wl-end { display: flex; justify-content: center; padding: clamp(48px, 6vw, 96px) var(--pad) clamp(96px, 10vw, 160px); }
 
 /* ═════════════════════════ CONTACT ═════════════════════════ */
 /* one screen, fixed behind the page and uncovered as it scrolls away. On crumpled grid paper
