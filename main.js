@@ -122,22 +122,48 @@ startHero({
 });
 
 /* ───────── Selected work: cards ─────────
-   A soft glow follows the pointer across each card (eased, so it trails a little). Only on
-   devices that really hover; touch gets the static card. */
+   A soft glow follows the pointer across each card (eased, so it trails a little), and a glint
+   rides it, after v1's work previews: a diagonal streak of light that sits under the cursor and
+   flares with how fast the cursor moves (speed → light, eased 8% a frame, so it swells and
+   settles rather than flickering), with the card's visual brightening along with it. At rest it
+   fades to a faint sheen. Only on devices that really hover; touch gets the static card. */
 if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   document.querySelectorAll('.card').forEach((card) => {
-    let raf = 0, tx = 0.7, ty = 0.4, x = 0.7, y = 0.4;
+    const glint = document.createElement('span');
+    glint.className = 'card__glint';
+    glint.setAttribute('aria-hidden', 'true');
+    card.append(glint);
+    const stage = card.querySelector('.pcard__stage, .card__media');
+    let raf = 0, tx = 0.7, ty = 0.4, x = 0.7, y = 0.4, over = false;
+    let px = null, py = null, speed = 0, glow = 0;
     const tick = () => {
       x += (tx - x) * 0.16; y += (ty - y) * 0.16;
       card.style.setProperty('--gx', `${(x * 100).toFixed(2)}%`);
       card.style.setProperty('--gy', `${(y * 100).toFixed(2)}%`);
-      raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.001 ? requestAnimationFrame(tick) : 0;
+      // the glint: a faint sheen while the cursor is on the card, flaring with its speed
+      const target = over ? (still ? 0.35 : clamp(0.22 + speed / 30, 0, 1)) : 0;
+      glow += (target - glow) * 0.08;
+      speed *= 0.85;                                   // speed reads as a burst that dies away
+      // only once the card has landed (the deal-in owns its transform until then)
+      const settled = !card.style.transform && card.style.visibility !== 'hidden';
+      const g = settled ? glow : 0;
+      card.style.setProperty('--glint', g.toFixed(3));
+      if (stage) stage.style.filter = g > 0.002 ? `brightness(${(1 + 0.45 * Math.max(0, g - 0.22) / 0.78).toFixed(3)})` : '';
+      const moving = Math.abs(tx - x) + Math.abs(ty - y) > 0.001 || Math.abs(target - glow) > 0.002 || speed > 0.05;
+      raf = moving ? requestAnimationFrame(tick) : 0;
+      if (!raf && !over) { card.style.setProperty('--glint', 0); if (stage) stage.style.filter = ''; }
     };
     card.addEventListener('pointermove', (e) => {
       const r = card.getBoundingClientRect();
       tx = (e.clientX - r.left) / r.width; ty = (e.clientY - r.top) / r.height;
+      if (px !== null) speed = Math.max(speed, Math.min(60, Math.hypot(e.clientX - px, e.clientY - py)));
+      px = e.clientX; py = e.clientY;
+      over = true;
       if (!raf) raf = requestAnimationFrame(tick);
     });
+    card.addEventListener('pointerleave', () => { over = false; px = py = null; if (!raf) raf = requestAnimationFrame(tick); });
   });
 }
 
