@@ -227,3 +227,9 @@
 /* the nav pills get a white fill so they hold up over any sky or cloud (they still fill red on hover) */
 .top__nav .pill { background: #fff; }
 @media (hover: hover) and (pointer: fine) { .top__nav .pill:hover { background: var(--red); color: #fff; } }
+
+/* the 3D rope and pegs (main.js): over the prints, casting a soft shadow onto them; once it's up,
+   the drawn rope and pegs step aside (they stay as the narrow-screen and no-WebGL fallback) */
+.line__3d { position: absolute; z-index: 4; left: 0; top: 0; pointer-events: none; filter: drop-shadow(-3px 10px 7px rgba(16, 34, 80, .32)); }
+.line.has-3d .line__rope { visibility: hidden; }
+.line.has-3d .peg { visibility: hidden; }

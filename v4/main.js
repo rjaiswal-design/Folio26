@@ -240,6 +240,7 @@ document.querySelectorAll('.cafe').forEach((cafe) => {
     side: i % 2 ? -1 : 1, hover: false,
   }));
 
+  let g3 = null;   // the 3D rope and pegs, once loaded (see below)
   function layout() {
     narrow = innerWidth <= 760;
     W = line.clientWidth; Y0 = Math.max(innerHeight * 0.3, 210); SAG = Math.min(innerHeight * 0.07, 70);
@@ -253,6 +254,7 @@ document.querySelectorAll('.cafe').forEach((cafe) => {
       const cx = r.left - lr.left + r.width / 2;
       el.style.marginTop = `${(ropeY(cx) + GRIP).toFixed(1)}px`;
     });
+    g3?.resize();
   }
   layout();
   addEventListener('resize', layout);
@@ -277,6 +279,157 @@ document.querySelectorAll('.cafe').forEach((cafe) => {
     if (on) { last = 0; requestAnimationFrame(tick); }
   }, { threshold: 0.05 }).observe(line);
 
+  /* ── the rope and pegs, in real 3D ──
+     A transparent WebGL canvas over the line, with an orthographic camera at one unit per pixel, so
+     the 3D rope and pegs sit exactly where the page's rope and prints are. The rope is a tube along
+     the sag with a twisted-strand texture and bump; each peg is two rounded wooden jaws (tapered,
+     pinched at the pivot) with grain, and a steel spring coiled round them, lit by a soft studio
+     environment. They tilt a little with their prints. On narrow screens the drawn pegs stay. */
+  if (!reduce) (async () => {
+    try {
+      const THREE = await import('three');
+      const { RoundedBoxGeometry } = await import('three/addons/geometries/RoundedBoxGeometry.js');
+      const { RoomEnvironment } = await import('three/addons/environments/RoomEnvironment.js');
+      const canvas = document.createElement('canvas');
+      canvas.className = 'line__3d';
+      canvas.setAttribute('aria-hidden', 'true');
+      line.append(canvas);
+      const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+      renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 0.92;
+      const scene = new THREE.Scene();
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+      scene.environmentIntensity = 0.45;
+      const camera = new THREE.OrthographicCamera(0, 1, 0, -1, -2000, 2000);
+      camera.position.z = 1000;
+      scene.add(new THREE.HemisphereLight(0xcfe2ff, 0x55602e, 0.7));
+      const sun = new THREE.DirectionalLight(0xfff0d8, 1.7);
+      sun.position.set(-0.9, 1, 0.6);
+      scene.add(sun);
+
+      // textures drawn on canvases: wood grain, twisted rope strands
+      const canvasTex = (w, h, paint) => {
+        const c = document.createElement('canvas'); c.width = w; c.height = h;
+        paint(c.getContext('2d'), w, h);
+        const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+        return t;
+      };
+      let seed = 3; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+      const wood = canvasTex(256, 1024, (g, w, h) => {
+        const grd = g.createLinearGradient(0, 0, w, 0);
+        grd.addColorStop(0, '#a8692f'); grd.addColorStop(.5, '#cf9554'); grd.addColorStop(1, '#ad6f34');
+        g.fillStyle = grd; g.fillRect(0, 0, w, h);
+        for (let i = 0; i < 70; i++) {
+          const x = rnd() * w, a = .05 + rnd() * .16, wob = 2 + rnd() * 6;
+          g.strokeStyle = `rgba(${90 + rnd() * 30 | 0}, ${50 + rnd() * 20 | 0}, 20, ${a * 1.5})`; g.lineWidth = .6 + rnd() * 2.2;
+          g.beginPath(); for (let y = 0; y <= h; y += 16) g.lineTo(x + Math.sin(y / (60 + rnd() * 40) + i) * wob, y); g.stroke();
+        }
+        g.fillStyle = 'rgba(120, 70, 30, .35)'; g.beginPath(); g.ellipse(w * .62, h * .7, 7, 22, 0, 0, Math.PI * 2); g.fill();
+      });
+      const rope = canvasTex(64, 256, (g, w, h) => {
+        g.fillStyle = '#cdb48b'; g.fillRect(0, 0, w, h);
+        // three strands twisting round: diagonal bands with a lit crest and a dark groove
+        for (let k = -3; k < 6; k++) {
+          const off = k * (h / 3);
+          const grd = g.createLinearGradient(0, off, w, off + h / 3);
+          grd.addColorStop(0, '#8c7350'); grd.addColorStop(.25, '#e9d6b3'); grd.addColorStop(.6, '#d2b98f'); grd.addColorStop(1, '#7a6244');
+          g.fillStyle = grd;
+          g.beginPath(); g.moveTo(0, off); g.lineTo(w, off + h / 3 * 0.9); g.lineTo(w, off + h / 3 * 1.9); g.lineTo(0, off + h / 3); g.closePath(); g.fill();
+        }
+        g.globalAlpha = .18; for (let i = 0; i < 900; i++) { g.fillStyle = rnd() < .5 ? '#fff' : '#5b4630'; g.fillRect(rnd() * w, rnd() * h, 1, 1 + rnd() * 3); }
+      });
+
+      const ropeMat = new THREE.MeshStandardMaterial({ map: rope, bumpMap: rope, bumpScale: 2.2, roughness: .92, metalness: 0 });
+      let ropeMesh = null;
+      const woodMat = new THREE.MeshStandardMaterial({ map: wood, bumpMap: wood, bumpScale: .8, roughness: .62, metalness: 0 });
+      const steel = new THREE.MeshStandardMaterial({ color: 0xaab2ba, metalness: .9, roughness: .32 });
+
+      // one peg, built at unit height (scaled per peg): two jaws, tapered toward the tip, pinched at the pivot
+      const jaw = (() => {
+        const geo = new RoundedBoxGeometry(0.3, 1, 0.16, 5, 0.06);
+        const pos = geo.attributes.position;
+        for (let i = 0; i < pos.count; i++) {
+          const x = pos.getX(i), y = pos.getY(i);
+          let k = 1;
+          if (y < -0.1) k *= 1 - 0.22 * Math.min(1, (-0.1 - y) / 0.4);                   // taper to the tip
+          k *= 1 - 0.2 * Math.exp(-Math.pow((y - 0.06) / 0.05, 2));                       // the pivot notch
+          pos.setX(i, x * k);
+        }
+        geo.computeVertexNormals();
+        return geo;
+      })();
+      const makePeg = () => {
+        const g = new THREE.Group();
+        const front = new THREE.Mesh(jaw, woodMat), back = new THREE.Mesh(jaw, woodMat);
+        front.position.z = 0.088; back.position.z = -0.088;
+        g.add(front, back);
+        for (let i = 0; i < 3; i++) {                                                     // the spring's coils
+          const ring = new THREE.Mesh(new THREE.TorusGeometry(0.175, 0.022, 12, 40), steel);
+          ring.rotation.x = Math.PI / 2; ring.scale.set(1, 1.2, 1); ring.position.y = 0.02 + i * 0.045;
+          g.add(ring);
+        }
+        g.rotation.y = 0.85;                                                              // turned, so both jaws and a side show
+        scene.add(g);
+        return g;
+      };
+
+      // pair each page peg with a 3D one; they read their place from the page
+      const domPegs = [...line.querySelectorAll('.print .peg')].map((el) => ({ el, swing: swings.find((s) => s.el.contains(el)), g: makePeg(), kick: 0, vk: 0 }));
+      let LW = 1, LH = 1;
+      const place = () => {
+        const lr = line.getBoundingClientRect();
+        for (const p of domPegs) {
+          const r = p.el.getBoundingClientRect();
+          p.cx = r.left - lr.left + r.width / 2; p.cy = r.top - lr.top + r.height / 2; p.h = r.height;
+          p.g.scale.setScalar(p.h);
+          p.g.position.set(p.cx, -p.cy, 40);
+        }
+      };
+      const resize = () => {
+        LW = line.clientWidth; LH = line.clientHeight;
+        renderer.setSize(LW, LH, false);
+        canvas.style.width = `${LW}px`; canvas.style.height = `${LH}px`;
+        camera.left = 0; camera.right = LW; camera.top = 0; camera.bottom = -LH; camera.updateProjectionMatrix();
+        place();
+        line.classList.toggle('has-3d', !narrow);
+      };
+      let lastSag = -1;
+      const buildRope = (sag) => {
+        if (Math.abs(sag - lastSag) < 0.15 && ropeMesh) return;
+        lastSag = sag;
+        const pts = [];
+        for (let i = 0; i <= 48; i++) { const x = -40 + (LW + 80) * (i / 48); pts.push(new THREE.Vector3(x, -ropeY(x, sag), 20)); }
+        const curve = new THREE.CatmullRomCurve3(pts);
+        const geo = new THREE.TubeGeometry(curve, 160, 5.2, 10, false);
+        if (ropeMesh) { ropeMesh.geometry.dispose(); ropeMesh.geometry = geo; }
+        else { ropeMesh = new THREE.Mesh(geo, ropeMat); scene.add(ropeMesh); }
+        rope.repeat.set((LW + 80) / 26, 1);                                               // one twist per ~26px
+      };
+      // the pegs flick open when a print comes off the line, and again when it's put back
+      addEventListener('line:flick', (e) => { domPegs.forEach((p, i) => { if (e.detail.contains(p.el)) p.vk += (i % 2 ? 1 : -1) * 9; }); });
+
+      g3 = {
+        resize,
+        render(sag, dt) {
+          if (narrow) return;
+          buildRope(sag);
+          for (const p of domPegs) {
+            p.vk += (-p.kick * 260 - p.vk * 16) * dt; p.kick += p.vk * dt;               // the flick, a quick damped spring
+            const z = (p.swing ? p.swing.z : 0) * 0.5 * Math.PI / 180;                    // tilt a little with its print
+            p.g.rotation.z = z + p.kick * Math.PI / 180;
+            p.g.rotation.x = (p.swing ? -p.swing.x : 0) * 0.15 * Math.PI / 180;
+          }
+          renderer.render(scene, camera);
+        },
+      };
+      resize();
+      addEventListener('resize', () => { place(); });
+    } catch (e) { /* no WebGL: the drawn rope and pegs stay */ }
+  })();
+
   function tick(t) {
     const dt = last ? Math.min(0.05, (t - last) / 1000) : 1 / 60;
     last = t;
@@ -284,7 +437,8 @@ document.querySelectorAll('.cafe').forEach((cafe) => {
     const v = window.lenis ? window.lenis.velocity : (scrollY - lastScroll) / Math.max(dt, 1e-3) / 60;
     lastScroll = scrollY;
     gust += (clamp(v / 40, -1, 1) - gust) * 0.12;
-    if (!narrow) draw(SAG * (1 + Math.abs(gust) * 0.25));   // the rope bellies a little in the wind
+    const sagNow = SAG * (1 + Math.abs(gust) * 0.25);           // the rope bellies a little in the wind
+    if (!narrow) { draw(sagNow); g3?.render(sagNow, dt); }
     for (const s of swings) {
       if (reduce) { s.sw.style.transform = `rotate(${s.rest}deg)`; continue; }
       const k = s.hover ? 90 : 34, c = s.hover ? 14 : 2.6;     // spring and damping (per second)
@@ -335,7 +489,7 @@ document.querySelectorAll('.cafe').forEach((cafe) => {
     into.querySelectorAll('[data-odometer]').forEach((n) => { n.classList.remove('is-rolling'); n.textContent = n.dataset.odometer; });
   };
   const swingZ = (print) => parseFloat((print.querySelector('.print__swing').style.transform.match(/rotateZ\(([-\d.]+)deg/) || [0, 0])[1]);
-  const pegs = (print, dir) => print.querySelectorAll('.peg').forEach((p, i) => p.animate(
+  const pegs = (print, dir) => (dispatchEvent(new CustomEvent('line:flick', { detail: print })), print.querySelectorAll('.peg')).forEach((p, i) => p.animate(
     [{ rotate: '0deg' }, { rotate: `${(i ? 1 : -1) * 9 * dir}deg` }, { rotate: '0deg' }],
     { duration: 520, easing: 'cubic-bezier(.3, 1.6, .5, 1)' }));
 
