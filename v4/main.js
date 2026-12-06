@@ -261,7 +261,8 @@ document.querySelectorAll('.cafe').forEach((cafe) => {
       const y1 = ropeY(x1) + grip, y2 = ropeY(x2) + grip;
       el.style.marginTop = `${((y1 + y2) / 2).toFixed(1)}px`;
       const sw = swings[i];
-      if (sw && g3 && el.querySelectorAll('.peg').length > 1) sw.rest = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
+      if (sw) { sw.x1 = x1; sw.x2 = x2; sw.grip = grip; sw.pinned = !!(g3 && el.querySelectorAll('.peg').length > 1); }
+      if (sw?.pinned) sw.rest = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
     });
     g3?.resize();
   }
@@ -474,8 +475,18 @@ document.querySelectorAll('.cafe').forEach((cafe) => {
       s.vz += ((s.rest + windZ - s.z) * k - s.vz * c) * dt;
       s.x = clamp(s.x + s.vx * dt, -55, 55);
       s.z = clamp(s.z + s.vz * dt, -24, 24);
-      const lift = s.hover ? ' translateZ(40px)' : '';
-      s.sw.style.transform = `perspective(1400px) rotateX(${(-s.x).toFixed(2)}deg) rotateZ(${s.z.toFixed(2)}deg)${lift}`;
+      let dy = 0, lift = s.hover ? ' translateZ(40px)' : '';
+      if (s.pinned && !narrow) {
+        // held by two clips on the rope, a print can't twist or lift: it only flaps toward and away from
+        // you about its top edge, and rides up and down with the rope; its angle stays the rope's slope
+        // between the clips, so both jaws keep pinching its edge
+        const a1 = ropeY(s.x1, sagNow), a2 = ropeY(s.x2, sagNow);
+        const rest = Math.atan2(a2 - a1, s.x2 - s.x1) * 180 / Math.PI;
+        s.z = clamp(s.z, rest - 0.6, rest + 0.6); s.rest = rest;
+        dy = (a1 + a2) / 2 - (ropeY(s.x1) + ropeY(s.x2)) / 2;
+        lift = '';
+      }
+      s.sw.style.transform = `translateY(${dy.toFixed(1)}px) perspective(1400px) rotateX(${(-s.x).toFixed(2)}deg) rotateZ(${s.z.toFixed(2)}deg)${lift}`;
     }
     if (on) requestAnimationFrame(tick);
   }
