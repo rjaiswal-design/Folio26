@@ -5,8 +5,9 @@
   const ITERS = [
     { id: 'v1', label: 'V1', note: 'Journey', href: '/' },
     { id: 'v2', label: 'V2', note: 'Collage', href: '/v2/' },
+    { id: 'v3', label: 'V3', note: 'Ascent', href: '/v3/' },
   ];
-  const here = location.pathname.startsWith('/v2') ? 'v2' : 'v1';
+  const here = (ITERS.find((it) => it.href !== '/' && location.pathname.startsWith(it.href)) || ITERS[0]).id;
 
   const css = `
   .iter { position: fixed; z-index: 2147483000; left: 50%; bottom: 18px; translate: -50% 0;

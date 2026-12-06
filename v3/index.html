@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Saksham Jamwal — Product Designer</title>
+  <meta name="description" content="Saksham Jamwal, senior product designer, artist and content creator." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="preload" href="../v2/fonts/sloop-script.ttf" as="font" type="font/ttf" crossorigin />
+  <link rel="stylesheet" href="../v2/style.css" />
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">
+    { "imports": { "lenis": "https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.mjs" } }
+  </script>
+</head>
+<body>
+  <!-- V3 · ascent. The page is read bottom-up: it opens on the hero and scrolling down lifts the
+       camera into the sky, past the case studies, up to the footer. The world is one fixed column
+       moved by the scroll (main.js); a spacer gives the page its height. -->
+  <div class="sky" aria-hidden="true"><i class="sky__low"></i><i class="sky__high"></i></div>
+  <header class="top">
+    <a class="top__mail mono" href="mailto:s.jamwal.ux@gmail.com">s.jamwal.ux@gmail.com</a>
+    <nav class="top__nav mono" aria-label="Primary">
+      <a class="pill" href="#about">About</a>
+      <a class="pill" href="#work">Work</a>
+      <a class="pill" href="../assets/Saksham-Jamwal-CV.pdf" target="_blank" rel="noopener">Resume</a>
+    </nav>
+  </header>
+  <div class="world">
+  <!-- ───────── FOOTER ───────── -->
+    <footer class="foot" id="contact" aria-label="Contact">
+    <div class="foot__body">
+      <p class="foot__hi">made it all the way up?</p>
+      <h2 class="foot__title script">Let’s talk</h2>
+      <ul class="foot__links mono">
+        <li><a class="pill pill--solid" href="mailto:s.jamwal.ux@gmail.com">Gmail ↗</a></li>
+        <li><a class="pill pill--solid" href="https://www.linkedin.com/in/sakshamjamwal27/" target="_blank" rel="noopener">LinkedIn ↗</a></li>
+        <li><a class="pill pill--solid" href="https://www.instagram.com/s.magink/" target="_blank" rel="noopener">Instagram ↗</a></li>
+      </ul>
+    </div>
+    <div class="foot__base mono">
+      <span>Bangalore, India</span>
+      <span>©2026 Saksham Jamwal</span>
+      <a href="#about">Back to the ground ↓</a>
+    </div>
+  </footer>
+
+
+      <div class="band band--a" aria-hidden="true"><i></i><i></i><i></i></div>
+
+    <!-- ───────── WORK ───────── -->
+    <section class="work" id="work" aria-label="Selected work">
+      <header class="work__head">
+        <p class="work__kicker mono"><span>Selected</span><span>Case studies — 02</span></p>
+        <h2 class="work__title"><span class="work__hi">the</span><span class="script">Work</span></h2>
+        <svg class="work__orbit" viewBox="0 0 1000 300" aria-hidden="true"><ellipse cx="500" cy="150" rx="480" ry="118" transform="rotate(-8 500 150)" /></svg>
+      </header>
+
+      <div class="cases">
+        <!-- 01 · INDmoney -->
+        <a class="case" href="../wealth-tracking/" data-brand="ind">
+          <div class="case__scene">
+            <div class="case__sky" aria-hidden="true"></div>
+            <p class="case__script script" aria-hidden="true">Wealth</p>
+            <figure class="case__phone nw">
+              <img src="../wealth-tracking/assets/s10-iphone@2x.png" alt="INDmoney NetWorth View: total net worth ₹16,59,878, broken down by IND Stocks, Mutual Funds and US Stocks" width="810" height="1676" decoding="async" />
+              <span class="nw__value" data-odometer="₹16,59,878" aria-hidden="true"></span>
+            </figure>
+            <div class="case__hills" aria-hidden="true"></div>
+            <p class="case__tag case__tag--tl mono">01 / INDmoney · Wealth</p>
+            <span class="case__cta pill pill--solid mono">Read case study ↗</span>
+            <p class="case__metric mono"><b>+243%</b>MAU on equity</p>
+          </div>
+          <div class="case__info">
+            <h3 class="case__name">Wealth Tracking</h3>
+            <p class="case__desc">Redesigned eight wealth-tracking experiences — savings, equity, US stocks and more — so people see their whole net worth in one place.</p>
+          </div>
+        </a>
+
+        <!-- 02 · Zepto -->
+        <article class="case case--flip" data-brand="zep">
+          <div class="case__scene">
+            <div class="case__sky" aria-hidden="true"></div>
+            <p class="case__script script" aria-hidden="true">Cafe</p>
+            <!-- placeholder Cafe screen built in HTML until the real export lands -->
+            <figure class="case__phone cafe" aria-hidden="true">
+              <div class="cafe__screen">
+                <div class="cafe__bar"><b>Zepto Cafe</b><span>10 min</span></div>
+                <div class="cafe__menu">
+                  <div class="cafe__list">
+                    <div class="cafe__item" style="--h:24"><i></i><p><b>Cappuccino</b><span>₹149</span></p><em>ADD</em></div>
+                    <div class="cafe__item" style="--h:38"><i></i><p><b>Masala Chai</b><span>₹69</span></p><em>ADD</em></div>
+                    <div class="cafe__item" style="--h:10"><i></i><p><b>Chicken Puff</b><span>₹99</span></p><em>ADD</em></div>
+                    <div class="cafe__item" style="--h:48"><i></i><p><b>Vada Pav</b><span>₹79</span></p><em>ADD</em></div>
+                    <div class="cafe__item" style="--h:330"><i></i><p><b>Cold Coffee</b><span>₹169</span></p><em>ADD</em></div>
+                    <div class="cafe__item" style="--h:18"><i></i><p><b>Croissant</b><span>₹129</span></p><em>ADD</em></div>
+                  </div>
+                </div>
+                <div class="cafe__cart"><span>1 item · ₹149</span><b>View cart →</b></div>
+              </div>
+            </figure>
+            <div class="case__hills" aria-hidden="true"></div>
+            <p class="case__tag case__tag--tl mono">02 / Zepto · Cafe</p>
+            <span class="case__cta pill mono">Coming soon</span>
+            <p class="case__metric mono"><b>+3.23%</b>PiP-to-order</p>
+          </div>
+          <div class="case__info">
+            <h3 class="case__name">Zepto Cafe</h3>
+            <p class="case__desc">A revamp of Zepto Cafe’s menu and ordering, built for ten-minute delivery where every tap counts.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+      <div class="band band--b" aria-hidden="true"><i></i><i></i><i></i></div>
+
+    <!-- ───────── HERO (Figma: Portfolio / jam.com, node 532:670) ───────── -->
+    <section class="hero" id="about" aria-label="Introduction">
+      <div class="hero__sky" aria-hidden="true"></div>
+      <div class="hero__hills" aria-hidden="true"></div>
+
+      <!-- the 1920 × 1080 composition, scaled to fit the screen (main.js sets --s) -->
+      <div class="stage">
+        <h1 class="sr-only">Saksham Jamwal — senior product designer, artist and content creator</h1>
+        <p class="stage__hi" aria-hidden="true">hi, i’m</p>
+        <p class="stage__name stage__name--first" aria-hidden="true">Saksham</p>
+        <p class="stage__name stage__name--last" aria-hidden="true">Jamwal</p>
+        <img class="stage__ring" src="../v2/assets/ring.svg" alt="" width="953.8" height="441.177" />
+        <img class="stage__face" src="../v2/assets/face.png" alt="" width="546" height="791" />
+        <!-- the bits of the script that pass in front of the face -->
+        <img class="stage__front stage__front--j" src="../v2/assets/mask-j.svg" alt="" />
+        <img class="stage__front stage__front--s" src="../v2/assets/mask-saksham.svg" alt="" width="636.37" height="315" />
+      </div>
+
+      <p class="hero__role hero__role--l mono">A Sr. Product<br />Designer,</p>
+      <p class="hero__role hero__role--r mono">An artist &amp;<br />a content creator</p>
+    </section>
+
+
+  </div>
+  <div class="spacer" aria-hidden="true"></div>
+  <script type="module" src="main.js"></script>
+  <script src="/iter.js" defer></script>
+</body>
+</html>

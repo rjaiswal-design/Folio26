@@ -1,0 +1,66 @@
+/* ═════════════════════════ V3 · ascent ═════════════════════════
+   V2's world, read bottom-up. Loaded after ../v2/style.css and overrides it: the page opens on the
+   hero, and scrolling down lifts the camera into the sky. The hills and the face drop away as
+   foreground, the far sky barely moves, cloud banks pass by on the way up, and the sky deepens with
+   altitude until the footer, high up. main.js moves the fixed .world against the scroll. */
+
+html { background: #b9d4f1; }
+html, body { overscroll-behavior: none; }
+
+/* the sky behind everything: pale at the ground, deep blue up high (main.js sets --alt 0 → 1) */
+.sky { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+.sky i { position: absolute; inset: 0; }
+.sky__low { background: linear-gradient(180deg, #8fb6ea 0%, #c4dbf3 70%, #dceaf8 100%); }
+.sky__high { background: linear-gradient(180deg, #0f2f8f 0%, #2557c9 55%, #6f9be3 100%); opacity: var(--alt, 0); }
+.sky::after { content: ""; position: absolute; inset: 0; background: var(--grain); opacity: .4; }
+
+/* the world: one tall column, fixed, moved by the scroll */
+.world { position: fixed; z-index: 1; left: 0; right: 0; top: 0; will-change: transform; }
+.spacer { height: 400vh; }   /* main.js sets it to the world's height */
+[data-depth] { will-change: translate; }
+
+/* ── hero (now at the bottom) ── its photo fades into the open sky above it */
+.hero { overflow: visible; background: none; }
+.hero__sky {
+  -webkit-mask: linear-gradient(180deg, transparent 0%, #000 38%);
+          mask: linear-gradient(180deg, transparent 0%, #000 38%);
+  inset: -30vh 0 0;
+  background-position: 50% 100%;
+}
+.hero__hills { inset: 0 0 -60vh; background-position: 50% calc(100% - 60vh); }
+.hero::after { inset: -30vh 0 -60vh; }
+/* ground below the hills, so nothing shows under the grass as it drops away */
+.hero__hills::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 60.5vh; background: #4f7d2c; }
+
+/* ── cloud decks, on the way up ── full-width layers of the same cloud photo that fade in and out,
+   so the camera passes through them; the near deck is softer and sweeps past in front */
+.band { position: relative; height: 110vh; pointer-events: none; }
+.band i {
+  position: absolute; left: -6vw; right: -6vw; display: block;
+  background: url("../v2/assets/scene.jpg") 50% 0% / 200vw auto no-repeat;   /* only the clouds: the photo's grass stays out of frame */
+  -webkit-mask: linear-gradient(180deg, transparent 0%, #000 34%, #000 62%, transparent 100%);
+          mask: linear-gradient(180deg, transparent 0%, #000 34%, #000 62%, transparent 100%);
+}
+.band i:nth-child(1) { top: 0; height: 100%; opacity: .95; }
+.band i:nth-child(2) { top: 18%; height: 70%; opacity: .75; background-position: 30% 4%; background-size: 230vw auto; transform: scaleX(-1); }
+.band i:nth-child(3) { top: 30%; height: 80%; opacity: .55; background-position: 70% 8%; background-size: 260vw auto; filter: blur(4px); z-index: 6; }
+.band--b i:nth-child(1) { background-position: 20% 2%; }
+
+/* ── work, floating in the sky ── */
+.work { background: none; padding-top: clamp(40px, 6vw, 100px); }
+.work::before { display: none; }
+.work__kicker { color: #fff; }
+.work__hi { color: #fff; }
+.case { color: #0f1d3d; }
+.case__desc { color: #20305a; }
+.case__scene { box-shadow: 0 40px 80px -30px rgba(15, 35, 90, .45), 0 0 0 1px rgba(255, 255, 255, .5); }
+
+/* ── footer: high up, the deep sky ── */
+.foot { background: none; color: var(--red); }
+.foot::after { display: none; }
+.foot__hi { color: var(--blush); }
+.foot__base { color: rgba(255, 255, 255, .8); }
+
+@media (prefers-reduced-motion: reduce) {
+  .band i:nth-child(3) { filter: none; }
+}
