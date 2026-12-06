@@ -356,10 +356,21 @@ document.querySelectorAll('.cafe').forEach((cafe) => {
         return g;
       };
       const [bodyGeo, padGeo] = await Promise.all([load('models/clip-body.json'), load('models/clip-pad.json')]);
-      const rubber = new THREE.MeshStandardMaterial({ color: 0x2b2420, roughness: .9, metalness: 0 });
+      // the jaw pad in wood too, a shade darker so it reads as its own part
+      const padWood = woodMat.clone(); padWood.color = new THREE.Color(0xc9a27a);
+      // a steel coil spring round the neck, under the knob: one continuous oval helix
+      const steel = new THREE.MeshStandardMaterial({ color: 0xc4cad0, metalness: 1, roughness: .26 });
+      const springGeo = (() => {
+        const pts = [], turns = 3.5, n = 140;
+        for (let i = 0; i <= n; i++) {
+          const t = i / n, a = t * turns * Math.PI * 2;
+          pts.push(new THREE.Vector3(Math.cos(a) * 0.168, 0.05 + t * 0.1, Math.sin(a) * 0.118));
+        }
+        return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 220, 0.014, 8, false);
+      })();
       const makePeg = () => {
         const g = new THREE.Group();
-        g.add(new THREE.Mesh(bodyGeo, woodMat), new THREE.Mesh(padGeo, rubber));
+        g.add(new THREE.Mesh(bodyGeo, woodMat), new THREE.Mesh(padGeo, padWood), new THREE.Mesh(springGeo, steel));
         g.rotation.y = 0.55;                                                              // turned a little, so it has depth
         scene.add(g);
         return g;
