@@ -145,3 +145,16 @@
 /* the footer row sits on the bright bank: set it in deep navy so it reads */
 .foot__base { color: #1b3270; }
 .foot__base a { color: var(--red); }
+
+/* the cloud sits at the top of the high sky, behind the email and the nav pills, so the red reads
+   on white; the middle stays clear blue around "Let's talk"; a lighter bank stays along the bottom */
+.foot__clouds .c6 {
+  left: -10vw; right: -10vw; top: -6vh; width: auto; height: 38vh; opacity: .95; filter: saturate(.5) brightness(1.08) contrast(1.06);
+  background-position: 55% 4%; background-size: 220vw auto; --t: 84s; --d: 3vw;
+  -webkit-mask: linear-gradient(180deg, #000 45%, transparent); mask: linear-gradient(180deg, #000 45%, transparent);
+}
+.foot__clouds .c2 { top: -16vh; left: -18vw; width: 52vw; height: 46vh; opacity: .9; }
+.foot__clouds .c3 { top: -12vh; right: -18vw; width: 50vw; height: 44vh; opacity: .9; }
+.foot__clouds .c4 { top: 18vh; opacity: .3; }
+.foot__clouds .c5 { top: 24vh; opacity: .24; }
+.foot__clouds .c1 { height: 30vh; opacity: .75; }
