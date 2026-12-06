@@ -27,6 +27,10 @@ depth('.band i:nth-child(2)', 0.35);
 depth('.band i:nth-child(3)', 1.4);    // the near cloud: sweeps past in front
 depth('.work__head', 0.12);
 depth('.foot__body', -0.2);
+depth('.foot__clouds .c1', 0.25);     // the bank below the footer drops away as you rise above it
+depth('.foot__clouds .c2', -0.15);
+depth('.foot__clouds .c3', -0.1);
+depth('.foot__clouds .c4', -0.35);
 
 let H = 1, vh = innerHeight, layers = [];
 function measure() {

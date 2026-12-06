@@ -95,3 +95,53 @@
 /* the rope runs between the paper (behind) and the pegs (in front), as on a real line */
 .print__swing { position: relative; z-index: 2; }
 .line__rope { z-index: 3; }
+
+/* ── clouds in the high sky (footer) ── pieces of the same cloud photo, screened onto the blue so
+   only their white shows. A deep bank along the bottom (you're above the clouds), big drifts in from
+   the sides, a few wisps up high and across the middle, kept faint behind the type. Each drifts
+   slowly on its own; main.js gives them depth as you climb. */
+.foot__clouds { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.foot__body, .foot__base { position: relative; z-index: 1; }
+.foot__clouds i {
+  position: absolute; display: block; mix-blend-mode: screen;
+  background: url("../v2/assets/scene.jpg") 50% 0% / 220vw auto no-repeat;
+  filter: saturate(.55) brightness(1.06) contrast(1.08);
+  animation: cloud-drift var(--t, 60s) ease-in-out infinite alternate;
+}
+@keyframes cloud-drift { from { translate: calc(var(--d, 4vw) * -1) 0; } to { translate: var(--d, 4vw) 0; } }
+/* the bank along the bottom: wide, deep, fading upward */
+.foot__clouds .c1 {
+  left: -10vw; right: -10vw; bottom: -6vh; height: 52vh; opacity: .95; background-position: 40% 6%; --t: 80s; --d: 3vw;
+  -webkit-mask: linear-gradient(180deg, transparent, #000 45%); mask: linear-gradient(180deg, transparent, #000 45%);
+}
+/* drifts in from the sides */
+.foot__clouds .c2, .foot__clouds .c3 {
+  width: 58vw; height: 62vh; opacity: .85;
+  -webkit-mask: radial-gradient(closest-side, #000 30%, rgba(0, 0, 0, .5) 62%, transparent); mask: radial-gradient(closest-side, #000 30%, rgba(0, 0, 0, .5) 62%, transparent);
+}
+.foot__clouds .c2 { left: -22vw; top: 22vh; background-position: 10% 10%; --t: 70s; --d: 5vw; }
+.foot__clouds .c3 { right: -22vw; top: 34vh; background-position: 85% 4%; background-size: 260vw auto; --t: 64s; --d: -5vw; }
+/* wisps: high up, and one faint pass behind the type */
+.foot__clouds .c4, .foot__clouds .c5, .foot__clouds .c6 {
+  -webkit-mask: radial-gradient(closest-side, #000 18%, rgba(0, 0, 0, .35) 58%, transparent); mask: radial-gradient(closest-side, #000 18%, rgba(0, 0, 0, .35) 58%, transparent);
+}
+.foot__clouds .c4 { left: 6vw; top: 4vh; width: 46vw; height: 26vh; opacity: .55; background-position: 60% 2%; background-size: 300vw auto; --t: 90s; --d: 8vw; }
+.foot__clouds .c5 { right: 2vw; top: 12vh; width: 40vw; height: 22vh; opacity: .45; background-position: 30% 0%; background-size: 320vw auto; --t: 76s; --d: -7vw; }
+.foot__clouds .c6 { left: 22vw; top: 44vh; width: 56vw; height: 24vh; opacity: .22; background-position: 70% 6%; background-size: 280vw auto; --t: 100s; --d: 6vw; filter: saturate(.4) brightness(1.1) blur(2px); }
+@media (prefers-reduced-motion: reduce) { .foot__clouds i { animation: none; } }
+/* lumpy, flatter wisps (three overlapping soft blobs each) rather than neat ovals */
+.foot__clouds .c4, .foot__clouds .c5 {
+  -webkit-mask:
+    radial-gradient(closest-side, #000, transparent) 0% 70% / 46% 70% no-repeat,
+    radial-gradient(closest-side, #000, transparent) 45% 30% / 50% 90% no-repeat,
+    radial-gradient(closest-side, #000, transparent) 100% 65% / 44% 60% no-repeat;
+          mask:
+    radial-gradient(closest-side, #000, transparent) 0% 70% / 46% 70% no-repeat,
+    radial-gradient(closest-side, #000, transparent) 45% 30% / 50% 90% no-repeat,
+    radial-gradient(closest-side, #000, transparent) 100% 65% / 44% 60% no-repeat;
+}
+.foot__clouds .c4 { width: 62vw; height: 20vh; opacity: .42; }
+.foot__clouds .c5 { width: 52vw; height: 16vh; opacity: .34; }
+/* the footer row sits on the bright bank: set it in deep navy so it reads */
+.foot__base { color: #1b3270; }
+.foot__base a { color: var(--red); }
