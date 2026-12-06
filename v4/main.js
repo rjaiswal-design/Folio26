@@ -295,3 +295,104 @@ document.querySelectorAll('.cafe').forEach((cafe) => {
     if (on) requestAnimationFrame(tick);
   }
 }
+
+/* ───────── a print, opened ─────────
+   Click a print and it comes off the line: it lifts, swings out in an arc, straightens and lands on
+   a field as a sheet ~85% of the screen tall (the pegs stay on the rope). The sheet starts as a copy
+   of the print, so it's the same object growing, and the case study scrolls inside it. Esc, the
+   close pill or clicking the field puts it back on the line the same way. */
+{
+  const view = document.querySelector('.view');
+  const sheet = view.querySelector('.view__sheet');
+  const scroller = view.querySelector('.view__scroll');
+  const slot = view.querySelector('.view__print');
+  const veil = view.querySelector('.view__veil');
+  const back = view.querySelector('.view__ground--back');
+  const front = view.querySelector('.view__ground--front');
+  const EASE = 'cubic-bezier(.65, 0, .35, 1)';
+  let open = null, busy = false;
+
+  const fromPrint = (print) => {
+    const r = print.getBoundingClientRect(), paper = print.querySelector('.print__paper');
+    const z = parseFloat((print.querySelector('.print__swing').style.transform.match(/rotateZ\(([-\d.]+)deg/) || [0, 0])[1]);
+    return { left: r.left, top: r.top, width: paper.offsetWidth, height: paper.offsetHeight, rot: z };
+  };
+  const box = (b, rot) => ({ left: `${b.left}px`, top: `${b.top}px`, width: `${b.width}px`, height: `${b.height}px`, rotate: `${rot}deg` });
+
+  async function openPrint(print) {
+    if (busy || open) return;
+    busy = true; open = print;
+    window.lenis?.stop();
+    document.documentElement.style.overflow = 'hidden';
+    // the sheet starts as the print: copy its photo and caption into the top of the sheet
+    slot.replaceChildren(...[...print.querySelector('.print__paper').children].map((n) => n.cloneNode(true)));
+    // the net-worth reels don't survive copying mid-roll: the copy shows the settled figure
+    slot.querySelectorAll('[data-odometer]').forEach((n) => { n.classList.remove('is-rolling'); n.textContent = n.dataset.odometer; });
+    scroller.scrollTop = 0;
+    view.hidden = false;
+    const end = sheet.getBoundingClientRect();
+    const a = fromPrint(print);
+    print.querySelector('.print__swing').style.visibility = 'hidden';   // the pegs stay on the line
+    const to = { left: end.left, top: end.top, width: end.width, height: end.height };
+    if (reduce) { view.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250 }); busy = false; scroller.focus(); return; }
+    view.classList.add('is-flying');
+    // mid-flight: up off the line and swung out, halfway grown
+    const mid = { left: (a.left + to.left) / 2, top: Math.min(a.top, to.top) - innerHeight * 0.06, width: (a.width + to.width) / 2, height: (a.height + to.height) / 2 };
+    const fly = sheet.animate([
+      { ...box(a, a.rot), translate: '0 0', bottom: 'auto' },
+      { ...box(mid, -6), translate: '0 0', bottom: 'auto', offset: 0.45 },
+      { ...box(to, 0), translate: '0 0', bottom: 'auto' },
+    ], { duration: 1100, easing: EASE });
+    veil.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 700, easing: 'ease-out' });
+    back.animate([{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: 1000, delay: 100, easing: 'cubic-bezier(.23, 1, .32, 1)', fill: 'backwards' });
+    front.animate([{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: 900, delay: 300, easing: 'cubic-bezier(.23, 1, .32, 1)', fill: 'backwards' });
+    await fly.finished;
+    // touchdown: a small settle on the grass
+    sheet.animate([{ scale: '1 .985' }, { scale: '1 1.004' }, { scale: '1 1' }], { duration: 380, easing: 'ease-out' });
+    view.classList.remove('is-flying');
+    busy = false;
+    scroller.focus({ preventScroll: true });
+  }
+
+  async function closePrint() {
+    if (busy || !open) return;
+    busy = true;
+    const print = open;
+    const start = sheet.getBoundingClientRect();
+    const b = fromPrint(print);
+    const finish = () => {
+      view.hidden = true;
+      print.querySelector('.print__swing').style.visibility = '';
+      document.documentElement.style.overflow = '';
+      window.lenis?.start();
+      open = null; busy = false;
+      print.focus?.({ preventScroll: true });
+    };
+    if (reduce) { finish(); return; }
+    view.classList.add('is-flying');
+    const mid = { left: (b.left + start.left) / 2, top: Math.min(b.top, start.top) - innerHeight * 0.06, width: (b.width + start.width) / 2, height: (b.height + start.height) / 2 };
+    // scroll back to the photo first so what flies back is the print
+    scroller.scrollTo({ top: 0, behavior: 'auto' });
+    const fly = sheet.animate([
+      { ...box(start, 0), translate: '0 0', bottom: 'auto' },
+      { ...box(mid, -6), translate: '0 0', bottom: 'auto', offset: 0.55 },
+      { ...box(b, b.rot), translate: '0 0', bottom: 'auto' },
+    ], { duration: 950, easing: EASE, fill: 'forwards' });
+    veil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 700, delay: 250, fill: 'forwards' });
+    back.animate([{ transform: 'none' }, { transform: 'translateY(100%)' }], { duration: 700, easing: 'cubic-bezier(.55, 0, .75, .4)', fill: 'forwards' });
+    front.animate([{ transform: 'none' }, { transform: 'translateY(100%)' }], { duration: 500, easing: 'cubic-bezier(.55, 0, .75, .4)', fill: 'forwards' });
+    await fly.finished;
+    [sheet, veil, back, front].forEach((el) => el.getAnimations().forEach((an) => an.cancel()));
+    view.classList.remove('is-flying');
+    finish();
+  }
+
+  document.querySelectorAll('a.print').forEach((print) => print.addEventListener('click', (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return;   // new-tab clicks still go to the old case study
+    e.preventDefault();
+    openPrint(print);
+  }));
+  view.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', closePrint));
+  veil.addEventListener('click', closePrint);
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') closePrint(); });
+}
