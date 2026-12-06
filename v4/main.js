@@ -374,25 +374,25 @@ document.querySelectorAll('.cafe').forEach((cafe) => {
       lawn.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200 }); busy = false; scroller.focus(); return;
     }
     pegs(print, 1);
-    camera(true, 1150);
+    camera(true, 800);
     // 1–2: lift as the pegs let go, then fall with gravity, tipping back and growing toward the camera
     const fall = fly.animate([
       { transform: T(0, 0, 1, 0, rz), easing: OUT },
       { transform: T(0, -16, 1.01, -5, rz - 2), offset: .14, easing: GRAV },
       { transform: T(dx * .45, dy * .5 + innerHeight * .08, 1 + (s - 1) * .45, 52, 4), offset: .62, easing: OUT },
       { transform: T(dx, dy, s, 0, 0) },
-    ], { duration: 1150, fill: 'forwards' });
-    fly.animate([{ boxShadow: '0 30px 50px -20px rgba(12, 30, 70, .5)' }, { boxShadow: '0 4px 10px rgba(20, 40, 10, .45)' }], { duration: 1150, easing: GRAV, fill: 'forwards' });
+    ], { duration: 800, fill: 'forwards' });
+    fly.animate([{ boxShadow: '0 30px 50px -20px rgba(12, 30, 70, .5)' }, { boxShadow: '0 4px 10px rgba(20, 40, 10, .45)' }], { duration: 800, easing: GRAV, fill: 'forwards' });
     await fall.finished;
     // 4: touch down (squash and settle), then unfold sideways into the full sheet
-    await fly.animate([{ transform: T(dx, dy, s, 0, 0) }, { transform: `${T(dx, dy, s, 0, 0)} scale(1.015, .975)` }, { transform: T(dx, dy, s, 0, 0) }], { duration: 300, easing: 'ease-out' }).finished;
+    await fly.animate([{ transform: T(dx, dy, s, 0, 0) }, { transform: `${T(dx, dy, s, 0, 0)} scale(1.015, .975)` }, { transform: T(dx, dy, s, 0, 0) }], { duration: 200, easing: 'ease-out' }).finished;
     const fw = W * s, fh = H * s;
     const insX = Math.max(0, (sr.width - fw) / 2), insY = Math.max(0, (sr.height - fh) / 2);
     sheet.style.opacity = '';
-    const unfold = sheet.animate([{ clipPath: `inset(${insY}px ${insX}px)` }, { clipPath: 'inset(0px 0px)' }], { duration: 700, easing: INOUT });
-    fly.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, easing: 'ease-out', fill: 'forwards' });
+    const unfold = sheet.animate([{ clipPath: `inset(${insY}px ${insX}px)` }, { clipPath: 'inset(0px 0px)' }], { duration: 480, easing: INOUT });
+    fly.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 280, easing: 'ease-out', fill: 'forwards' });
     view.classList.remove('is-flying');
-    cs.animate([{ opacity: 0, transform: 'translateY(30px)' }, { opacity: 1, transform: 'none' }], { duration: 800, delay: 350, easing: OUT, fill: 'backwards' });
+    cs.animate([{ opacity: 0, transform: 'translateY(30px)' }, { opacity: 1, transform: 'none' }], { duration: 600, delay: 220, easing: OUT, fill: 'backwards' });
     await unfold.finished;
     fly.style.display = 'none';
     busy = false;
@@ -428,18 +428,18 @@ document.querySelectorAll('.cafe').forEach((cafe) => {
     fly.getAnimations().forEach((an) => an.cancel());
     fly.style.display = 'block';
     fly.style.transform = T(dx, dy, s, 0, 0);
-    fly.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 250, fill: 'backwards' });
-    await sheet.animate([{ clipPath: 'inset(0px 0px)' }, { clipPath: `inset(${insY}px ${insX}px)` }], { duration: 560, easing: INOUT, fill: 'forwards' }).finished;
+    fly.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, delay: 160, fill: 'backwards' });
+    await sheet.animate([{ clipPath: 'inset(0px 0px)' }, { clipPath: `inset(${insY}px ${insX}px)` }], { duration: 400, easing: INOUT, fill: 'forwards' }).finished;
     sheet.style.opacity = '0';
     // lifted off the lawn and back up onto its pegs; the camera tips back up to the sky
-    camera(false, 1000);
+    camera(false, 750);
     const rise = fly.animate([
       { transform: T(dx, dy, s, 0, 0), easing: 'cubic-bezier(.5, 0, .75, .3)' },
       { transform: T(dx * .45, dy * .5 + innerHeight * .08, 1 + (s - 1) * .45, 40, 4), offset: .45, easing: OUT },
       { transform: T(0, -12, 1, -4, rz - 2), offset: .86, easing: 'ease-in-out' },
       { transform: T(0, 0, 1, 0, rz) },
-    ], { duration: 1050, fill: 'forwards' });
-    fly.animate([{ boxShadow: '0 4px 10px rgba(20, 40, 10, .45)' }, { boxShadow: '0 30px 50px -20px rgba(12, 30, 70, .5)' }], { duration: 1050, fill: 'forwards' });
+    ], { duration: 780, fill: 'forwards' });
+    fly.animate([{ boxShadow: '0 4px 10px rgba(20, 40, 10, .45)' }, { boxShadow: '0 30px 50px -20px rgba(12, 30, 70, .5)' }], { duration: 780, fill: 'forwards' });
     await rise.finished;
     pegs(print, 1);
     finish();
