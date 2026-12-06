@@ -1,0 +1,77 @@
+/* ═════════════════════════ V4 · line ═════════════════════════
+   V2's world with the work hung out on a clothesline: a twisted rope sags across the sky, each
+   project is a photo print pinned to it with wooden clothespins, and the prints swing in the wind
+   the scroll makes and when the cursor brushes them (main.js). Loaded after ../v2/style.css. */
+
+.line {
+  position: relative; min-height: 118vh; overflow: hidden; isolation: isolate;
+  background: url("../v2/assets/scene.jpg") 50% 0% / max(200vw, 220vh) auto no-repeat, #8fb4e6;
+  padding-bottom: 14vh;
+}
+.line::after { content: ""; position: absolute; inset: 0; z-index: 9; background: var(--grain); opacity: .45; pointer-events: none; }
+
+/* the script along an arc over the line, like a sign painted on the sky */
+.line__arc { position: absolute; z-index: 1; left: 50%; top: 3vh; width: min(84vw, 1180px); translate: -50% 0; overflow: visible; pointer-events: none; }
+.line__arc text { font-family: var(--script); font-size: 92px; fill: var(--red); letter-spacing: -1px; }
+
+/* the rope: drawn by main.js as a sag across the full width */
+.line__rope { position: absolute; z-index: 3; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.rope__base { fill: none; stroke: #dcc7a6; stroke-width: 9; stroke-linecap: round; }
+.rope__twist { fill: none; stroke: #8f7553; stroke-width: 9; stroke-dasharray: 2.5 7; stroke-linecap: butt; opacity: .75; }
+.rope__shadow { fill: none; stroke: #173a78; stroke-width: 7; opacity: .16; transform: translateY(18px); }
+
+/* the row of things on the line; main.js drops each one onto the rope at its own x */
+.line__items {
+  position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: flex-start;
+  padding: 0 var(--pad); height: 100%;
+}
+.print { position: relative; display: block; width: min(36vw, 640px); color: var(--ink); perspective: 1400px; }
+.print--note { width: min(15vw, 230px); }
+
+/* the clothespins pinch the top edge; they sit on the rope and don't swing */
+.peg { position: absolute; z-index: 4; top: -58px; width: clamp(28px, 2.5vw, 46px); height: auto; aspect-ratio: 44 / 140; translate: -50% 0; filter: drop-shadow(0 6px 6px rgba(15, 35, 80, .3)); }
+.print .peg:nth-of-type(1) { left: 16%; }
+.print .peg:nth-of-type(2) { left: 84%; }
+.print--note .peg { left: 50%; }
+
+.print__swing { transform-origin: 50% 0; will-change: transform; }
+.print__paper {
+  padding: clamp(8px, .8vw, 14px) clamp(8px, .8vw, 14px) 0; background: #fbf8f2;
+  box-shadow: 0 30px 50px -20px rgba(12, 30, 70, .5), 0 2px 0 rgba(0, 0, 0, .04);
+  transition: box-shadow 400ms var(--ease-out);
+}
+.print__scene { aspect-ratio: 4 / 3; border-radius: 2px; }
+.print__scene .case__script { top: 10%; left: 5%; font-size: 26cqw; }
+.print__scene .case__phone { left: 55%; width: 31%; bottom: -46%; }
+.print--flip .print__scene .case__script { left: auto; right: 5%; }
+.print--flip .print__scene .case__phone { left: 13%; }
+.print__scene .case__metric b { font-size: 7cqw; }
+
+.print__cap { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 4px 16px; margin: 0; padding: clamp(12px, 1.1vw, 18px) 4px clamp(14px, 1.3vw, 22px); }
+.print__cap .mono { color: var(--red); font-size: clamp(10px, .7vw, 13px); }
+.print__title { grid-column: 1; font-size: clamp(22px, 2vw, 38px); letter-spacing: -0.06em; line-height: 1; }
+.print__go { grid-column: 2; grid-row: 1 / 3; align-self: end; }
+
+/* the tag between the prints */
+.note {
+  margin: 0; padding: clamp(40px, 3.6vw, 64px) clamp(14px, 1.2vw, 22px) clamp(16px, 1.4vw, 24px);
+  background: #fffdf6; box-shadow: 0 20px 34px -16px rgba(12, 30, 70, .5);
+  font-family: var(--script); color: var(--red); font-size: clamp(28px, 2.6vw, 48px); line-height: .95;
+}
+.note .mono { display: block; margin-top: .9em; font-size: clamp(10px, .7vw, 13px); }
+
+@media (hover: hover) and (pointer: fine) {
+  a.print:hover .print__paper { box-shadow: 0 50px 70px -24px rgba(12, 30, 70, .55), 0 2px 0 rgba(0, 0, 0, .04); }
+}
+
+/* small screens: one print per line, stacked */
+@media (max-width: 760px) {
+  .line { min-height: 0; padding: 26vh 0 14vh; }
+  .line__arc { width: 120vw; }
+  .line__rope { display: none; }
+  .line__items { flex-direction: column; align-items: center; gap: 26vw; }
+  .print, .print--note { width: 86vw; }
+  .print--note { width: 52vw; }
+  .print::before { content: ""; position: absolute; z-index: 3; left: -10vw; right: -10vw; top: -12px; height: 8px; border-radius: 4px;
+    background: repeating-linear-gradient(60deg, #dcc7a6 0 6px, #8f7553 6px 8px); }
+}

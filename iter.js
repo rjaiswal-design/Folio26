@@ -6,6 +6,7 @@
     { id: 'v1', label: 'V1', note: 'Journey', href: '/' },
     { id: 'v2', label: 'V2', note: 'Collage', href: '/v2/' },
     { id: 'v3', label: 'V3', note: 'Ascent', href: '/v3/' },
+    { id: 'v4', label: 'V4', note: 'Line', href: '/v4/' },
   ];
   const here = (ITERS.find((it) => it.href !== '/' && location.pathname.startsWith(it.href)) || ITERS[0]).id;
 

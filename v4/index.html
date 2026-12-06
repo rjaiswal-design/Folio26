@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Saksham Jamwal — Product Designer</title>
+  <meta name="description" content="Saksham Jamwal, senior product designer, artist and content creator." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="preload" href="../v2/fonts/sloop-script.ttf" as="font" type="font/ttf" crossorigin />
+  <link rel="stylesheet" href="../v2/style.css" />
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">
+    { "imports": { "lenis": "https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.mjs" } }
+  </script>
+</head>
+<body>
+  <header class="top">
+    <a class="top__mail mono" href="mailto:s.jamwal.ux@gmail.com">s.jamwal.ux@gmail.com</a>
+    <nav class="top__nav mono" aria-label="Primary">
+      <a class="pill" href="#about">About</a>
+      <a class="pill" href="#work">Work</a>
+      <a class="pill" href="../assets/Saksham-Jamwal-CV.pdf" target="_blank" rel="noopener">Resume</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ───────── HERO (Figma: Portfolio / jam.com, node 532:670) ───────── -->
+    <section class="hero" id="about" aria-label="Introduction">
+      <div class="hero__sky" aria-hidden="true"></div>
+      <div class="hero__hills" aria-hidden="true"></div>
+
+      <!-- the 1920 × 1080 composition, scaled to fit the screen (main.js sets --s) -->
+      <div class="stage">
+        <h1 class="sr-only">Saksham Jamwal — senior product designer, artist and content creator</h1>
+        <p class="stage__hi" aria-hidden="true">hi, i’m</p>
+        <p class="stage__name stage__name--first" aria-hidden="true">Saksham</p>
+        <p class="stage__name stage__name--last" aria-hidden="true">Jamwal</p>
+        <img class="stage__ring" src="../v2/assets/ring.svg" alt="" width="953.8" height="441.177" />
+        <img class="stage__face" src="../v2/assets/face.png" alt="" width="546" height="791" />
+        <!-- the bits of the script that pass in front of the face -->
+        <img class="stage__front stage__front--j" src="../v2/assets/mask-j.svg" alt="" />
+        <img class="stage__front stage__front--s" src="../v2/assets/mask-saksham.svg" alt="" width="636.37" height="315" />
+      </div>
+
+      <p class="hero__role hero__role--l mono">A Sr. Product<br />Designer,</p>
+      <p class="hero__role hero__role--r mono">An artist &amp;<br />a content creator</p>
+    </section>
+
+    <!-- ───────── WORK: hung out on a line ───────── -->
+    <section class="line" id="work" aria-label="Selected work">
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <defs>
+          <linearGradient id="wood" x1="0" x2="1"><stop offset="0" stop-color="#b98443" /><stop offset=".45" stop-color="#e2b376" /><stop offset="1" stop-color="#a87035" /></linearGradient>
+          <linearGradient id="wood2" x1="0" x2="1"><stop offset="0" stop-color="#a8733a" /><stop offset=".5" stop-color="#d6a464" /><stop offset="1" stop-color="#93602b" /></linearGradient>
+          <!-- a wooden clothespin: two jaws, a notch where the rope sits, a steel spring -->
+          <symbol id="peg" viewBox="0 0 44 140">
+            <!-- two wooden jaws, tapering at the bottom, a notch where the rope sits, a wrapped steel spring -->
+            <path d="M4 12 Q4 2 13 2 L21 2 L21 138 L14 138 Q7 138 7.5 130 L8.5 96 Q9 88 6 80 Z" fill="url(#wood)" />
+            <path d="M23 2 L31 2 Q40 2 40 12 L38 80 Q35 88 35.5 96 L36.5 130 Q37 138 30 138 L23 138 Z" fill="url(#wood2)" />
+            <path d="M21.6 4 V136" stroke="#5e3a17" stroke-width="1.2" opacity=".6" />
+            <path d="M10 16 Q12 50 10.5 120 M32 18 Q34 56 32.5 122" stroke="#7a4b1e" stroke-width=".9" fill="none" opacity=".28" />
+            <path d="M3 38 Q12 45 3 52 Z M41 38 Q32 45 41 52 Z" fill="#5e3a17" opacity=".55" />
+            <ellipse cx="22" cy="78" rx="19" ry="3.6" fill="none" stroke="#b9c0c6" stroke-width="2.4" />
+            <ellipse cx="22" cy="85" rx="19" ry="3.6" fill="none" stroke="#9aa2a9" stroke-width="2.4" />
+            <path d="M3 78 Q-1 81 3 85 M41 78 Q45 81 41 85" stroke="#cfd5da" stroke-width="2" fill="none" />
+          </symbol>
+        </defs>
+      </svg>
+
+      <svg class="line__arc" viewBox="0 0 1000 220" aria-hidden="true">
+        <path id="arc" d="M180 200 Q500 10 820 200" fill="none" />
+        <text><textPath href="#arc" startOffset="50%" text-anchor="middle">the work, hung out to dry</textPath></text>
+      </svg>
+      <h2 class="sr-only">Selected work</h2>
+
+      <!-- the rope: main.js draws it as a sag across the section and hangs the prints on it -->
+      <svg class="line__rope" aria-hidden="true"><path class="rope__shadow" /><path class="rope__base" /><path class="rope__twist" /></svg>
+
+      <div class="line__items">
+        <a class="print" href="../wealth-tracking/" data-brand="ind">
+          <svg class="peg" viewBox="0 0 44 140" aria-hidden="true"><use href="#peg" /></svg><svg class="peg" viewBox="0 0 44 140" aria-hidden="true"><use href="#peg" /></svg>
+          <div class="print__swing">
+            <div class="print__paper">
+              <div class="case__scene print__scene">
+                <div class="case__sky" aria-hidden="true"></div>
+                <p class="case__script script" aria-hidden="true">Wealth</p>
+                <figure class="case__phone nw">
+                  <img src="../wealth-tracking/assets/s10-iphone@2x.png" alt="INDmoney NetWorth View: total net worth ₹16,59,878, broken down by IND Stocks, Mutual Funds and US Stocks" width="810" height="1676" decoding="async" />
+                  <span class="nw__value" data-odometer="₹16,59,878" aria-hidden="true"></span>
+                </figure>
+                <div class="case__hills" aria-hidden="true"></div>
+                <p class="case__metric mono"><b>+243%</b>MAU on equity</p>
+              </div>
+              <p class="print__cap"><span class="mono">01 · INDmoney</span><span class="print__title">Wealth Tracking</span><span class="mono print__go">Read ↗</span></p>
+            </div>
+          </div>
+        </a>
+
+        <div class="print print--note">
+          <svg class="peg" viewBox="0 0 44 140" aria-hidden="true"><use href="#peg" /></svg>
+          <div class="print__swing">
+            <p class="note">more work<br />drying soon <span class="mono">— 03</span></p>
+          </div>
+        </div>
+
+        <article class="print print--flip" data-brand="zep">
+          <svg class="peg" viewBox="0 0 44 140" aria-hidden="true"><use href="#peg" /></svg><svg class="peg" viewBox="0 0 44 140" aria-hidden="true"><use href="#peg" /></svg>
+          <div class="print__swing">
+            <div class="print__paper">
+              <div class="case__scene print__scene">
+                <div class="case__sky" aria-hidden="true"></div>
+                <p class="case__script script" aria-hidden="true">Cafe</p>
+                <figure class="case__phone cafe" aria-hidden="true">
+                  <div class="cafe__screen">
+                    <div class="cafe__bar"><b>Zepto Cafe</b><span>10 min</span></div>
+                    <div class="cafe__menu">
+                      <div class="cafe__list">
+                        <div class="cafe__item" style="--h:24"><i></i><p><b>Cappuccino</b><span>₹149</span></p><em>ADD</em></div>
+                        <div class="cafe__item" style="--h:38"><i></i><p><b>Masala Chai</b><span>₹69</span></p><em>ADD</em></div>
+                        <div class="cafe__item" style="--h:10"><i></i><p><b>Chicken Puff</b><span>₹99</span></p><em>ADD</em></div>
+                        <div class="cafe__item" style="--h:48"><i></i><p><b>Vada Pav</b><span>₹79</span></p><em>ADD</em></div>
+                        <div class="cafe__item" style="--h:330"><i></i><p><b>Cold Coffee</b><span>₹169</span></p><em>ADD</em></div>
+                        <div class="cafe__item" style="--h:18"><i></i><p><b>Croissant</b><span>₹129</span></p><em>ADD</em></div>
+                      </div>
+                    </div>
+                    <div class="cafe__cart"><span>1 item · ₹149</span><b>View cart →</b></div>
+                  </div>
+                </figure>
+                <div class="case__hills" aria-hidden="true"></div>
+                <p class="case__metric mono"><b>+3.23%</b>PiP-to-order</p>
+              </div>
+              <p class="print__cap"><span class="mono">02 · Zepto</span><span class="print__title">Zepto Cafe</span><span class="mono print__go">Soon</span></p>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- ───────── FOOTER ───────── -->
+  <footer class="foot" id="contact" aria-label="Contact">
+    <div class="foot__sky" aria-hidden="true"></div>
+    <div class="foot__hills" aria-hidden="true"></div>
+    <div class="foot__body">
+      <p class="foot__hi">liked my work?</p>
+      <h2 class="foot__title script">Let’s talk</h2>
+      <ul class="foot__links mono">
+        <li><a class="pill pill--solid" href="mailto:s.jamwal.ux@gmail.com">Gmail ↗</a></li>
+        <li><a class="pill pill--solid" href="https://www.linkedin.com/in/sakshamjamwal27/" target="_blank" rel="noopener">LinkedIn ↗</a></li>
+        <li><a class="pill pill--solid" href="https://www.instagram.com/s.magink/" target="_blank" rel="noopener">Instagram ↗</a></li>
+      </ul>
+    </div>
+    <div class="foot__base mono">
+      <span>Bangalore, India</span>
+      <span>©2026 Saksham Jamwal</span>
+      <a href="#about">Back to top ↑</a>
+    </div>
+  </footer>
+
+  <script type="module" src="main.js"></script>
+  <script src="/iter.js" defer></script>
+</body>
+</html>
