@@ -282,9 +282,8 @@ document.querySelectorAll('.cafe').forEach((cafe) => {
   /* ── the rope and pegs, in real 3D ──
      A transparent WebGL canvas over the line, with an orthographic camera at one unit per pixel, so
      the 3D rope and pegs sit exactly where the page's rope and prints are. The rope is a tube along
-     the sag with a twisted-strand texture and bump; each peg is two rounded wooden jaws (tapered,
-     pinched at the pivot) with grain, and a steel spring coiled round them, lit by a soft studio
-     environment. They tilt a little with their prints. On narrow screens the drawn pegs stay. */
+     the sag, three strands twisted round one another; each peg is a real clip model (CC0) made outdoor,
+     in weathered wood with a rubber pad, lit by a soft studio environment. They tilt a little with their prints. On narrow screens the drawn pegs stay. */
   if (!reduce) (async () => {
     try {
       const THREE = await import('three');
@@ -320,7 +319,7 @@ document.querySelectorAll('.cafe').forEach((cafe) => {
       let seed = 3; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
       const wood = canvasTex(256, 1024, (g, w, h) => {
         const grd = g.createLinearGradient(0, 0, w, 0);
-        grd.addColorStop(0, '#a8692f'); grd.addColorStop(.5, '#cf9554'); grd.addColorStop(1, '#ad6f34');
+        grd.addColorStop(0, '#9c6a3a'); grd.addColorStop(.5, '#c99a64'); grd.addColorStop(1, '#a37042');
         g.fillStyle = grd; g.fillRect(0, 0, w, h);
         for (let i = 0; i < 70; i++) {
           const x = rnd() * w, a = .05 + rnd() * .16, wob = 2 + rnd() * 6;
@@ -340,33 +339,28 @@ document.querySelectorAll('.cafe').forEach((cafe) => {
         }
       });
       const woodMat = new THREE.MeshStandardMaterial({ map: wood, bumpMap: wood, bumpScale: .8, roughness: .62, metalness: 0 });
-      const steel = new THREE.MeshStandardMaterial({ color: 0xaab2ba, metalness: .9, roughness: .32 });
 
-      // one peg, built at unit height (scaled per peg): two jaws, tapered toward the tip, pinched at the pivot
-      const jaw = (() => {
-        const geo = new RoundedBoxGeometry(0.3, 1, 0.16, 5, 0.06);
-        const pos = geo.attributes.position;
-        for (let i = 0; i < pos.count; i++) {
-          const x = pos.getX(i), y = pos.getY(i);
-          let k = 1;
-          if (y < -0.1) k *= 1 - 0.22 * Math.min(1, (-0.1 - y) / 0.4);                   // taper to the tip
-          k *= 1 - 0.2 * Math.exp(-Math.pow((y - 0.06) / 0.05, 2));                       // the pivot notch
-          pos.setX(i, x * k);
-        }
-        geo.computeVertexNormals();
-        return geo;
-      })();
+      // the clip: the trouser clip from "hanger" by maxim25 (Blend Swap, CC0), mirrored and smoothed
+      // from its Blender cage (v4/models), made into an outdoor peg: weathered wood with the grain
+      // running lengthways, a dark rubber pad at the jaw. Unit height, head up.
+      const load = async (url) => {
+        const d = await fetch(url).then((r) => r.json());
+        const g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.Float32BufferAttribute(d.p, 3));
+        g.setIndex(d.i);
+        g.computeVertexNormals();
+        // planar UVs from the front, so the grain runs along the clip's length
+        const pos = g.attributes.position, uv = new Float32Array(pos.count * 2);
+        for (let i = 0; i < pos.count; i++) { uv[i * 2] = pos.getX(i) * 1.6 + 0.5; uv[i * 2 + 1] = pos.getY(i) + 0.5; }
+        g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+        return g;
+      };
+      const [bodyGeo, padGeo] = await Promise.all([load('models/clip-body.json'), load('models/clip-pad.json')]);
+      const rubber = new THREE.MeshStandardMaterial({ color: 0x2b2420, roughness: .9, metalness: 0 });
       const makePeg = () => {
         const g = new THREE.Group();
-        const front = new THREE.Mesh(jaw, woodMat), back = new THREE.Mesh(jaw, woodMat);
-        front.position.z = 0.088; back.position.z = -0.088;
-        g.add(front, back);
-        for (let i = 0; i < 3; i++) {                                                     // the spring's coils
-          const ring = new THREE.Mesh(new THREE.TorusGeometry(0.175, 0.022, 12, 40), steel);
-          ring.rotation.x = Math.PI / 2; ring.scale.set(1, 1.2, 1); ring.position.y = 0.02 + i * 0.045;
-          g.add(ring);
-        }
-        g.rotation.y = 0.85;                                                              // turned, so both jaws and a side show
+        g.add(new THREE.Mesh(bodyGeo, woodMat), new THREE.Mesh(padGeo, rubber));
+        g.rotation.y = 0.55;                                                              // turned a little, so it has depth
         scene.add(g);
         return g;
       };
