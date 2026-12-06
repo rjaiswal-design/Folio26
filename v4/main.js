@@ -329,21 +329,16 @@ document.querySelectorAll('.cafe').forEach((cafe) => {
         }
         g.fillStyle = 'rgba(120, 70, 30, .35)'; g.beginPath(); g.ellipse(w * .62, h * .7, 7, 22, 0, 0, Math.PI * 2); g.fill();
       });
-      const rope = canvasTex(64, 256, (g, w, h) => {
-        g.fillStyle = '#cdb48b'; g.fillRect(0, 0, w, h);
-        // three strands twisting round: diagonal bands with a lit crest and a dark groove
-        for (let k = -3; k < 6; k++) {
-          const off = k * (h / 3);
-          const grd = g.createLinearGradient(0, off, w, off + h / 3);
-          grd.addColorStop(0, '#8c7350'); grd.addColorStop(.25, '#e9d6b3'); grd.addColorStop(.6, '#d2b98f'); grd.addColorStop(1, '#7a6244');
-          g.fillStyle = grd;
-          g.beginPath(); g.moveTo(0, off); g.lineTo(w, off + h / 3 * 0.9); g.lineTo(w, off + h / 3 * 1.9); g.lineTo(0, off + h / 3); g.closePath(); g.fill();
+      // cotton fibre: fine streaks along the strand, slightly uneven in tone
+      const fibre = canvasTex(128, 64, (g, w, h) => {
+        g.fillStyle = '#e2d3b4'; g.fillRect(0, 0, w, h);
+        for (let i = 0; i < 260; i++) {
+          const y = rnd() * h, light = rnd() < .5;
+          g.strokeStyle = light ? `rgba(255, 250, 238, ${.25 + rnd() * .35})` : `rgba(120, 98, 66, ${.18 + rnd() * .3})`;
+          g.lineWidth = .5 + rnd() * 1.2;
+          g.beginPath(); g.moveTo(rnd() * w - 20, y); g.lineTo(rnd() * w + 20, y + (rnd() - .5) * 3); g.stroke();
         }
-        g.globalAlpha = .18; for (let i = 0; i < 900; i++) { g.fillStyle = rnd() < .5 ? '#fff' : '#5b4630'; g.fillRect(rnd() * w, rnd() * h, 1, 1 + rnd() * 3); }
       });
-
-      const ropeMat = new THREE.MeshStandardMaterial({ map: rope, bumpMap: rope, bumpScale: 2.2, roughness: .92, metalness: 0 });
-      let ropeMesh = null;
       const woodMat = new THREE.MeshStandardMaterial({ map: wood, bumpMap: wood, bumpScale: .8, roughness: .62, metalness: 0 });
       const steel = new THREE.MeshStandardMaterial({ color: 0xaab2ba, metalness: .9, roughness: .32 });
 
@@ -396,17 +391,32 @@ document.querySelectorAll('.cafe').forEach((cafe) => {
         place();
         line.classList.toggle('has-3d', !narrow);
       };
-      let lastSag = -1;
+      // the rope: three strands, each its own tube winding round the line (a real three-ply lay), so
+      // the light falls into proper grooves between them; fine fibres run along each strand
+      let lastSag = -1, strands = [];
+      const strandMat = new THREE.MeshStandardMaterial({ map: fibre, bumpMap: fibre, bumpScale: 1.4, color: 0xffffff, roughness: .95, metalness: 0 });
       const buildRope = (sag) => {
-        if (Math.abs(sag - lastSag) < 0.15 && ropeMesh) return;
+        if (Math.abs(sag - lastSag) < 0.3 && strands.length) return;
         lastSag = sag;
-        const pts = [];
-        for (let i = 0; i <= 48; i++) { const x = -40 + (LW + 80) * (i / 48); pts.push(new THREE.Vector3(x, -ropeY(x, sag), 20)); }
-        const curve = new THREE.CatmullRomCurve3(pts);
-        const geo = new THREE.TubeGeometry(curve, 160, 5.2, 10, false);
-        if (ropeMesh) { ropeMesh.geometry.dispose(); ropeMesh.geometry = geo; }
-        else { ropeMesh = new THREE.Mesh(geo, ropeMat); scene.add(ropeMesh); }
-        rope.repeat.set((LW + 80) / 26, 1);                                               // one twist per ~26px
+        const R = Math.max(5, Math.min(8.5, LW * 0.0058));                              // rope radius, px
+        const x0 = -40, x1 = LW + 40, len = x1 - x0;
+        const lay = R * 5.2;                                                              // length of one full twist
+        const N = Math.ceil(len / lay * 18);
+        const T = new THREE.Vector3(), Bn = new THREE.Vector3(), Z = new THREE.Vector3(0, 0, 1);
+        for (let k = 0; k < 3; k++) {
+          const pts = [];
+          for (let i = 0; i <= N; i++) {
+            const t = i / N, x = x0 + len * t, y = -ropeY(x, sag);
+            const dy = -(ropeY(x + 1, sag) - ropeY(x - 1, sag)) / 2;
+            T.set(1, dy, 0).normalize(); Bn.crossVectors(T, Z).normalize();
+            const th = (len * t / lay) * Math.PI * 2 + k * (Math.PI * 2 / 3);
+            pts.push(new THREE.Vector3(x, y, 20).addScaledVector(Z, Math.cos(th) * R * 0.48).addScaledVector(Bn, Math.sin(th) * R * 0.48));
+          }
+          const geo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), N, R * 0.56, 8, false);
+          if (strands[k]) { strands[k].geometry.dispose(); strands[k].geometry = geo; }
+          else { strands[k] = new THREE.Mesh(geo, strandMat); scene.add(strands[k]); }
+        }
+        fibre.repeat.set(len / 9, 1);
       };
       // the pegs flick open when a print comes off the line, and again when it's put back
       addEventListener('line:flick', (e) => { domPegs.forEach((p, i) => { if (e.detail.contains(p.el)) p.vk += (i % 2 ? 1 : -1) * 9; }); });
