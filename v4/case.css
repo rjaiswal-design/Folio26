@@ -16,6 +16,13 @@
 }
 .view__ground--back::after { content: ""; position: absolute; inset: 0; background: var(--grain); opacity: .35; }
 .view__ground--front { display: none; }
+.view__ground--back { transform-origin: 50% 100%; }
+
+/* the copy of the print that does the falling (main.js); it's moved by transforms only */
+.view__fly {
+  position: absolute; z-index: 3; display: none; margin: 0; transform-origin: 50% 50%; will-change: transform;
+  backface-visibility: hidden;
+}
 
 /* the sheet: the print's paper, grown. main.js sets its box while it flies; at rest it's here */
 .view__sheet {

@@ -297,58 +297,104 @@ document.querySelectorAll('.cafe').forEach((cafe) => {
 }
 
 /* ───────── a print, opened ─────────
-   Click a print and it comes off the line: it lifts, swings out in an arc, straightens and lands on
-   a field as a sheet ~85% of the screen tall (the pegs stay on the rope). The sheet starts as a copy
-   of the print, so it's the same object growing, and the case study scrolls inside it. Esc, the
-   close pill or clicking the field puts it back on the line the same way. */
+   Click a print and it comes off the line onto the lawn, in four beats:
+   1. release: the pegs flick open and the print lifts a touch as they let go
+   2. fall: a copy of the print drops with gravity (accelerating), tipping back as it falls and
+      growing as it nears the camera; transforms only, so nothing re-lays out mid-flight
+   3. camera: at the same time the camera tips down: the sky and the line drift up out of frame
+      and the lawn swings up from the horizon until it faces you, filling the screen
+   4. land and unfold: it lands with a squash and a shadow, then opens out sideways into the full
+      sheet (a clip on the real sheet) as the copy fades, and the case study fades in
+   Closing runs the same beats backwards. */
 {
   const view = document.querySelector('.view');
   const sheet = view.querySelector('.view__sheet');
   const scroller = view.querySelector('.view__scroll');
   const slot = view.querySelector('.view__print');
   const veil = view.querySelector('.view__veil');
-  const back = view.querySelector('.view__ground--back');
-  const front = view.querySelector('.view__ground--front');
-  const EASE = 'cubic-bezier(.65, 0, .35, 1)';
-  let open = null, busy = false;
+  const lawn = view.querySelector('.view__ground--back');
+  const close = view.querySelector('.view__close');
+  const cs = view.querySelector('.cs');
+  const worldEl = document.querySelector('.world'), skyEl = document.querySelector('.sky');
+  const fly = document.createElement('div');
+  fly.className = 'view__fly print__paper';
+  fly.setAttribute('aria-hidden', 'true');
+  view.insertBefore(fly, sheet);
+  let open = null, busy = false, land = null;
 
-  const fromPrint = (print) => {
-    const r = print.getBoundingClientRect(), paper = print.querySelector('.print__paper');
-    const z = parseFloat((print.querySelector('.print__swing').style.transform.match(/rotateZ\(([-\d.]+)deg/) || [0, 0])[1]);
-    return { left: r.left, top: r.top, width: paper.offsetWidth, height: paper.offsetHeight, rot: z };
+  const OUT = 'cubic-bezier(.23, 1, .32, 1)', INOUT = 'cubic-bezier(.65, 0, .35, 1)', GRAV = 'cubic-bezier(.55, 0, .85, .45)';
+  const P = 'perspective(1600px)';
+  const T = (x, y, s, rx, rz) => `${P} translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotateX(${rx}deg) rotateZ(${rz}deg) scale(${s.toFixed(4)})`;
+  const copyPrint = (print, into) => {
+    into.replaceChildren(...[...print.querySelector('.print__paper').children].map((n) => n.cloneNode(true)));
+    // the net-worth reels don't survive copying mid-roll: the copy shows the settled figure
+    into.querySelectorAll('[data-odometer]').forEach((n) => { n.classList.remove('is-rolling'); n.textContent = n.dataset.odometer; });
   };
-  const box = (b, rot) => ({ left: `${b.left}px`, top: `${b.top}px`, width: `${b.width}px`, height: `${b.height}px`, rotate: `${rot}deg` });
+  const swingZ = (print) => parseFloat((print.querySelector('.print__swing').style.transform.match(/rotateZ\(([-\d.]+)deg/) || [0, 0])[1]);
+  const pegs = (print, dir) => print.querySelectorAll('.peg').forEach((p, i) => p.animate(
+    [{ rotate: '0deg' }, { rotate: `${(i ? 1 : -1) * 9 * dir}deg` }, { rotate: '0deg' }],
+    { duration: 520, easing: 'cubic-bezier(.3, 1.6, .5, 1)' }));
+  // the camera tipping down: the world and the sky drift up out of frame, the lawn swings up
+  const camera = (down, dur) => {
+    const lift = `0 ${(-innerHeight * 0.42).toFixed(0)}px`;
+    const f = down ? [{ translate: '0 0' }, { translate: lift }] : [{ translate: lift }, { translate: '0 0' }];
+    worldEl.animate(f, { duration: dur, easing: INOUT, fill: 'forwards' });
+    skyEl.animate(f.map((k) => ({ translate: k.translate.replace(/-?\d+px/, (v) => `${Math.round(parseFloat(v) * 0.35)}px`) })), { duration: dur, easing: INOUT, fill: 'forwards' });
+    const flat = { transform: 'perspective(900px) translateY(55vh) rotateX(82deg)' };   // the ground, seen edge-on at the horizon
+    const up = { transform: 'perspective(900px) translateY(0) rotateX(0deg)' };
+    lawn.animate(down ? [flat, { ...up, offset: .9 }, up] : [up, { ...up, offset: .1 }, flat],
+      { duration: dur, easing: down ? OUT : 'cubic-bezier(.6, 0, .9, .4)', fill: 'forwards' });
+  };
+  const resetCamera = () => [worldEl, skyEl, lawn].forEach((el) => el.getAnimations().forEach((an) => an.cancel()));
 
   async function openPrint(print) {
     if (busy || open) return;
     busy = true; open = print;
     window.lenis?.stop();
     document.documentElement.style.overflow = 'hidden';
-    // the sheet starts as the print: copy its photo and caption into the top of the sheet
-    slot.replaceChildren(...[...print.querySelector('.print__paper').children].map((n) => n.cloneNode(true)));
-    // the net-worth reels don't survive copying mid-roll: the copy shows the settled figure
-    slot.querySelectorAll('[data-odometer]').forEach((n) => { n.classList.remove('is-rolling'); n.textContent = n.dataset.odometer; });
+    copyPrint(print, slot);
+    copyPrint(print, fly);
     scroller.scrollTop = 0;
     view.hidden = false;
-    const end = sheet.getBoundingClientRect();
-    const a = fromPrint(print);
-    print.querySelector('.print__swing').style.visibility = 'hidden';   // the pegs stay on the line
-    const to = { left: end.left, top: end.top, width: end.width, height: end.height };
-    if (reduce) { view.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250 }); busy = false; scroller.focus(); return; }
     view.classList.add('is-flying');
-    // it drops off the line, tipping back flat as it falls, and lands face up on the lawn; meanwhile
-    // the camera tips down from the sky and the lawn rises over the whole screen
-    const mid = { left: (a.left + to.left) / 2, top: a.top + (to.top - a.top) * 0.35, width: (a.width + to.width) / 2, height: (a.height + to.height) / 2 };
-    const fly = sheet.animate([
-      { ...box(a, a.rot), translate: '0 0', bottom: 'auto', transform: 'perspective(1400px) rotateX(0deg)', easing: 'cubic-bezier(.45, 0, .7, .45)' },
-      { ...box(mid, -5), translate: '0 0', bottom: 'auto', transform: 'perspective(1400px) rotateX(42deg)', offset: 0.5, easing: 'cubic-bezier(.2, .6, .3, 1)' },
-      { ...box(to, 0), translate: '0 0', bottom: 'auto', transform: 'perspective(1400px) rotateX(0deg)' },
-    ], { duration: 1200 });
-    back.animate([{ transform: 'translateY(110%)' }, { transform: 'none' }], { duration: 1000, easing: 'cubic-bezier(.65, 0, .35, 1)', fill: 'backwards' });
-    await fly.finished;
-    // touchdown: a small settle on the grass
-    sheet.animate([{ scale: '1.012 .975' }, { scale: '.998 1.006' }, { scale: '1 1' }], { duration: 420, easing: 'ease-out' });
+
+    const paper = print.querySelector('.print__paper'), pr = print.getBoundingClientRect();
+    const W = paper.offsetWidth, H = paper.offsetHeight, rz = swingZ(print);
+    const sr = sheet.getBoundingClientRect();
+    // where it lands: centred on the sheet, as big as fits inside it
+    const s = Math.min(sr.width / W, sr.height / H) * 0.94;
+    const dx = sr.left + sr.width / 2 - (pr.left + W / 2), dy = sr.top + sr.height / 2 - (pr.top + H / 2);
+    land = { s, dx, dy };
+    Object.assign(fly.style, { left: `${pr.left}px`, top: `${pr.top}px`, width: `${W}px`, height: `${H}px`, display: 'block' });
+    print.querySelector('.print__swing').style.visibility = 'hidden';   // the pegs stay on the line
+    sheet.style.opacity = '0';
+
+    if (reduce) {
+      fly.style.display = 'none'; sheet.style.opacity = ''; view.classList.remove('is-flying');
+      lawn.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200 }); busy = false; scroller.focus(); return;
+    }
+    pegs(print, 1);
+    camera(true, 1150);
+    // 1–2: lift as the pegs let go, then fall with gravity, tipping back and growing toward the camera
+    const fall = fly.animate([
+      { transform: T(0, 0, 1, 0, rz), easing: OUT },
+      { transform: T(0, -16, 1.01, -5, rz - 2), offset: .14, easing: GRAV },
+      { transform: T(dx * .45, dy * .5 + innerHeight * .08, 1 + (s - 1) * .45, 52, 4), offset: .62, easing: OUT },
+      { transform: T(dx, dy, s, 0, 0) },
+    ], { duration: 1150, fill: 'forwards' });
+    fly.animate([{ boxShadow: '0 30px 50px -20px rgba(12, 30, 70, .5)' }, { boxShadow: '0 4px 10px rgba(20, 40, 10, .45)' }], { duration: 1150, easing: GRAV, fill: 'forwards' });
+    await fall.finished;
+    // 4: touch down (squash and settle), then unfold sideways into the full sheet
+    await fly.animate([{ transform: T(dx, dy, s, 0, 0) }, { transform: `${T(dx, dy, s, 0, 0)} scale(1.015, .975)` }, { transform: T(dx, dy, s, 0, 0) }], { duration: 300, easing: 'ease-out' }).finished;
+    const fw = W * s, fh = H * s;
+    const insX = Math.max(0, (sr.width - fw) / 2), insY = Math.max(0, (sr.height - fh) / 2);
+    sheet.style.opacity = '';
+    const unfold = sheet.animate([{ clipPath: `inset(${insY}px ${insX}px)` }, { clipPath: 'inset(0px 0px)' }], { duration: 700, easing: INOUT });
+    fly.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, easing: 'ease-out', fill: 'forwards' });
     view.classList.remove('is-flying');
+    cs.animate([{ opacity: 0, transform: 'translateY(30px)' }, { opacity: 1, transform: 'none' }], { duration: 800, delay: 350, easing: OUT, fill: 'backwards' });
+    await unfold.finished;
+    fly.style.display = 'none';
     busy = false;
     scroller.focus({ preventScroll: true });
   }
@@ -357,30 +403,45 @@ document.querySelectorAll('.cafe').forEach((cafe) => {
     if (busy || !open) return;
     busy = true;
     const print = open;
-    const start = sheet.getBoundingClientRect();
-    const b = fromPrint(print);
     const finish = () => {
       view.hidden = true;
+      fly.getAnimations().forEach((an) => an.cancel());
+      sheet.getAnimations().forEach((an) => an.cancel());
+      fly.style.display = 'none'; sheet.style.opacity = '';
+      resetCamera();
       print.querySelector('.print__swing').style.visibility = '';
       document.documentElement.style.overflow = '';
       window.lenis?.start();
+      view.classList.remove('is-flying');
       open = null; busy = false;
       print.focus?.({ preventScroll: true });
     };
     if (reduce) { finish(); return; }
+    const paper = print.querySelector('.print__paper');
+    const W = paper.offsetWidth, H = paper.offsetHeight, rz = swingZ(print);
+    const { s, dx, dy } = land;
+    const sr = sheet.getBoundingClientRect();
+    const insX = Math.max(0, (sr.width - W * s) / 2), insY = Math.max(0, (sr.height - H * s) / 2);
+    // fold back to the print, so what flies is the print
+    scroller.scrollTo({ top: 0, behavior: 'smooth' });
     view.classList.add('is-flying');
-    const mid = { left: (b.left + start.left) / 2, top: b.top + (start.top - b.top) * 0.35, width: (b.width + start.width) / 2, height: (b.height + start.height) / 2 };
-    // scroll back to the photo first so what flies back is the print
-    scroller.scrollTo({ top: 0, behavior: 'auto' });
-    const fly = sheet.animate([
-      { ...box(start, 0), translate: '0 0', bottom: 'auto', transform: 'perspective(1400px) rotateX(0deg)', easing: 'cubic-bezier(.45, 0, .7, .45)' },
-      { ...box(mid, -5), translate: '0 0', bottom: 'auto', transform: 'perspective(1400px) rotateX(36deg)', offset: 0.5, easing: 'cubic-bezier(.2, .6, .3, 1)' },
-      { ...box(b, b.rot), translate: '0 0', bottom: 'auto', transform: 'perspective(1400px) rotateX(0deg)' },
+    fly.getAnimations().forEach((an) => an.cancel());
+    fly.style.display = 'block';
+    fly.style.transform = T(dx, dy, s, 0, 0);
+    fly.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 250, fill: 'backwards' });
+    await sheet.animate([{ clipPath: 'inset(0px 0px)' }, { clipPath: `inset(${insY}px ${insX}px)` }], { duration: 560, easing: INOUT, fill: 'forwards' }).finished;
+    sheet.style.opacity = '0';
+    // lifted off the lawn and back up onto its pegs; the camera tips back up to the sky
+    camera(false, 1000);
+    const rise = fly.animate([
+      { transform: T(dx, dy, s, 0, 0), easing: 'cubic-bezier(.5, 0, .75, .3)' },
+      { transform: T(dx * .45, dy * .5 + innerHeight * .08, 1 + (s - 1) * .45, 40, 4), offset: .45, easing: OUT },
+      { transform: T(0, -12, 1, -4, rz - 2), offset: .86, easing: 'ease-in-out' },
+      { transform: T(0, 0, 1, 0, rz) },
     ], { duration: 1050, fill: 'forwards' });
-    back.animate([{ transform: 'none' }, { transform: 'translateY(110%)' }], { duration: 900, delay: 100, easing: 'cubic-bezier(.65, 0, .35, 1)', fill: 'forwards' });
-    await fly.finished;
-    [sheet, veil, back, front].forEach((el) => el.getAnimations().forEach((an) => an.cancel()));
-    view.classList.remove('is-flying');
+    fly.animate([{ boxShadow: '0 4px 10px rgba(20, 40, 10, .45)' }, { boxShadow: '0 30px 50px -20px rgba(12, 30, 70, .5)' }], { duration: 1050, fill: 'forwards' });
+    await rise.finished;
+    pegs(print, 1);
     finish();
   }
 
