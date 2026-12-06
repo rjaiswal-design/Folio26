@@ -216,3 +216,10 @@
 }
 /* a very thin white outline round "Let's talk", drawn behind the red so the script keeps its weight */
 .foot__title { -webkit-text-stroke: 2px #fff; paint-order: stroke fill; }
+
+/* less cloud between the line and the footer: a lighter, shorter bank under the footer and a
+   thin deck below it, so the blue shows through on the way up */
+.foot__clouds .c1 { bottom: -20vh; height: 46vh; opacity: .5; }
+.band--a { height: 44vh; }
+.band--a i:nth-child(1) { opacity: .45; }
+.band--a i:nth-child(2) { opacity: .3; }
