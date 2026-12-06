@@ -248,11 +248,15 @@ document.querySelectorAll('.cafe').forEach((cafe) => {
     rope.setAttribute('viewBox', `0 0 ${W} ${line.clientHeight}`);
     draw(SAG);
     const lr = line.getBoundingClientRect();
+    // with the 3D clips the print's top edge sits in the clip's jaw: the clip hangs with the rope through
+    // its head, so the jaw is about 60% of a clip's height below the rope (scales with the clip size)
+    const pegH = line.querySelector('.peg')?.getBoundingClientRect().height || 0;
+    const grip = g3 && pegH ? pegH * 0.6 : GRIP;
     items.forEach((el) => {
       el.style.marginTop = '0px';
       const r = el.getBoundingClientRect();
       const cx = r.left - lr.left + r.width / 2;
-      el.style.marginTop = `${(ropeY(cx) + GRIP).toFixed(1)}px`;
+      el.style.marginTop = `${(ropeY(cx) + grip).toFixed(1)}px`;
     });
     g3?.resize();
   }
@@ -443,6 +447,7 @@ document.querySelectorAll('.cafe').forEach((cafe) => {
         },
       };
       resize();
+      layout();                                                                         // re-hang the prints into the clips' jaws
       addEventListener('resize', () => { place(); });
     } catch (e) { /* no WebGL: the drawn rope and pegs stay */ }
   })();
