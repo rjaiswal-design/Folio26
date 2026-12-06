@@ -334,16 +334,6 @@ document.querySelectorAll('.cafe').forEach((cafe) => {
   const pegs = (print, dir) => print.querySelectorAll('.peg').forEach((p, i) => p.animate(
     [{ rotate: '0deg' }, { rotate: `${(i ? 1 : -1) * 9 * dir}deg` }, { rotate: '0deg' }],
     { duration: 520, easing: 'cubic-bezier(.3, 1.6, .5, 1)' }));
-  // the camera tipping down: the world and the sky drift up out of frame, the lawn swings up
-  const camera = (down, dur) => {
-    const lift = `0 ${(-innerHeight * 0.42).toFixed(0)}px`;
-    const f = down ? [{ translate: '0 0' }, { translate: lift }] : [{ translate: lift }, { translate: '0 0' }];
-    worldEl.animate(f, { duration: dur, easing: INOUT, fill: 'forwards' });
-    skyEl.animate(f.map((k) => ({ translate: k.translate.replace(/-?\d+px/, (v) => `${Math.round(parseFloat(v) * 0.35)}px`) })), { duration: dur, easing: INOUT, fill: 'forwards' });
-    lawn.animate(down ? [{ transform: 'translateY(102%)' }, { transform: 'none' }] : [{ transform: 'none' }, { transform: 'translateY(102%)' }],
-      { duration: dur, easing: down ? 'cubic-bezier(.5, 0, .2, 1)' : 'cubic-bezier(.6, 0, .9, .4)', fill: 'forwards' });
-  };
-  const resetCamera = () => [worldEl, skyEl, lawn].forEach((el) => el.getAnimations().forEach((an) => an.cancel()));
 
   // The fall. The sheet carries an exact copy of the print at its top, scaled to the size the
   // falling print lands at, so the two are pixel-identical: the print drops (lifting as the pegs let
@@ -369,9 +359,23 @@ document.querySelectorAll('.cafe').forEach((cafe) => {
     slot.replaceChildren(c);
   };
 
+  // The opening is a set of animations (the print's fall, the paper growing, the camera tipping
+  // down). Each is recorded as it's played, so closing can play the very same motion backwards, on
+  // the same timing: the print rises off the lawn the way it fell, the paper shrinks back into it.
+  let played = [];
+  const play = (el, keyframes, options) => { played.push({ el, keyframes, options }); return el.animate(keyframes, options); };
+  const cameraSpecs = () => {
+    const lift = `0 ${(-innerHeight * 0.42).toFixed(0)}px`;
+    return [
+      [worldEl, [{ translate: '0 0' }, { translate: lift }], { duration: DUR, easing: INOUT, fill: 'forwards' }],
+      [skyEl, [{ translate: '0 0' }, { translate: `0 ${(-innerHeight * 0.15).toFixed(0)}px` }], { duration: DUR, easing: INOUT, fill: 'forwards' }],
+      [lawn, [{ transform: 'translateY(102%)' }, { transform: 'none' }], { duration: DUR, easing: 'cubic-bezier(.5, 0, .2, 1)', fill: 'forwards' }],
+    ];
+  };
+
   async function openPrint(print) {
     if (busy || open) return;
-    busy = true; open = print;
+    busy = true; open = print; played = [];
     window.lenis?.stop();
     document.documentElement.style.overflow = 'hidden';
     copySlot(print);
@@ -388,16 +392,16 @@ document.querySelectorAll('.cafe').forEach((cafe) => {
       view.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200 }); busy = false; scroller.focus(); return;
     }
     pegs(print, 1);
-    camera(true, DUR);
-    const fall = fly.animate([
+    cameraSpecs().forEach(([el, kf, o]) => play(el, kf, o));
+    const fall = play(fly, [
       { transform: T(0, 0, 1, 0, k.rz), easing: OUT },
       { transform: T(0, -14, 1.01, -5, k.rz - 2), offset: .16, easing: GRAV },
       { transform: T(k.mx, k.my, k.m, 42, 3), offset: .55, easing: 'cubic-bezier(.2, .7, .3, 1)' },
       { transform: T(k.dx, k.dy, k.s, 0, 0) },
     ], { duration: DUR, fill: 'forwards' });
-    fly.animate([{ boxShadow: '0 30px 50px -20px rgba(12, 30, 70, .5)' }, { boxShadow: '0 4px 10px rgba(20, 40, 10, .45)' }], { duration: DUR, easing: GRAV, fill: 'forwards' });
+    play(fly, [{ boxShadow: '0 30px 50px -20px rgba(12, 30, 70, .5)' }, { boxShadow: '0 4px 10px rgba(20, 40, 10, .45)' }], { duration: DUR, easing: GRAV, fill: 'forwards' });
     // the paper grows out around the print as it comes down onto it
-    const grow = sheet.animate([
+    const grow = play(sheet, [
       { clipPath: k.clip, opacity: 0 }, { clipPath: k.clip, opacity: 0, offset: OPEN - .001 },
       { clipPath: k.clip, opacity: 1, offset: OPEN, easing: 'cubic-bezier(.3, .7, .3, 1)' },
       { clipPath: 'inset(0px 0px 0px 0px)', opacity: 1 },
@@ -412,16 +416,27 @@ document.querySelectorAll('.cafe').forEach((cafe) => {
     scroller.focus({ preventScroll: true });
   }
 
+  // glide the sheet back up to the photo (rather than jump), so what goes back is the print
+  const toTop = () => new Promise((res) => {
+    const from = scroller.scrollTop;
+    if (from < 2) return res();
+    const dur = Math.min(650, 220 + from * 0.12), t0 = performance.now();
+    const step = (now) => {
+      const p = Math.min(1, (now - t0) / dur), e = p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+      scroller.scrollTop = from * (1 - e);
+      if (p < 1) requestAnimationFrame(step); else res();
+    };
+    requestAnimationFrame(step);
+  });
+
   async function closePrint() {
     if (busy || !open) return;
     busy = true;
     const print = open;
     const finish = () => {
       view.hidden = true;
-      fly.getAnimations().forEach((an) => an.cancel());
-      sheet.getAnimations().forEach((an) => an.cancel());
+      [fly, sheet, cs, worldEl, skyEl, lawn].forEach((el) => el.getAnimations().forEach((an) => an.cancel()));
       fly.style.display = 'none';
-      resetCamera();
       print.querySelector('.print__swing').style.visibility = '';
       document.documentElement.style.overflow = '';
       window.lenis?.start();
@@ -429,26 +444,22 @@ document.querySelectorAll('.cafe').forEach((cafe) => {
       open = null; busy = false;
       print.focus?.({ preventScroll: true });
     };
-    if (reduce) { finish(); return; }
-    scroller.scrollTop = 0;
+    if (reduce || !played.length) { finish(); return; }
+    // the case fades as the sheet glides back up to the photo
+    cs.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: 'ease-out', fill: 'forwards' });
+    await toTop();
     view.classList.add('is-flying');
-    const k = path(print);
-    // the paper folds back in around the print...
-    await sheet.animate([{ clipPath: 'inset(0px 0px 0px 0px)' }, { clipPath: k.clip }], { duration: 320, easing: INOUT, fill: 'forwards' }).finished;
-    // ...and the print lifts off the lawn and flies back up onto its pegs as the camera tips up
-    fly.getAnimations().forEach((an) => an.cancel());
-    Object.assign(fly.style, { display: 'block', opacity: '' });
-    sheet.style.visibility = 'hidden';
-    camera(false, DUR);
-    fly.animate([{ boxShadow: '0 4px 10px rgba(20, 40, 10, .45)' }, { boxShadow: '0 30px 50px -20px rgba(12, 30, 70, .5)' }], { duration: DUR, fill: 'forwards' });
-    await fly.animate([
-      { transform: T(k.dx, k.dy, k.s, 0, 0), easing: 'cubic-bezier(.55, 0, .8, .4)' },
-      { transform: T(k.mx, k.my, k.m, 36, 3), offset: .45, easing: OUT },
-      { transform: T(0, -12, 1, -4, k.rz - 2), offset: .86, easing: 'ease-in-out' },
-      { transform: T(0, 0, 1, 0, k.rz) },
-    ], { duration: DUR, fill: 'forwards' }).finished;
-    sheet.style.visibility = '';
-    pegs(print, 1);
+    // the opening, played backwards on its own timing: each animation runs in reverse, offset so
+    // they keep the same relationship to one another as on the way in
+    [fly, sheet, worldEl, skyEl, lawn].forEach((el) => el.getAnimations().forEach((an) => an.cancel()));
+    fly.style.display = 'block';
+    const end = Math.max(...played.map((p) => (p.options.delay || 0) + p.options.duration));
+    const runs = played.map(({ el, keyframes, options }) => el.animate(keyframes, {
+      ...options, direction: 'reverse', fill: 'both',
+      delay: end - ((options.delay || 0) + options.duration),
+    }));
+    await Promise.all(runs.map((r) => r.finished));
+    pegs(print, 1);                                              // the pegs catch it
     finish();
   }
 
