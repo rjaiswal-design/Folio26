@@ -72,3 +72,16 @@
   .print::before { content: ""; position: absolute; z-index: 3; left: -10vw; right: -10vw; top: -12px; height: 8px; border-radius: 4px;
     background: repeating-linear-gradient(60deg, #dcc7a6 0 6px, #8f7553 6px 8px); }
 }
+
+/* the climb is shorter here than in V3: a thin wisp of cloud between the hero and the line, so the
+   work arrives just after the hero, and a lighter deck on the way up to the footer */
+.band--b { height: 34vh; }
+.band--b i:nth-child(1) { opacity: .55; }
+.band--b i:nth-child(2) { display: none; }
+.band--b i:nth-child(3) { opacity: .35; }
+.band--a { height: 70vh; }
+.line { min-height: 100vh; padding-bottom: 6vh; }
+/* with the shorter decks, the fast front cloud of the upper deck would drift down over the prints */
+.band--a i:nth-child(3) { display: none; }
+/* the hero's slow sky layer is still overhead when the line arrives: keep the line in front of it */
+.line { z-index: 7; }
