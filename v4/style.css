@@ -86,8 +86,6 @@
 /* the hero's slow sky layer is still overhead when the line arrives: keep the line in front of it */
 .line { z-index: 7; }
 
-/* the script face is kept for the name only; everything else in red uses the Helvetica of the
-   Figma's "hi, i'm", set tight */
+/* the line's heading is set in the Helvetica of the Figma's "hi, i'm" so it reads at a glance; the
+   script stays for the name, the project words on the prints and "Let's talk" */
 .line__arc text { font-family: var(--sans); font-size: 64px; letter-spacing: -4px; }
-.print__scene .case__script { font-family: var(--sans); font-size: 17cqw; letter-spacing: -0.075em; line-height: .9; top: 7%; }
-.foot__title { font-family: var(--sans); font-size: clamp(72px, 10vw, 200px); letter-spacing: -0.075em; line-height: .95; margin: .1em 0 .35em; }
