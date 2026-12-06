@@ -34,6 +34,58 @@
   <!-- ───────── FOOTER ───────── -->
     <footer class="foot" id="contact" aria-label="Contact">
       <div class="foot__clouds" aria-hidden="true"><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i><i class="c5"></i><i class="c6"></i></div>
+      <!-- crayon-style doodles in the high sky (oil-pastel fills, rough outlines, scribbled stars) -->
+      <div class="foot__planes" aria-hidden="true">
+        <svg width="0" height="0" style="position:absolute">
+          <defs>
+            <!-- oil pastel: wobbly edges, and a grain that lets the paper show through the fill -->
+            <filter id="crayon" x="-15%" y="-15%" width="130%" height="130%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4" result="warp" />
+              <feDisplacementMap in="SourceGraphic" in2="warp" scale="5" xChannelSelector="R" yChannelSelector="G" result="rough" />
+              <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="9" result="grain" />
+              <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.7 1.95" result="speck" />
+              <feComposite in="rough" in2="speck" operator="in" />
+            </filter>
+            <symbol id="star4" viewBox="0 0 40 40"><path d="M20 2 L24 15 L38 20 L24 25 L20 38 L16 25 L2 20 L16 15 Z" /></symbol>
+          </defs>
+        </svg>
+
+        <!-- a little propeller plane, flying across -->
+        <div class="plane plane--prop">
+          <svg viewBox="0 0 240 130">
+            <g filter="url(#crayon)">
+              <path d="M34 66 L18 24 Q17 18 24 19 L46 22 L66 50 Z" fill="#ffa53b" />
+              <path d="M26 68 Q36 46 78 45 L176 47 Q210 49 218 64 Q210 80 176 82 L70 84 Q34 84 26 68 Z" fill="#ffa53b" />
+              <path d="M96 64 L156 64 L132 112 L108 112 Z" fill="#d68cf2" />
+              <path d="M40 62 L22 70 L30 78 L58 72 Z" fill="#d68cf2" />
+              <rect x="150" y="52" width="26" height="15" rx="6" fill="#8fc6ff" />
+              <rect x="118" y="53" width="22" height="13" rx="5" fill="#8fc6ff" />
+              <path d="M34 66 L18 24 Q17 18 24 19 L46 22 L66 50 M26 68 Q36 46 78 45 L176 47 Q210 49 218 64 Q210 80 176 82 L70 84 Q34 84 26 68 Z M96 64 L156 64 L132 112 L108 112 Z" fill="none" stroke="#ff74d4" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" />
+              <circle cx="219" cy="64" r="6" fill="#ff74d4" />
+            </g>
+            <g class="plane__prop" filter="url(#crayon)"><ellipse cx="224" cy="64" rx="5" ry="30" fill="#ffe14d" opacity=".9" /></g>
+          </svg>
+        </div>
+
+        <!-- a paper plane, looping along its chalk trail -->
+        <div class="loop">
+          <svg class="loop__trail" viewBox="0 0 560 300" filter="url(#crayon)"><path d="M10 250 C120 240 190 200 250 150 C300 108 360 40 420 60 C480 80 470 160 410 170 C350 180 340 110 400 90 C450 74 520 100 550 60" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="14 12" stroke-linecap="round" opacity=".85" /></svg>
+          <div class="plane plane--paper">
+            <svg viewBox="0 0 120 80">
+              <g filter="url(#crayon)">
+                <path d="M6 40 L114 8 L52 54 Z" fill="#d68cf2" />
+                <path d="M52 54 L114 8 L62 72 Z" fill="#b977e6" />
+                <path d="M6 40 L114 8 L52 54 Z M52 54 L114 8 L62 72 Z" fill="none" stroke="#7fc0ff" stroke-width="4.5" stroke-linejoin="round" />
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <svg class="star star--1" viewBox="0 0 40 40" filter="url(#crayon)"><use href="#star4" fill="#ffd93b" /></svg>
+        <svg class="star star--2" viewBox="0 0 40 40" filter="url(#crayon)"><use href="#star4" fill="#ffd93b" /></svg>
+        <svg class="star star--3" viewBox="0 0 40 40" filter="url(#crayon)"><use href="#star4" fill="#ffd93b" /></svg>
+        <svg class="star star--4" viewBox="0 0 40 40" filter="url(#crayon)"><use href="#star4" fill="#ffd93b" /></svg>
+      </div>
     <div class="foot__body">
       <p class="foot__hi">made it all the way up?</p>
       <h2 class="foot__title script">Let’s talk</h2>

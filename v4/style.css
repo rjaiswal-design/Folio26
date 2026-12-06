@@ -171,3 +171,46 @@
 /* lighter top: enough cloud behind the nav to lift the red, with blue showing through */
 .foot__clouds .c6 { opacity: .55; height: 30vh; -webkit-mask: linear-gradient(180deg, #000 20%, transparent); mask: linear-gradient(180deg, #000 20%, transparent); }
 .foot__clouds .c2, .foot__clouds .c3 { opacity: .6; }
+
+/* ── crayon doodles in the high sky ── after an oil-pastel illustration style: flat bright fills
+   (orange, lilac, sky blue, pink) with grain showing through, chunky rough outlines in a contrasting
+   colour, scribbled yellow stars. The #crayon filter (index.html) makes the wobble and the grain. */
+.foot__planes { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+.foot__body { z-index: 2; }
+.plane svg, .loop svg, .star { display: block; overflow: visible; }
+
+/* the propeller plane crosses the sky above the type, bobbing as it goes */
+.plane--prop { position: absolute; top: 17vh; left: 0; width: clamp(190px, 20vw, 340px); animation: fly-across 34s linear infinite; }
+.plane--prop svg { animation: bob 3.2s ease-in-out infinite alternate; }
+@keyframes fly-across { from { translate: -30vw 0; } to { translate: 125vw -6vh; } }
+@keyframes bob { from { transform: translateY(-6px) rotate(-3deg); } to { transform: translateY(6px) rotate(2deg); } }
+.plane__prop { transform-box: fill-box; transform-origin: 50% 50%; animation: prop .18s linear infinite; }
+@keyframes prop { 0% { transform: scaleY(1); } 50% { transform: scaleY(.15); } 100% { transform: scaleY(1); } }
+
+/* the paper plane loops along its chalk trail, right of the type */
+.loop { position: absolute; right: 1.5vw; top: 15vh; width: 560px; height: 300px; transform-origin: 100% 0; scale: .62; }
+.loop__trail { position: absolute; inset: 0; width: 100%; height: 100%; }
+.plane--paper {
+  position: absolute; left: 0; top: 0; width: 78px; margin: -26px 0 0 -39px;
+  offset-path: path("M10 250 C120 240 190 200 250 150 C300 108 360 40 420 60 C480 80 470 160 410 170 C350 180 340 110 400 90 C450 74 520 100 550 60");
+  offset-rotate: auto; animation: loop-the-loop 9s cubic-bezier(.45, 0, .55, 1) infinite;
+}
+@keyframes loop-the-loop { 0% { offset-distance: 0%; opacity: 0; } 6% { opacity: 1; } 92% { opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
+
+/* scribbled stars, twinkling */
+.star { position: absolute; width: clamp(22px, 2.2vw, 40px); animation: twinkle 2.4s ease-in-out infinite alternate; }
+.star--1 { left: 14vw; top: 30vh; animation-delay: -.4s; }
+.star--2 { left: 21vw; top: 24vh; width: clamp(14px, 1.4vw, 26px); animation-delay: -1.2s; }
+.star--3 { right: 40vw; top: 15vh; animation-delay: -.8s; }
+.star--4 { right: 9vw; top: 62vh; width: clamp(16px, 1.6vw, 28px); animation-delay: -1.8s; }
+@keyframes twinkle { from { scale: .8; rotate: -10deg; opacity: .75; } to { scale: 1.12; rotate: 12deg; opacity: 1; } }
+
+@media (max-width: 760px) {
+  .loop { right: -30vw; top: 20vh; scale: .6; }
+  .plane--prop { top: 14vh; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .plane--prop, .plane--prop svg, .plane__prop, .plane--paper, .star { animation: none; }
+  .plane--prop { translate: 8vw 0; }
+  .plane--paper { offset-distance: 70%; }
+}
