@@ -371,7 +371,7 @@ document.querySelectorAll('.cafe').forEach((cafe) => {
       const makePeg = () => {
         const g = new THREE.Group();
         g.add(new THREE.Mesh(bodyGeo, woodMat), new THREE.Mesh(padGeo, padWood), new THREE.Mesh(springGeo, steel));
-        g.rotation.y = 0.55;                                                              // turned a little, so it has depth
+        g.rotation.y = 0.32;                                                              // turned a touch, so it has depth
         scene.add(g);
         return g;
       };
@@ -432,6 +432,8 @@ document.querySelectorAll('.cafe').forEach((cafe) => {
           if (narrow) return;
           buildRope(sag);
           for (const p of domPegs) {
+            // seat the clip so the rope runs through the gap in its head, between the front and back lobes
+            p.g.position.y = -ropeY(p.cx, sag) - 0.34 * p.h;
             p.vk += (-p.kick * 260 - p.vk * 16) * dt; p.kick += p.vk * dt;               // the flick, a quick damped spring
             const z = (p.swing ? p.swing.z : 0) * 0.5 * Math.PI / 180;                    // tilt a little with its print
             p.g.rotation.z = z + p.kick * Math.PI / 180;
