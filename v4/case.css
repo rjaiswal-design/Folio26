@@ -5,29 +5,30 @@
 
 .view { position: fixed; inset: 0; z-index: 60; }
 .view[hidden] { display: none; }
-.view__veil { position: absolute; inset: 0; background: rgba(28, 52, 118, .22); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.view__veil { position: absolute; inset: 0; }   /* catches clicks on the lawn */
 
-/* the field it lands on: the hills rise behind the sheet, a strip of grass in front of its foot */
-.view__ground { position: absolute; left: 0; right: 0; bottom: 0; pointer-events: none; background: url("../v2/assets/grass.png") 50% 100% / cover no-repeat; }
-.view__ground--back { height: 62vh; }
-.view__ground--front {
-  z-index: 3; height: 12vh; background-size: 140vw auto; background-position: 30% 100%;
-  -webkit-mask: linear-gradient(180deg, transparent, #000 45%); mask: linear-gradient(180deg, transparent, #000 45%);
+/* the lawn it lands on: the camera tips down from the sky to the ground, so the lawn rises over
+   the whole screen; its soft top edge (above the screen once it's up) passes like a horizon */
+.view__ground { position: absolute; pointer-events: none; }
+.view__ground--back {
+  inset: -14vh 0 0; background: url("../v2/assets/lawn.jpg") 50% 50% / cover no-repeat, #6f8c3a;
+  -webkit-mask: linear-gradient(180deg, transparent 0, #000 12vh); mask: linear-gradient(180deg, transparent 0, #000 12vh);
 }
-.view__ground::after { content: ""; position: absolute; inset: 0; background: var(--grain); opacity: .4; }
+.view__ground--back::after { content: ""; position: absolute; inset: 0; background: var(--grain); opacity: .35; }
+.view__ground--front { display: none; }
 
 /* the sheet: the print's paper, grown. main.js sets its box while it flies; at rest it's here */
 .view__sheet {
-  position: absolute; z-index: 2; left: 50%; bottom: 5vh; translate: -50% 0;
-  width: min(1060px, 90vw); height: 85vh; height: 85svh;
+  position: absolute; z-index: 2; left: 50%; bottom: 2.5vh; translate: -50% 0;
+  width: min(1360px, 95vw); height: 95vh; height: 95svh;
   background: #fbf8f2; color: var(--ink);
-  box-shadow: 0 50px 90px -30px rgba(12, 30, 70, .6), 0 2px 0 rgba(0, 0, 0, .04);
+  box-shadow: 0 30px 60px -10px rgba(20, 40, 10, .55), 0 6px 14px rgba(20, 40, 10, .25);   /* a shadow on the grass */
   transform-origin: 50% 100%;
 }
 .view__sheet::after { content: ""; position: absolute; inset: 0; background: var(--grain); opacity: .18; pointer-events: none; }
 .view__scroll {
   position: absolute; inset: 0; overflow: auto; overscroll-behavior: contain; outline: none;
-  padding: clamp(8px, .9vw, 16px) clamp(8px, .9vw, 16px) 14vh;
+  padding: clamp(8px, .9vw, 16px) clamp(8px, .9vw, 16px) 6vh;
   scrollbar-width: thin; scrollbar-color: rgba(233, 43, 27, .4) transparent;
 }
 .view.is-flying .view__scroll { overflow: hidden; }
@@ -36,7 +37,7 @@
 .view__print .print__cap { padding-left: 6px; padding-right: 6px; }
 .view__print .print__title { font-size: clamp(28px, 3.4vw, 60px); }
 
-.view__close { position: absolute; z-index: 4; top: clamp(16px, 3vh, 32px); right: clamp(16px, 3vw, 48px); font-size: var(--ui); }
+.view__close { position: absolute; z-index: 4; top: calc(2.5vh + 14px); right: calc(max(2.5vw, (100vw - 1360px) / 2) + 14px); font-size: var(--ui); box-shadow: 0 6px 16px rgba(0, 0, 0, .2); }
 .view.is-flying .view__close, .view.is-flying .cs { opacity: 0; }
 .view__close, .cs { transition: opacity 300ms ease; }
 
@@ -104,7 +105,7 @@
 .cs-end .pill { font-size: var(--ui); cursor: pointer; font-family: var(--mono); }
 
 @media (max-width: 760px) {
-  .view__sheet { width: 94vw; height: 88vh; height: 88svh; bottom: 3vh; }
+  .view__sheet { width: 95vw; height: 95vh; height: 95svh; bottom: 2.5vh; }
   .cs-meta, .cs-stats { grid-template-columns: 1fr 1fr; }
   .cs-split { grid-template-columns: 1fr; }
   .cs-rows li { grid-template-columns: 1fr auto; }

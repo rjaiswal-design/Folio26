@@ -336,19 +336,18 @@ document.querySelectorAll('.cafe').forEach((cafe) => {
     const to = { left: end.left, top: end.top, width: end.width, height: end.height };
     if (reduce) { view.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250 }); busy = false; scroller.focus(); return; }
     view.classList.add('is-flying');
-    // mid-flight: up off the line and swung out, halfway grown
-    const mid = { left: (a.left + to.left) / 2, top: Math.min(a.top, to.top) - innerHeight * 0.06, width: (a.width + to.width) / 2, height: (a.height + to.height) / 2 };
+    // it drops off the line, tipping back flat as it falls, and lands face up on the lawn; meanwhile
+    // the camera tips down from the sky and the lawn rises over the whole screen
+    const mid = { left: (a.left + to.left) / 2, top: a.top + (to.top - a.top) * 0.35, width: (a.width + to.width) / 2, height: (a.height + to.height) / 2 };
     const fly = sheet.animate([
-      { ...box(a, a.rot), translate: '0 0', bottom: 'auto' },
-      { ...box(mid, -6), translate: '0 0', bottom: 'auto', offset: 0.45 },
-      { ...box(to, 0), translate: '0 0', bottom: 'auto' },
-    ], { duration: 1100, easing: EASE });
-    veil.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 700, easing: 'ease-out' });
-    back.animate([{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: 1000, delay: 100, easing: 'cubic-bezier(.23, 1, .32, 1)', fill: 'backwards' });
-    front.animate([{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: 900, delay: 300, easing: 'cubic-bezier(.23, 1, .32, 1)', fill: 'backwards' });
+      { ...box(a, a.rot), translate: '0 0', bottom: 'auto', transform: 'perspective(1400px) rotateX(0deg)', easing: 'cubic-bezier(.45, 0, .7, .45)' },
+      { ...box(mid, -5), translate: '0 0', bottom: 'auto', transform: 'perspective(1400px) rotateX(42deg)', offset: 0.5, easing: 'cubic-bezier(.2, .6, .3, 1)' },
+      { ...box(to, 0), translate: '0 0', bottom: 'auto', transform: 'perspective(1400px) rotateX(0deg)' },
+    ], { duration: 1200 });
+    back.animate([{ transform: 'translateY(110%)' }, { transform: 'none' }], { duration: 1000, easing: 'cubic-bezier(.65, 0, .35, 1)', fill: 'backwards' });
     await fly.finished;
     // touchdown: a small settle on the grass
-    sheet.animate([{ scale: '1 .985' }, { scale: '1 1.004' }, { scale: '1 1' }], { duration: 380, easing: 'ease-out' });
+    sheet.animate([{ scale: '1.012 .975' }, { scale: '.998 1.006' }, { scale: '1 1' }], { duration: 420, easing: 'ease-out' });
     view.classList.remove('is-flying');
     busy = false;
     scroller.focus({ preventScroll: true });
@@ -370,17 +369,15 @@ document.querySelectorAll('.cafe').forEach((cafe) => {
     };
     if (reduce) { finish(); return; }
     view.classList.add('is-flying');
-    const mid = { left: (b.left + start.left) / 2, top: Math.min(b.top, start.top) - innerHeight * 0.06, width: (b.width + start.width) / 2, height: (b.height + start.height) / 2 };
+    const mid = { left: (b.left + start.left) / 2, top: b.top + (start.top - b.top) * 0.35, width: (b.width + start.width) / 2, height: (b.height + start.height) / 2 };
     // scroll back to the photo first so what flies back is the print
     scroller.scrollTo({ top: 0, behavior: 'auto' });
     const fly = sheet.animate([
-      { ...box(start, 0), translate: '0 0', bottom: 'auto' },
-      { ...box(mid, -6), translate: '0 0', bottom: 'auto', offset: 0.55 },
-      { ...box(b, b.rot), translate: '0 0', bottom: 'auto' },
-    ], { duration: 950, easing: EASE, fill: 'forwards' });
-    veil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 700, delay: 250, fill: 'forwards' });
-    back.animate([{ transform: 'none' }, { transform: 'translateY(100%)' }], { duration: 700, easing: 'cubic-bezier(.55, 0, .75, .4)', fill: 'forwards' });
-    front.animate([{ transform: 'none' }, { transform: 'translateY(100%)' }], { duration: 500, easing: 'cubic-bezier(.55, 0, .75, .4)', fill: 'forwards' });
+      { ...box(start, 0), translate: '0 0', bottom: 'auto', transform: 'perspective(1400px) rotateX(0deg)', easing: 'cubic-bezier(.45, 0, .7, .45)' },
+      { ...box(mid, -5), translate: '0 0', bottom: 'auto', transform: 'perspective(1400px) rotateX(36deg)', offset: 0.5, easing: 'cubic-bezier(.2, .6, .3, 1)' },
+      { ...box(b, b.rot), translate: '0 0', bottom: 'auto', transform: 'perspective(1400px) rotateX(0deg)' },
+    ], { duration: 1050, fill: 'forwards' });
+    back.animate([{ transform: 'none' }, { transform: 'translateY(110%)' }], { duration: 900, delay: 100, easing: 'cubic-bezier(.65, 0, .35, 1)', fill: 'forwards' });
     await fly.finished;
     [sheet, veil, back, front].forEach((el) => el.getAnimations().forEach((an) => an.cancel()));
     view.classList.remove('is-flying');
