@@ -290,7 +290,7 @@ document.querySelectorAll('.cafe').forEach((cafe) => {
       s.x = clamp(s.x + s.vx * dt, -55, 55);
       s.z = clamp(s.z + s.vz * dt, -24, 24);
       const lift = s.hover ? ' translateZ(40px)' : '';
-      s.sw.style.transform = `rotateX(${(-s.x).toFixed(2)}deg) rotateZ(${s.z.toFixed(2)}deg)${lift}`;
+      s.sw.style.transform = `perspective(1400px) rotateX(${(-s.x).toFixed(2)}deg) rotateZ(${s.z.toFixed(2)}deg)${lift}`;
     }
     if (on) requestAnimationFrame(tick);
   }

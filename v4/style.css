@@ -19,14 +19,14 @@
 
 /* the row of things on the line; main.js drops each one onto the rope at its own x */
 .line__items {
-  position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: flex-start;
+  position: relative; display: flex; justify-content: space-between; align-items: flex-start;
   padding: 0 var(--pad); height: 100%;
 }
-.print { position: relative; display: block; width: min(36vw, 640px); color: var(--ink); perspective: 1400px; }
+.print { position: relative; display: block; width: min(36vw, 640px); color: var(--ink); }   /* no perspective here: it would make a layer and lift the paper over the rope */
 .print--note { width: min(15vw, 230px); }
 
 /* the clothespins pinch the top edge; they sit on the rope and don't swing */
-.peg { position: absolute; z-index: 4; top: -58px; width: clamp(28px, 2.5vw, 46px); height: auto; aspect-ratio: 44 / 140; translate: -50% 0; filter: drop-shadow(0 6px 6px rgba(15, 35, 80, .3)); }
+.peg { position: absolute; z-index: 4; top: calc(-22px - clamp(36px, 3.3vw, 62px));   /* the rope crosses about a third of the way down */ width: clamp(36px, 3.3vw, 62px); height: auto; aspect-ratio: 52 / 150; translate: -50% 0; filter: drop-shadow(-2px 8px 6px rgba(15, 35, 80, .28)); }
 .print .peg:nth-of-type(1) { left: 16%; }
 .print .peg:nth-of-type(2) { left: 84%; }
 .print--note .peg { left: 50%; }
@@ -91,3 +91,7 @@
 .line__arc text { font-family: var(--sans); font-size: 64px; letter-spacing: -4px; }
 /* a white outline behind the red so the heading holds up against the blue */
 .line__arc text { stroke: #fff; stroke-width: 7px; stroke-linejoin: round; paint-order: stroke fill; }
+
+/* the rope runs between the paper (behind) and the pegs (in front), as on a real line */
+.print__swing { position: relative; z-index: 2; }
+.line__rope { z-index: 3; }
