@@ -223,3 +223,7 @@
 .band--a { height: 44vh; }
 .band--a i:nth-child(1) { opacity: .45; }
 .band--a i:nth-child(2) { opacity: .3; }
+
+/* the nav pills get a white fill so they hold up over any sky or cloud (they still fill red on hover) */
+.top__nav .pill { background: #fff; }
+@media (hover: hover) and (pointer: fine) { .top__nav .pill:hover { background: var(--red); color: #fff; } }
