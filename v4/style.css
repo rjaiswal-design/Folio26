@@ -89,3 +89,5 @@
 /* the line's heading is set in the Helvetica of the Figma's "hi, i'm" so it reads at a glance; the
    script stays for the name, the project words on the prints and "Let's talk" */
 .line__arc text { font-family: var(--sans); font-size: 64px; letter-spacing: -4px; }
+/* a white outline behind the red so the heading holds up against the blue */
+.line__arc text { stroke: #fff; stroke-width: 7px; stroke-linejoin: round; paint-order: stroke fill; }
