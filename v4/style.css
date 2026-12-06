@@ -1,14 +1,11 @@
 /* ═════════════════════════ V4 · line ═════════════════════════
    V2's world with the work hung out on a clothesline: a twisted rope sags across the sky, each
    project is a photo print pinned to it with wooden clothespins, and the prints swing in the wind
-   the scroll makes and when the cursor brushes them (main.js). Loaded after ../v2/style.css. */
+   the scroll makes and when the cursor brushes them (main.js). Read bottom-up like V3: loaded
+   after ../v2/style.css and ../v3/style.css. */
 
-.line {
-  position: relative; min-height: 118vh; overflow: hidden; isolation: isolate;
-  background: url("../v2/assets/scene.jpg") 50% 0% / max(200vw, 220vh) auto no-repeat, #8fb4e6;
-  padding-bottom: 14vh;
-}
-.line::after { content: ""; position: absolute; inset: 0; z-index: 9; background: var(--grain); opacity: .45; pointer-events: none; }
+/* in the climb (V3's ascent) the line floats on the shared sky, between the cloud decks */
+.line { position: relative; min-height: 118vh; overflow: hidden; isolation: isolate; padding-bottom: 14vh; }
 
 /* the script along an arc over the line, like a sign painted on the sky */
 .line__arc { position: absolute; z-index: 1; left: 50%; top: 3vh; width: min(84vw, 1180px); translate: -50% 0; overflow: visible; pointer-events: none; }
