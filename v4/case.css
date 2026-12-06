@@ -30,7 +30,7 @@
   width: min(1360px, 95vw); height: 95vh; height: 95svh;
   background: #fbf8f2; color: var(--ink);
   box-shadow: 0 30px 60px -10px rgba(20, 40, 10, .55), 0 6px 14px rgba(20, 40, 10, .25);   /* a shadow on the grass */
-  transform-origin: 50% 100%;
+  transform-origin: 50% 50%;   /* tips about its centre, like the falling print it grows out of */
 }
 .view__sheet::after { content: ""; position: absolute; inset: 0; background: var(--grain); opacity: .18; pointer-events: none; }
 .view__scroll {
@@ -41,8 +41,10 @@
 .view.is-flying .view__scroll { overflow: hidden; }
 
 /* the copy of the print at the top of the sheet */
-.view__print .print__cap { padding-left: 6px; padding-right: 6px; }
-.view__print .print__title { font-size: clamp(28px, 3.4vw, 60px); }
+/* the copy of the print on the sheet: the print itself, scaled to exactly where the falling one
+   lands (main.js sets --pw/--ph, its size on the line, and --ps, the scale), so the two match */
+.view__print { display: flex; justify-content: center; height: calc(var(--ph, 400px) * var(--ps, 1)); }
+.view__print > .print__paper { flex: none; width: var(--pw); height: var(--ph); transform: scale(var(--ps, 1)); transform-origin: 50% 0; box-shadow: 0 4px 10px rgba(20, 40, 10, .25); }
 
 .view__close { position: absolute; z-index: 4; top: calc(2.5vh + 14px); right: calc(max(2.5vw, (100vw - 1360px) / 2) + 14px); font-size: var(--ui); box-shadow: 0 6px 16px rgba(0, 0, 0, .2); }
 .view.is-flying .view__close, .view.is-flying .cs { opacity: 0; }
