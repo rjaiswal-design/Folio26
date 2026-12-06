@@ -338,7 +338,7 @@ document.querySelectorAll('.cafe').forEach((cafe) => {
           g.beginPath(); g.moveTo(rnd() * w - 20, y); g.lineTo(rnd() * w + 20, y + (rnd() - .5) * 3); g.stroke();
         }
       });
-      const woodMat = new THREE.MeshStandardMaterial({ map: wood, bumpMap: wood, bumpScale: .8, roughness: .62, metalness: 0 });
+      const woodMat = new THREE.MeshStandardMaterial({ map: wood, bumpMap: wood, bumpScale: .8, roughness: .62, metalness: 0, side: THREE.DoubleSide });
 
       // the clip: the trouser clip from "hanger" by maxim25 (Blend Swap, CC0), mirrored and smoothed
       // from its Blender cage (v4/models), made into an outdoor peg: weathered wood with the grain
@@ -385,7 +385,7 @@ document.querySelectorAll('.cafe').forEach((cafe) => {
           const r = p.el.getBoundingClientRect();
           p.cx = r.left - lr.left + r.width / 2; p.cy = r.top - lr.top + r.height / 2; p.h = r.height;
           p.g.scale.setScalar(p.h);
-          p.g.position.set(p.cx, -p.cy, 40);
+          p.g.position.set(p.cx, -p.cy, 20);                                             // at the rope's depth: the rope runs through the clip, between its halves
         }
       };
       const resize = () => {
