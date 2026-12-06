@@ -52,7 +52,8 @@
 
 /* ───────── the case study ───────── */
 .cs { max-width: 820px; margin: 0 auto; padding: clamp(24px, 3vw, 48px) clamp(16px, 3vw, 40px) 0; }
-.cs .script { color: var(--red); font-size: 1.25em; line-height: .8; letter-spacing: 0; }
+/* emphasis inside the case study: the regular face, in red (the script stays for the name and the prints) */
+.cs .script { font-family: var(--sans); color: var(--red); font-size: 1em; line-height: inherit; letter-spacing: inherit; }
 .cs-kicker, .cs-label { margin: 0 0 18px; color: var(--red); }
 .cs-title { margin: 0; font-weight: 400; font-size: clamp(36px, 4.6vw, 72px); letter-spacing: -0.065em; line-height: .98; }
 .cs-meta { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: clamp(28px, 3vw, 44px) 0 0; padding-top: 18px; border-top: 1px solid rgba(233, 43, 27, .35); }
@@ -109,7 +110,7 @@
 .cs-rows .mono { color: #6b625f; font-size: 12px; }
 
 .cs-end { padding: clamp(80px, 10vw, 140px) 0 0; text-align: center; }
-.cs-thanks { font-size: clamp(80px, 11vw, 170px) !important; margin: 0 0 24px; }
+.cs-thanks { font-size: clamp(64px, 8vw, 128px) !important; letter-spacing: -0.07em !important; line-height: .95 !important; margin: 0 0 32px; }
 .cs-end__links { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; }
 .cs-end .pill { font-size: var(--ui); cursor: pointer; font-family: var(--mono); }
 
