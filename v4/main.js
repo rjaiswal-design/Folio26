@@ -252,11 +252,16 @@ document.querySelectorAll('.cafe').forEach((cafe) => {
     // its head, so the jaw is about 60% of a clip's height below the rope (scales with the clip size)
     const pegH = line.querySelector('.peg')?.getBoundingClientRect().height || 0;
     const grip = g3 && pegH ? pegH * 0.6 : GRIP;
-    items.forEach((el) => {
+    // each print hangs at the rope's slope between its two clips, so both jaws pinch its top edge
+    // evenly: its top edge runs from one clip's jaw to the other's, and it rests at that angle
+    items.forEach((el, i) => {
       el.style.marginTop = '0px';
       const r = el.getBoundingClientRect();
-      const cx = r.left - lr.left + r.width / 2;
-      el.style.marginTop = `${(ropeY(cx) + grip).toFixed(1)}px`;
+      const x1 = r.left - lr.left + r.width * 0.16, x2 = r.left - lr.left + r.width * 0.84;
+      const y1 = ropeY(x1) + grip, y2 = ropeY(x2) + grip;
+      el.style.marginTop = `${((y1 + y2) / 2).toFixed(1)}px`;
+      const sw = swings[i];
+      if (sw && g3 && el.querySelectorAll('.peg').length > 1) sw.rest = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
     });
     g3?.resize();
   }
@@ -439,7 +444,7 @@ document.querySelectorAll('.cafe').forEach((cafe) => {
             // seat the clip so the rope runs through the gap in its head, between the front and back lobes
             p.g.position.y = -ropeY(p.cx, sag) - 0.34 * p.h;
             p.vk += (-p.kick * 260 - p.vk * 16) * dt; p.kick += p.vk * dt;               // the flick, a quick damped spring
-            const z = (p.swing ? p.swing.z : 0) * 0.5 * Math.PI / 180;                    // tilt a little with its print
+            const z = -(p.swing ? p.swing.z : 0) * Math.PI / 180;                         // tilt with its print
             p.g.rotation.z = z + p.kick * Math.PI / 180;
             p.g.rotation.x = (p.swing ? -p.swing.x : 0) * 0.15 * Math.PI / 180;
           }
