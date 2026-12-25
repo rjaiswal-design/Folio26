@@ -1,0 +1,72 @@
+/* ═════════════════════════ V5 · balloons ═════════════════════════
+   V4's sky, with the work carried up by its own results: each project is a phone hanging from a bunch
+   of balloons, and the balloons spell the number it moved. The phones are page elements; the
+   balloons and strings are WebGL over them (balloons.js). Loaded after ../v4/style.css. */
+
+:root { --grain: none; }   /* V3 and V4 never showed the grain (its path is wrong there); keep that clean sky, without the request every frame */
+
+.up {
+  --ph: min(39.5vh, 33vw);                       /* phone height; everything in the rig is sized off it */
+  position: relative; z-index: 7; height: 104vh; min-height: 560px; overflow: clip; overflow-clip-margin: 0px;
+  isolation: isolate; touch-action: pan-y; user-select: none; -webkit-user-select: none;
+}
+.up__3d { position: absolute; z-index: 4; left: 0; top: 0; pointer-events: none; }
+
+/* the headline runs behind everything, at the height of the strings, so only thin lines cross it */
+.up__title {
+  position: absolute; z-index: 0; left: 0; right: 0; top: 37vh; margin: 0; text-align: center; white-space: nowrap;
+  font: 500 min(12.9vw, 25vh)/.8 var(--sans); letter-spacing: -.075em; word-spacing: .04em; color: #fff; pointer-events: none;
+}
+
+.rig { position: absolute; inset: 0; pointer-events: none; }
+.rig__phone {
+  position: absolute; z-index: 2; left: 0; top: 0; height: var(--ph); aspect-ratio: 810 / 1676;
+  container-type: inline-size; will-change: transform; pointer-events: auto; cursor: grab; touch-action: pan-y;
+  filter: drop-shadow(0 26px 26px rgba(12, 30, 80, .38));
+}
+.rig__phone.is-held { cursor: grabbing; }
+.rig__phone img { -webkit-user-drag: none; pointer-events: none; }
+/* the phone fills its box here (in V2–V4 it's placed inside a scene) */
+.up .case__phone, .view__fly .case__phone, .land .case__phone { position: absolute; inset: 0; left: 0; bottom: 0; width: 100%; margin: 0; rotate: none; transform: none; filter: none; }
+
+.rig__cap { position: absolute; z-index: 3; left: 4vw; top: 65vh; width: 15vw; min-width: 150px; pointer-events: auto; color: #0f1d3d; }
+.rig--flip .rig__cap { left: auto; right: 4vw; }
+.rig__cap > * { margin: 0; }
+.rig__cap > .mono:first-child { font-size: clamp(11px, .8vw, 14px); }
+.rig__cap h3 { margin: 8px 0 10px; font-weight: 400; font-size: clamp(24px, 2.5vw, 46px); letter-spacing: -.06em; line-height: .95; }
+.rig__what { font-size: clamp(14px, 1.05vw, 19px); line-height: 1.3; letter-spacing: -.02em; }
+.rig__what b { font-weight: 500; }
+.rig__cap .pill { display: inline-block; margin-top: 18px; font-size: clamp(11px, .85vw, 15px); white-space: nowrap; }
+.rig__soon { margin-top: 18px !important; font-size: clamp(11px, .85vw, 15px); opacity: .7; }
+
+.up__hint {
+  position: absolute; z-index: 5; left: 50%; top: 84vh; translate: -50% 0; margin: 0; width: min(23vw, 300px); text-align: center;
+  display: grid; gap: 10px; justify-items: center; color: #0f1d3d; font-size: clamp(11px, .8vw, 14px); line-height: 1.4;
+}
+.up__sound { all: unset; cursor: pointer; font: inherit; padding: 8px 6px; color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.up__sound:focus-visible { outline: 2px solid var(--red); border-radius: 4px; }
+
+/* over a balloon the cursor is a pin */
+.up.is-aim { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36'%3E%3Cpath d='M2 2L23 23' stroke='%23fff' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M2 2L23 23' stroke='%23474f5c' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='26' cy='26' r='7' fill='%23ffd93b' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E") 2 2, crosshair; }
+
+/* ───────── brought down ───────── */
+.view__fly { transform-origin: 50% 50%; container-type: inline-size; }
+.land {
+  position: relative; height: 80vh; overflow: hidden; isolation: isolate; border-radius: 2px;
+  background: url("../v2/assets/scene.jpg") 50% 100% / cover no-repeat;
+}
+.land::before { content: ""; position: absolute; inset: auto 0 0; height: 60%; z-index: 1; background: url("../v2/assets/grass.png") 50% 100% / cover no-repeat; }
+.land__word { position: absolute; z-index: 0; left: 5%; top: 17%; margin: 0; font-size: min(21vw, 42vh); letter-spacing: -.01em; }
+.land__slot { position: absolute; z-index: 2; left: 76%; top: 9vh; height: 64vh; aspect-ratio: 810 / 1676; translate: -50% 0; container-type: inline-size; }
+.land__slot, .view__fly { filter: drop-shadow(0 18px 16px rgba(20, 40, 10, .45)); }
+
+@media (max-width: 760px) {
+  .up { --ph: 40vh; height: 196vh; }
+  .up__title { top: 34vh; font-size: 22vw; line-height: .86; white-space: normal; }
+  .up__title span { display: block; }
+  .rig__cap, .rig--flip .rig__cap { left: 20px; right: auto; top: 66vh; width: 38vw; min-width: 0; }
+  .rig--flip .rig__cap { top: 158vh; }
+  .up__hint { top: 11vh; width: 88vw; gap: 2px; }
+  .land { height: 66vh; } .land__slot { height: 50vh; top: 12vh; left: 50%; } .land__word { top: 3%; font-size: 30vw; }
+}
+@media (max-width: 760px) { .iter__label, .iter a small { display: none !important; } }
