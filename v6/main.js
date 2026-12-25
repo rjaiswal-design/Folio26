@@ -1,10 +1,12 @@
-// V6 · window seat, on V3's ascent: the work seen through the windows of a plane at altitude (seat.js). V2's world read bottom-up: the page opens on the hero and scrolling down lifts the
+// V6 · the ride, on V3's ascent: the climb stops beside an airliner, and the scroll turns into a flight along it (ride.js). V2's world read bottom-up: the page opens on the hero and scrolling down lifts the
 // camera into the sky. The whole page is one fixed column (.world) moved against the scroll, so
 // scrollY 0 shows its bottom (the hero) and the end of the scroll shows its top (the footer).
 // Layers with data-depth move at their own speed around that: foreground (+) drops away faster
 // than the page, background (−) lags behind it.
 import Lenis from 'lenis';
-import { seat } from './seat.js';
+import { ride, RIDE } from './ride.js';
+import { captainsHat } from './hat.js';
+import { cabinSound } from './sound.js';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -33,13 +35,21 @@ depth('.foot__clouds .c2', -0.1);
 depth('.foot__clouds .c3', -0.08);
 depth('.foot__clouds .c4', -0.2);
 
+/* The climb pauses beside the plane: for PIN pixels of scroll the world holds still at PIN_AT, and that
+   scroll drives the ride instead (0 → 1). Everything above the plane comes PIN later. */
+const plane = document.querySelector('.ride');
+let PIN = 0, PIN_AT = 0;
+const lift = (y) => (y < PIN_AT ? y : y < PIN_AT + PIN ? PIN_AT : y - PIN);   // scroll → how far the world has moved
+
 let H = 1, vh = innerHeight, layers = [];
 function measure() {
   vh = innerHeight;
   // fit the hero composition (as in V2)
   stage.style.setProperty('--s', Math.min(hero.clientWidth / 1920, hero.clientHeight / 1080).toFixed(4));
   H = world.offsetHeight;
-  spacer.style.height = `${H}px`;
+  PIN = reduce ? vh * 3 : vh * RIDE.screens;
+  PIN_AT = H - vh - plane.offsetTop;
+  spacer.style.height = `${H + PIN}px`;
   // each layer's resting centre within the world (measured without its own shift)
   layers = [...document.querySelectorAll('[data-depth]')].map((el) => {
     el.style.translate = '';
@@ -53,7 +63,9 @@ const lenis = reduce ? null : new Lenis({ lerp: 0.085, syncTouch: false });
 if (lenis) window.lenis = lenis;
 const yFor = (el) => {   // the scroll that brings an element's top to the top of the screen
   const w = world.getBoundingClientRect(), r = el.getBoundingClientRect();
-  return clamp(H - vh - (r.top - w.top), 0, H - vh);
+  const y = clamp(H - vh - (r.top - w.top), 0, H - vh);
+  if (el === plane) return PIN_AT + PIN * RIDE.first;            // "Work" goes straight to the first window
+  return y > PIN_AT ? y + PIN : y;
 };
 document.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => {
   const el = document.querySelector(a.getAttribute('href'));
@@ -70,7 +82,8 @@ if (fine && !reduce) addEventListener('pointermove', (e) => {
 
 function frame(t) {
   lenis?.raf(t);
-  const y = scrollY;
+  const y = lift(scrollY);
+  flight.progress(clamp((scrollY - PIN_AT) / PIN));
   const wy = -(H - vh) + y;                       // the world's offset: its bottom at the bottom at y = 0
   world.style.transform = `translate3d(0, ${wy.toFixed(2)}px, 0)`;
   sky.style.setProperty('--alt', clamp(y / Math.max(1, H - vh)).toFixed(4));
@@ -81,10 +94,21 @@ function frame(t) {
       L.el.style.translate = `0 ${off.toFixed(2)}px`;
     }
     ptr.x += (ptr.tx - ptr.x) * 0.06; ptr.y += (ptr.ty - ptr.y) * 0.06;
-    face.style.transform = `translate3d(${(ptr.x * 18).toFixed(2)}px, ${(ptr.y * 12).toFixed(2)}px, 0)`;
+    face.style.transform = hat.style.transform = `translate3d(${(ptr.x * 18).toFixed(2)}px, ${(ptr.y * 12).toFixed(2)}px, 0)`;
   }
   requestAnimationFrame(frame);
 }
+
+const sound = cabinSound(document.querySelector('.top__sound'));
+const flight = ride({ reduce, fine, sound });
+const hat = document.querySelector('.stage__hat');
+captainsHat(hat, { reduce, ptr });
+// "let me take you on a ride": the engines come up and it flies you to the first window
+document.querySelector('.hero__ride').addEventListener('click', () => {
+  sound.start();
+  const y = yFor(plane);
+  if (lenis) lenis.scrollTo(y, { duration: 7, easing: (t) => (t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2) }); else scrollTo(0, y);
+});
 
 measure();
 scrollTo(0, 0);
@@ -100,6 +124,8 @@ if (!reduce) {
   inn(hero.querySelector('.hero__sky'), [{ opacity: 0, scale: 1.12 }, { opacity: 1, scale: 1 }], 0, 1800);
   inn(hero.querySelector('.hero__hills'), [{ transform: 'translateY(18%)' }, { transform: 'none' }], 150, 1600);
   inn(face, [{ opacity: 0, scale: .96, marginTop: '-60px' }, { opacity: 1, scale: 1, marginTop: '0px' }], 450, 1300);
+  hat.animate([{ opacity: 0, marginTop: '-260px', rotate: '-9deg' }, { opacity: 1, offset: .3 }, { marginTop: '7px', rotate: '1.5deg', offset: .72 }, { opacity: 1, marginTop: '0px', rotate: '0deg' }], { duration: 900, delay: 1350, easing: 'cubic-bezier(.4, 0, .3, 1)', fill: 'backwards' });
+  inn(document.querySelector('.hero__ride'), [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], 2000, 900);
   inn(stage.querySelector('.stage__ring'), [{ opacity: 0, transform: 'scale(.92) rotate(-4deg)' }, { opacity: 1, transform: 'none' }], 750, 1400);
   stage.querySelectorAll('.stage__name, .stage__front').forEach((el, i) =>
     inn(el, [{ opacity: 0, filter: 'blur(14px)', transform: 'translateY(30px)' }, { opacity: 1, filter: 'blur(0)', transform: 'none' }], 850 + (i % 2) * 120, 1200));
@@ -216,4 +242,3 @@ document.querySelectorAll('.cafe').forEach((cafe) => {
   }, { threshold: 0.4 }).observe(cafe);
 });
 
-seat({ reduce, fine });

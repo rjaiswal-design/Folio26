@@ -24,7 +24,7 @@
   </script>
 </head>
 <body>
-  <!-- V6 · window seat, on V3's ascent. The page is read bottom-up: it opens on the hero and scrolling down lifts the
+  <!-- V6 · the ride, on V3's ascent. The page is read bottom-up: it opens on the hero and scrolling down lifts the
        camera into the sky, past the case studies, up to the footer. The world is one fixed column
        moved by the scroll (main.js); a spacer gives the page its height. -->
   <div class="sky" aria-hidden="true"><i class="sky__low"></i><i class="sky__high"></i></div>
@@ -34,6 +34,7 @@
       <a class="pill" href="#about">About</a>
       <a class="pill" href="#work">Work</a>
       <a class="pill" href="../assets/Saksham-Jamwal-CV.pdf" target="_blank" rel="noopener">Resume</a>
+      <button type="button" class="pill top__sound" aria-pressed="true">Sound on</button>
     </nav>
   </header>
   <div class="world">
@@ -97,15 +98,14 @@
 
       <div class="band band--a" aria-hidden="true"><i></i><i></i><i></i></div>
 
-    <!-- ───────── WORK: from the window seat ───────── -->
-    <section class="seat" id="work" aria-label="Selected work">
-      <h2 class="seat__title">Take the window seat</h2>
-
-      <div class="seat__phone" data-phone="0"><figure class="case__phone nw">
+    <!-- ───────── WORK: the ride (ride.js) ───────── -->
+    <section class="ride" id="work" aria-label="Selected work">
+      <h2 class="sr-only">Selected work</h2>
+      <div class="ride__phone"><figure class="case__phone nw">
                   <img src="../wealth-tracking/assets/s10-iphone@2x.png" alt="INDmoney NetWorth View: total net worth ₹16,59,878, broken down by IND Stocks, Mutual Funds and US Stocks" width="810" height="1676" decoding="async" />
                   <span class="nw__value" data-odometer="₹16,59,878" aria-hidden="true"></span>
                 </figure></div>
-      <div class="seat__phone" data-phone="1"><figure class="case__phone cafe" aria-hidden="true">
+      <div class="ride__phone"><figure class="case__phone cafe" aria-hidden="true">
                   <div class="cafe__screen">
                     <div class="cafe__bar"><b>Zepto Cafe</b><span>10 min</span></div>
                     <div class="cafe__menu">
@@ -121,43 +121,32 @@
                     <div class="cafe__cart"><span>1 item · ₹149</span><b>View cart →</b></div>
                   </div>
                 </figure></div>
-      <div class="seat__tow" aria-hidden="true"><div class="seat__tow-plane">
-          <svg viewBox="0 0 240 130">
-            <g filter="url(#crayon)">
-              <path d="M34 66 L18 24 Q17 18 24 19 L46 22 L66 50 Z" fill="#ffa53b" />
-              <path d="M26 68 Q36 46 78 45 L176 47 Q210 49 218 64 Q210 80 176 82 L70 84 Q34 84 26 68 Z" fill="#ffa53b" />
-              <path d="M96 64 L156 64 L132 112 L108 112 Z" fill="#d68cf2" />
-              <path d="M40 62 L22 70 L30 78 L58 72 Z" fill="#d68cf2" />
-              <rect x="150" y="52" width="26" height="15" rx="6" fill="#8fc6ff" />
-              <rect x="118" y="53" width="22" height="13" rx="5" fill="#8fc6ff" />
-              <path d="M34 66 L18 24 Q17 18 24 19 L46 22 L66 50 M26 68 Q36 46 78 45 L176 47 Q210 49 218 64 Q210 80 176 82 L70 84 Q34 84 26 68 Z M96 64 L156 64 L132 112 L108 112 Z" fill="none" stroke="#ff74d4" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" />
-              <circle cx="219" cy="64" r="6" fill="#ff74d4" />
-            </g>
-            <g class="plane__prop" filter="url(#crayon)"><ellipse cx="224" cy="64" rx="5" ry="30" fill="#ffe14d" opacity=".9" /></g>
-          </svg>
-        </div><i></i><span>hi from out here</span></div>
-
-      <article class="pane" data-metric="+243%" data-label="monthly users on equity" data-name="Wealth Tracking" data-case="wealth">
-        <div class="pane__cap">
-          <h3>Wealth Tracking</h3>
-          <p>INDmoney. <b>+243%</b> monthly users on equity</p>
-          <div class="pane__acts">
-            <button type="button" class="pill mono" data-shade aria-expanded="false">Open shade ↑</button>
-            <a class="pill pill--solid mono" href="../wealth-tracking/" data-read>Read the case →</a>
-          </div>
-        </div>
+      <div class="ride__phone"><figure class="case__phone zee" aria-hidden="true"><div class="zee__screen">
+          <div class="zee__video"><span class="zee__live">Now playing</span><i></i><b></b></div>
+          <div class="zee__body"><h4>Shop this scene</h4>
+            <div class="zee__row"><p style="--h:332"><i></i><b>Silk saree</b></p><p style="--h:28"><i></i><b>Jhumkas</b></p><p style="--h:268"><i></i><b>Clutch</b></p></div>
+            <h4>Up next</h4><div class="zee__next"><i></i><i></i></div></div>
+          <div class="zee__cta">View product</div></div></figure></div>
+      <div class="ride__phone"><figure class="pass" aria-hidden="true"><header><span>Boarding pass</span><b>NIFT</b></header>
+          <div class="pass__route"><b>DEL</b><i></i><b>UX</b></div>
+          <dl><div><dt>Passenger</dt><dd>Saksham Jamwal</dd></div><div><dt>Class</dt><dd>Masters in Experience Design</dd></div><div><dt>Campus</dt><dd>Delhi</dd></div><div><dt>Rank</dt><dd class="pass__big">AIR 18</dd></div></dl>
+          <footer></footer></figure></div>
+      <article class="pane" data-metric="+243%" data-label="monthly users on equity" data-case="wealth">
+        <div class="pane__cap"><h3>INDmoney</h3><p>Wealth tracking. <b>+243%</b> monthly users on equity</p>
+          <div class="pane__acts"><button type="button" class="pill mono" data-shade aria-expanded="false">Open shade ↑</button><a class="pill pill--solid mono" href="../wealth-tracking/" data-read>Read the case →</a></div></div>
       </article>
-      <article class="pane" data-metric="+3.23%" data-label="product page to order" data-name="Zepto Cafe">
-        <div class="pane__cap">
-          <h3>Zepto Cafe</h3>
-          <p>Zepto. <b>+3.23%</b> product page to order</p>
-          <div class="pane__acts">
-            <button type="button" class="pill mono" data-shade aria-expanded="false">Open shade ↑</button>
-            <span class="mono pane__soon">Case study soon</span>
-          </div>
-        </div>
+      <article class="pane" data-metric="+3.23%" data-label="product page to order">
+        <div class="pane__cap"><h3>Zepto Cafe</h3><p>Cafe revamp. <b>+3.23%</b> product page to order</p>
+          <div class="pane__acts"><button type="button" class="pill mono" data-shade aria-expanded="false">Open shade ↑</button><span class="mono pane__soon">Case study soon</span></div></div>
       </article>
-      <button type="button" class="seat__sound mono" aria-pressed="true">Sound on</button>
+      <article class="pane" data-metric="₹1.5 Cr" data-label="projected revenue">
+        <div class="pane__cap"><h3>Zee5</h3><p>Content-led commerce. <b>₹1.5 Cr</b> projected revenue</p>
+          <div class="pane__acts"><button type="button" class="pill mono" data-shade aria-expanded="false">Open shade ↑</button></div></div>
+      </article>
+      <article class="pane" data-metric="AIR 18" data-label="in the entrance exam">
+        <div class="pane__cap"><h3>NIFT Delhi</h3><p>Masters in Experience Design. <b>AIR 18</b> in the entrance exam</p>
+          <div class="pane__acts"><button type="button" class="pill mono" data-shade aria-expanded="false">Open shade ↑</button></div></div>
+      </article>
     </section>
 
       <div class="band band--b" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -175,10 +164,13 @@
         <p class="stage__name stage__name--last" aria-hidden="true">Jamwal</p>
         <img class="stage__ring" src="../v2/assets/ring.svg" alt="" width="953.8" height="441.177" />
         <img class="stage__face" src="../v2/assets/face.png" alt="" width="546" height="791" />
+        <canvas class="stage__hat" width="1000" height="760" aria-hidden="true"></canvas>
         <!-- the bits of the script that pass in front of the face -->
         <img class="stage__front stage__front--j" src="../v2/assets/mask-j.svg" alt="" />
         <img class="stage__front stage__front--s" src="../v2/assets/mask-saksham.svg" alt="" width="636.37" height="315" />
       </div>
+
+      <button type="button" class="hero__ride">Let me take you<br />on a ride. <span aria-hidden="true">↑</span></button>
 
       <p class="hero__role hero__role--l mono">A Sr. Product<br />Designer,</p>
       <p class="hero__role hero__role--r mono">An artist &amp;<br />a content creator</p>
@@ -187,7 +179,7 @@
 
   </div>
 
-  <!-- ───────── a project, opened: you fly out through its window, and the case study opens in the sky (seat.js) ───────── -->
+  <!-- ───────── a project, opened: you fly out through its window, and the case study opens in the sky (ride.js) ───────── -->
   <div class="view" hidden>
     <div class="view__veil"></div>
     <div class="view__ground view__ground--back" aria-hidden="true"></div>
@@ -272,7 +264,7 @@
           <footer class="cs-end">
             <p class="cs-thanks script">Thank you!</p>
             <div class="cs-end__links">
-              <button class="pill pill--solid mono" type="button" data-close>Back to your seat ↑</button>
+              <button class="pill pill--solid mono" type="button" data-close>Back to the window ↑</button>
               <a class="pill mono" href="../wealth-tracking/deck.html" target="_blank" rel="noopener">See the full deck ↗</a>
             </div>
           </footer>
@@ -280,7 +272,7 @@
       </div>
     </article>
     <div class="view__ground view__ground--front" aria-hidden="true"></div>
-    <button class="view__close pill pill--solid mono" type="button" data-close>Back to your seat ✕</button>
+    <button class="view__close pill pill--solid mono" type="button" data-close>Back to the window ✕</button>
   </div>
   <div class="spacer" aria-hidden="true"></div>
   <script type="module" src="main.js"></script>
