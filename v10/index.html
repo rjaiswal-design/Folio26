@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Saksham Jamwal — Product Designer</title>
+  <meta name="description" content="Saksham Jamwal, senior product designer, artist and content creator." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../v2/style.css" />
+  <link rel="stylesheet" href="../v3/style.css" />
+  <link rel="stylesheet" href="../v4/style.css" />
+  <link rel="stylesheet" href="../v4/case.css" />
+  <link rel="stylesheet" href="../v5/style.css" />
+  <link rel="stylesheet" href="../v6/style.css" />
+  <link rel="stylesheet" href="../v7/style.css" />
+  <link rel="stylesheet" href="../v8/style.css" />
+  <link rel="stylesheet" href="../v9/style.css" />
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">
+    { "imports": {
+      "lenis": "https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.mjs",
+      "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+    } }
+  </script>
+  <!-- until the opening is ready, so the finished hero doesn't flash first; it gives up by itself if the scripts don't come -->
+  <script>
+    (function (r) {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      var k = new URLSearchParams(location.search).get('open'); try { k = k || localStorage.getItem('v9-opening'); } catch (e) {}
+      r.dataset.wait = k === 'clouds' ? 'clouds' : 'window'; setTimeout(function () { delete r.dataset.wait; }, 6000);
+    })(document.documentElement);
+  </script>
+</head>
+<body>
+  <!-- V10 · V9, but after the cards it goes down instead of sideways: a skydive to a small green island, where it says
+       "Let's talk". (main.js, deck.js, fall.js) -->
+  <div class="sky" aria-hidden="true"><i class="sky__low"></i><i class="sky__high"></i></div>
+  <header class="top">
+    <nav class="top__nav" aria-label="Primary">
+      <a href="#about">About</a>
+      <a href="#work">Work</a>
+      <a href="../assets/Saksham-Jamwal-CV.pdf" target="_blank" rel="noopener">Resume</a>
+      <button type="button" class="top__sound" aria-pressed="true">Sound on</button>
+    </nav>
+    <a class="top__mail" href="mailto:s.jamwal.ux@gmail.com">s.jamwal.ux@gmail.com</a>
+  </header>
+  <!-- two ways to open the page, to compare (opening.js) -->
+  <div class="openings" role="group" aria-label="Opening"><button type="button" value="window" aria-pressed="true">Window</button><button type="button" value="clouds" aria-pressed="false">Clouds</button></div>
+  <a class="talk" href="#contact"><span>Let’s talk</span><i aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 12 12 4M5.5 4H12v6.500" fill="none" stroke="currentColor" stroke-width="1.8" /></svg></i></a>
+  <div class="world">
+    <section class="ride" id="work" aria-label="Introduction and selected work">
+    <!-- ───────── HERO (Figma: Portfolio / jam.com, node 532:670) ───────── -->
+    <div class="hero" id="about">
+
+      <!-- the 1920 × 1080 composition, scaled to fit the screen (main.js sets --s) -->
+      <div class="stage">
+        <h1 class="sr-only">Saksham Jamwal — senior product designer, artist and content creator</h1>
+        <p class="stage__hi" aria-hidden="true">hi, i’m</p>
+        <p class="stage__name stage__name--first" aria-hidden="true">Saksham</p>
+        <p class="stage__name stage__name--last" aria-hidden="true">Jamwal</p>
+        <img class="stage__face" src="../v2/assets/face.png" alt="" width="546" height="791" />
+        <canvas class="stage__hat" width="1000" height="760" aria-hidden="true"></canvas>
+      </div>
+
+      <!-- a click plays the whole ride (main.js) -->
+      <div class="with"><button type="button" class="with__ride">Let me take you on a ride. <span aria-hidden="true">↓</span></button></div>
+
+      <p class="hero__role hero__role--l mono">A Sr. Product<br />Designer,</p>
+      <p class="hero__role hero__role--r mono">An artist &amp;<br />a content creator</p>
+    </div>
+      <!-- the loader: a plane crosses while each name has its turn, then the page moves on to the text (deck.js) -->
+      <div class="with with--fold">
+        <p class="sr-only">Worked with INDmoney, Zepto and Zee5</p>
+        <span aria-hidden="true">Worked with</span>
+        <div class="with__track" aria-hidden="true"><i></i><svg viewBox="0 0 24 24"><path fill="currentColor" d="M22.5 12c0-.9-.8-1.5-1.8-1.5h-5.600L10.200 2.300H8l2.400 8.200H5.300L3.500 8.200H1.800L2.900 12l-1.100 3.800h1.700l1.800-2.300h5.100L8 21.700h2.200l4.900-8.200h5.600c1 0 1.800-.6 1.800-1.500z" /></svg></div>
+        <div class="with__wheel" aria-hidden="true"><b>INDmoney</b><b>Zepto</b><b>Zee5</b></div>
+      </div>
+      <!-- fold 2: the text (deck.js splits it into letters) -->
+      <div class="story__blue" aria-hidden="true"></div>
+      <p class="story">I’m a senior product designer at <b>INDmoney</b>, where 2.9 million people track their wealth every month. Before that, I designed ten-minute coffee at <b>Zepto Cafe</b> and shoppable shows at <b>Zee5</b>.</p>
+      <!-- fold 3: the work. Cards pile up on the text, then flap out into a row you can scroll or drag (deck.js) -->
+      <div class="deck">
+        <header class="deck__head"><h2 class="sr-only">Selected work</h2>
+          <div class="deck__nav"><button type="button" data-step="-1" aria-label="Previous project">←</button><button type="button" data-step="1" aria-label="Next project">→</button></div></header>
+        <article class="card card--ind" data-case="wealth">
+          <div class="card__turn">
+            <div class="card__back" aria-hidden="true"><span>SJ</span></div>
+            <div class="card__front">
+              <p class="card__metric"><b>+243%</b><span>monthly users on equity</span></p>
+              <div class="card__phone"><figure class="case__phone nw">
+                  <img src="../wealth-tracking/assets/s10-iphone@2x.png" alt="INDmoney NetWorth View: total net worth ₹16,59,878, broken down by IND Stocks, Mutual Funds and US Stocks" width="810" height="1676" decoding="async" />
+                  <span class="nw__value" data-odometer="₹16,59,878" aria-hidden="true"></span>
+                </figure></div>
+            </div>
+          </div>
+          <div class="card__words"><h3><a href="../wealth-tracking/" data-read aria-label="INDmoney case study">INDmoney</a></h3><p>Eight trackers brought into one NetWorth View.</p></div>
+        </article>
+        <article class="card card--cafe">
+          <div class="card__turn">
+            <div class="card__back" aria-hidden="true"><span>SJ</span></div>
+            <div class="card__front">
+              <p class="card__metric"><b>+3.23%</b><span>product page to order</span></p>
+              <div class="card__phone"><figure class="case__phone cafe" aria-hidden="true">
+                  <div class="cafe__screen">
+                    <div class="cafe__bar"><b>Zepto Cafe</b><span>10 min</span></div>
+                    <div class="cafe__menu">
+                      <div class="cafe__list">
+                        <div class="cafe__item" style="--h:24"><i></i><p><b>Cappuccino</b><span>₹149</span></p><em>ADD</em></div>
+                        <div class="cafe__item" style="--h:38"><i></i><p><b>Masala Chai</b><span>₹69</span></p><em>ADD</em></div>
+                        <div class="cafe__item" style="--h:10"><i></i><p><b>Chicken Puff</b><span>₹99</span></p><em>ADD</em></div>
+                        <div class="cafe__item" style="--h:48"><i></i><p><b>Vada Pav</b><span>₹79</span></p><em>ADD</em></div>
+                        <div class="cafe__item" style="--h:330"><i></i><p><b>Cold Coffee</b><span>₹169</span></p><em>ADD</em></div>
+                        <div class="cafe__item" style="--h:18"><i></i><p><b>Croissant</b><span>₹129</span></p><em>ADD</em></div>
+                      </div>
+                    </div>
+                    <div class="cafe__cart"><span>1 item · ₹149</span><b>View cart →</b></div>
+                  </div>
+                </figure></div>
+            </div>
+          </div>
+          <div class="card__words"><h3>Zepto Cafe</h3><p>A revamp built for ten-minute delivery.</p><span class="card__soon">Case study soon</span></div>
+        </article>
+        <article class="card card--zee">
+          <div class="card__turn">
+            <div class="card__back" aria-hidden="true"><span>SJ</span></div>
+            <div class="card__front">
+              <p class="card__metric"><b>₹1.5 Cr</b><span>projected revenue</span></p>
+              <div class="card__phone"><figure class="case__phone zee" aria-hidden="true"><div class="zee__screen">
+          <div class="zee__video"><span class="zee__live">Now playing</span><i></i><b></b></div>
+          <div class="zee__body"><h4>Shop this scene</h4>
+            <div class="zee__row"><p style="--h:332"><i></i><b>Silk saree</b></p><p style="--h:28"><i></i><b>Jhumkas</b></p><p style="--h:268"><i></i><b>Clutch</b></p></div>
+            <h4>Up next</h4><div class="zee__next"><i></i><i></i></div></div>
+          <div class="zee__cta">View product</div></div></figure></div>
+            </div>
+          </div>
+          <div class="card__words"><h3>Zee5</h3><p>Shopping from inside the show.</p></div>
+        </article>
+        <article class="card card--nift">
+          <div class="card__turn">
+            <div class="card__back" aria-hidden="true"><span>SJ</span></div>
+            <div class="card__front">
+              <p class="card__metric"><b>AIR 18</b><span>in the entrance exam</span></p>
+              <div class="card__phone"><figure class="pass" aria-hidden="true"><header><span>Boarding pass</span><b>NIFT</b></header>
+          <div class="pass__route"><b>DEL</b><i></i><b>UX</b></div>
+          <dl><div><dt>Passenger</dt><dd>Saksham Jamwal</dd></div><div><dt>Class</dt><dd>Masters in Experience Design</dd></div><div><dt>Campus</dt><dd>Delhi</dd></div><div><dt>Rank</dt><dd class="pass__big">AIR 18</dd></div></dl>
+          <footer></footer></figure></div>
+            </div>
+          </div>
+          <div class="card__words"><h3>NIFT Delhi</h3><p>Masters in Experience Design.</p></div>
+        </article>
+      </div>
+      <!-- where the fall ends (fall.js draws the place, deck.js plays it). The lettering is Sloop Script and Italiana, as outlines -->
+      <footer class="foot ground" id="contact" aria-label="Contact">
+        <canvas class="ground__leaves" aria-hidden="true"></canvas>
+        <h2 class="ground__title"><span class="sr-only">Enjoyed the ride? Let’s talk</span>
+          <svg class="ground__word" viewBox="20 -36 1010 416" aria-hidden="true">
+            <defs><mask id="swash" maskUnits="userSpaceOnUse" x="0" y="-60" width="600" height="460"><path class="ground__pen" pathLength="1" d="M490,137C430,-5 250,-45 140,28C38,96 40,250 140,268C200,278 240,250 258,212" /></mask><mask id="tail" maskUnits="userSpaceOnUse" x="560" y="-60" width="480" height="300"><path class="ground__pen ground__pen--late" pathLength="1" d="M628,40C560,78 576,166 700,168C815,170 908,128 964,50" /></mask></defs>
+            <path d="M490.8 136.6L486.1 126.2L480.9 116.0L475.3 106.3L469.3 97.0L463.0 88.0L456.2 79.4L449.2 71.3L441.8 63.5L434.0 56.1L426.0 49.1L417.8 42.5L409.2 36.3L400.5 30.5L391.5 25.1L382.3 20.1L372.9 15.4L363.4 11.2L353.7 7.4L343.9 4.0L334.0 1.0L324.0 -1.6L313.9 -3.8L303.7 -5.6L293.5 -7.0L283.3 -8.0L273.1 -8.5L262.9 -8.7L252.7 -8.5L242.6 -7.8L232.5 -6.7L222.5 -5.3L212.7 -3.4L202.9 -1.1L193.2 1.7L183.8 4.8L174.4 8.3L165.3 12.3L156.4 16.7L147.6 21.5L139.1 26.7L131.6 31.9L124.4 37.5L117.5 43.3L111.1 49.3L105.0 55.6L99.2 62.2L93.9 68.9L88.9 75.8L84.3 82.9L80.0 90.2L76.1 97.5L72.6 105.0L69.5 112.6L66.7 120.3L64.3 128.0L62.3 135.7L60.6 143.5L59.4 151.3L58.5 159.0L58.0 166.8L58.0 174.5L58.3 182.1L59.1 189.6L60.3 196.9L61.9 204.2L63.9 211.3L66.4 218.1L69.4 224.8L72.8 231.2L76.7 237.3L81.0 243.0L85.7 248.5L90.9 253.5L96.6 258.1L102.6 262.2L109.1 265.9L116.0 269.0L123.2 271.7L130.8 273.7L138.6 275.2L143.5 275.7L148.1 276.0L152.7 276.1L157.1 276.1L161.5 275.9L165.7 275.6L169.9 275.2L174.0 274.6L178.0 273.9L181.8 273.1L185.6 272.2L189.3 271.2L192.9 270.1L196.5 268.9L199.9 267.6L203.2 266.2L206.5 264.7L209.6 263.1L212.7 261.5L215.7 259.8L218.6 258.0L221.5 256.2L224.2 254.2L226.9 252.3L229.5 250.2L232.0 248.1L234.4 245.9L236.8 243.6L239.0 241.3L241.2 239.0L243.4 236.5L245.4 234.0L247.4 231.5L249.2 228.9L251.0 226.3L252.8 223.6L254.4 220.9L256.0 218.1L257.4 215.3L258.8 212.4L257.2 211.6L255.8 214.4L254.3 217.2L252.8 219.9L251.1 222.6L249.4 225.2L247.6 227.7L245.7 230.3L243.8 232.7L241.7 235.1L239.6 237.4L237.4 239.7L235.1 241.9L232.7 244.0L230.2 246.0L227.7 247.9L225.1 249.8L222.4 251.5L219.6 253.2L216.7 254.7L213.8 256.2L210.8 257.6L207.7 258.8L204.5 259.9L201.3 260.9L198.0 261.8L194.7 262.6L191.2 263.3L187.8 263.8L184.2 264.2L180.6 264.5L176.9 264.7L173.2 264.7L169.4 264.6L165.6 264.4L161.7 264.1L157.7 263.7L153.7 263.1L149.6 262.5L145.4 261.7L141.4 260.8L134.6 259.1L128.3 257.0L122.3 254.4L116.8 251.6L111.6 248.4L106.7 244.8L102.1 241.0L97.9 236.9L93.9 232.4L90.3 227.7L86.9 222.7L83.9 217.4L81.1 211.8L78.6 206.0L76.4 200.0L74.6 193.7L73.0 187.2L71.8 180.6L71.0 173.7L70.5 166.7L70.3 159.6L70.5 152.3L71.1 145.0L72.0 137.6L73.3 130.2L75.0 122.7L77.1 115.3L79.6 107.8L82.5 100.5L85.8 93.2L89.5 85.9L93.6 78.9L98.1 71.9L103.0 65.1L108.3 58.6L114.0 52.2L120.1 46.1L126.6 40.2L133.5 34.6L140.9 29.3L149.1 24.0L157.6 19.1L166.4 14.6L175.4 10.6L184.6 7.0L193.9 3.8L203.4 1.1L213.1 -1.3L222.9 -3.2L232.8 -4.7L242.8 -5.8L252.8 -6.5L262.9 -6.8L273.0 -6.6L283.2 -6.1L293.3 -5.1L303.5 -3.8L313.5 -2.0L323.6 0.2L333.5 2.8L343.4 5.7L353.1 9.1L362.7 12.9L372.2 17.1L381.5 21.7L390.6 26.6L399.5 32.0L408.2 37.8L416.7 43.9L424.9 50.5L432.8 57.4L440.5 64.8L447.8 72.5L454.8 80.6L461.5 89.1L467.8 98.0L473.8 107.2L479.3 116.9L484.5 126.9L489.2 137.4Z" mask="url(#swash)" /><path class="ground__l" style="--i:0" d="M491.6 131Q493.5 138.6 489.2 139.3Q488.6 139.3 485.6 134Q475.7 115.2 449.6 115.2Q420.9 115.2 386.6 146.2Q369.1 162 307.4 230.7Q232.5 313.8 175.7 333.6Q266.2 362.7 312 362.7Q344.7 362.7 357.2 345.8Q359.6 344.5 359.9 344.9Q360.9 345.5 360.9 346.5Q360.9 347.2 359.9 348.1Q343.7 374.2 308.7 374.2Q261.5 374.2 178.1 340.2Q175.1 339.2 167.8 335.9Q151.7 340.9 137.1 340.9Q101.2 340.9 94.6 333.6Q93.6 332.3 93.6 331Q93.6 323.4 112.4 322.4Q133.8 321.4 169.1 331.6Q195.2 322.4 226.9 292.1Q242.1 277.5 291.6 223.7Q347.7 163 381 138.6Q418.6 111.2 451.6 111.2Q464.5 111.2 475.1 115.2Q488.6 120.4 491.6 131Z" />
+            <path class="ground__l" style="--i:1" d="M392.3 284.1Q392.3 307.4 400.5 318.3Q408.7 329.2 422 329.2Q440.8 329.2 455.5 323.6L456 324.9Q441 330.8 422.1 330.8Q403.2 330.8 391.4 319.5Q379.5 308.2 379.5 284.7Q379.5 261.2 391.9 248.2Q404.3 235.2 423.5 235.2Q438.9 235.2 449.5 244.5Q460 253.7 460 271.7Q460 272.7 460 273.6H392.9Q392.3 278.7 392.3 284.1ZM393.1 272.1H447.2Q447 254 440.2 245.4Q433.5 236.8 422.8 236.8Q412 236.8 403.7 246.2Q395.3 255.6 393.1 272.1Z" /><path class="ground__l" style="--i:2" d="M470.4 237.5V236H474.3V217.2H487.5V236H516.3V237.5H487.5V305.9Q487.5 318.2 490.2 323.6Q493 329.1 501.7 329.1Q510.4 329.1 519.5 325.5L520 327Q510.6 330.6 498.5 330.6Q486.4 330.6 480.4 325.6Q474.3 320.6 474.3 305.7V237.5Z" /><path class="ground__l" style="--i:3" d="M546.8 231.1H544.3L548.3 204.2H547.7Q544.7 204.2 542.4 202Q540 199.7 540 196.6Q540 193.5 542.3 191.3Q544.5 189 547.7 189Q550.9 189 553.1 191.3Q555.2 193.5 555.2 196Q555.2 198.4 546.8 231.1Z" /><path class="ground__l" style="--i:4" d="M633.9 242.6Q630.9 240.1 624.2 238.4Q617.5 236.8 614.2 236.8Q610.8 236.8 610.2 236.8Q600.1 236.9 595.5 241.9Q591 246.9 591 253.1Q591 259.3 595 263.5Q598.9 267.8 604.9 270.1Q610.8 272.5 617.6 275.5Q624.5 278.5 630.4 281.6Q636.3 284.7 640.3 290.6Q644.2 296.5 644.2 305.4Q644.2 314.2 638 320.4Q631.8 326.6 624.2 328.7Q616.6 330.8 607.8 330.8Q588.6 330.8 579 322.3L580.1 321.2Q583.9 324.7 591.3 327Q598.7 329.2 605.7 329.2Q616.8 329.2 624 323.1Q631.3 317 631.3 307.9Q631.3 298.8 625.8 293.2Q620.4 287.7 612.6 284.6Q604.8 281.5 596.9 278.4Q589 275.3 583.5 269.7Q578.1 264.2 578.1 256.9Q578.1 249.5 581.4 244.9Q584.8 240.3 590.5 238.4Q600.1 235.2 609.6 235.2Q625.8 235.2 634.8 241.3Z" /><path class="ground__l" style="--i:5" d="M709.6 237.5V236H713.6V217.2H726.7V236H755.5V237.5H726.7V305.9Q726.7 318.2 729.4 323.6Q732.2 329.1 740.9 329.1Q749.7 329.1 758.7 325.5L759.2 327Q749.8 330.6 737.7 330.6Q725.6 330.6 719.6 325.6Q713.6 320.6 713.6 305.7V237.5Z" /><path class="ground__l" style="--i:6" d="M849 330Q836.2 330 831.5 325.1Q827.2 321 827.2 318V314Q818 330.8 797.7 330.8Q774 330.8 770.8 309.3Q770.4 307.1 770.4 304.7Q770.4 302.4 771.2 299.5Q771.9 296.7 775.5 293.3Q782.6 286.6 806.9 285.1Q812.9 284.5 818 284.5Q823 284.5 827.2 284.9V253.7Q826.8 253.5 827.2 251.9Q827.6 250.3 826.5 247.8Q825.5 245.2 823.8 242.8Q822.1 240.3 817.8 238.5Q813.5 236.8 806.5 236.8Q799.5 236.8 790.2 239.3Q780.9 241.8 776.6 244.3L775.9 243Q792.6 235.2 809.9 235.2Q829.2 235.2 835.5 242.2Q840.3 247.7 840.3 253.7V316.7Q840.3 322.1 842.5 325Q844.7 327.9 846.9 328.1L849 328.5H854.8V330ZM800.7 329.2Q810.6 329.2 818.6 322.4Q826.6 315.5 827.2 309.1V286.4Q822.1 286 816.9 286Q811.8 286 806.7 286.6Q792.4 288.3 788.1 293Q783.8 297.7 783.8 305.9Q783.8 307.4 783.9 309.3Q785.6 329.2 800.7 329.2Z" /><path class="ground__l" style="--i:7" d="M890.8 330Q874.2 330 869.9 321.4Q869 319.5 869 318V189.2H882.1V316.7Q882.1 322.1 884.3 325Q886.5 327.9 888.7 328.1L890.8 328.5H896.6V330Z" /><path class="ground__l" style="--i:8" d="M923.8 189V282.6L965.1 236H967L936.4 270.6L976.8 330H963.6L928.8 278.9L923.8 284.7V330H910.6V189Z" />
+            <path d="M627.6 39.4L622.7 42.3L618.0 45.5L613.7 48.8L609.7 52.2L606.0 55.8L602.6 59.5L599.6 63.4L596.8 67.3L594.5 71.3L592.4 75.4L590.7 79.6L589.3 83.8L588.3 88.1L587.6 92.3L587.3 96.6L587.3 100.9L587.7 105.2L588.4 109.5L589.4 113.8L590.9 118.0L592.7 122.1L594.8 126.2L597.4 130.2L600.3 134.1L603.5 137.9L607.2 141.6L611.2 145.1L615.7 148.5L620.5 151.8L625.7 154.9L631.3 157.7L637.3 160.4L643.7 162.9L650.5 165.2L657.7 167.2L665.3 168.9L673.4 170.4L681.8 171.6L690.7 172.4L699.9 173.0L708.6 173.3L717.2 173.4L725.7 173.3L734.2 173.0L742.5 172.6L750.8 171.9L759.0 171.1L767.1 170.1L775.1 168.9L783.0 167.5L790.9 165.9L798.6 164.1L806.2 162.1L813.6 160.0L821.0 157.6L828.3 155.1L835.4 152.4L842.4 149.6L849.3 146.6L856.1 143.4L862.7 140.0L869.3 136.6L875.6 132.9L881.9 129.1L888.1 125.2L894.1 121.1L900.0 116.9L905.7 112.6L911.3 108.1L916.9 103.6L922.2 98.8L927.5 94.0L932.6 89.0L937.6 83.9L942.5 78.7L947.2 73.3L951.9 67.9L956.4 62.3L960.7 56.5L964.9 50.7L963.1 49.3L958.8 55.0L954.3 60.6L949.7 66.0L945.0 71.3L940.1 76.4L935.1 81.4L929.9 86.2L924.7 90.8L919.3 95.4L913.7 99.7L908.1 103.9L902.3 107.9L896.4 111.8L890.4 115.5L884.3 119.1L878.1 122.5L871.8 125.7L865.3 128.8L858.8 131.8L852.2 134.6L845.4 137.3L838.6 139.8L831.7 142.2L824.7 144.5L817.6 146.6L810.4 148.6L803.1 150.4L795.8 152.2L788.3 153.8L780.7 155.3L773.1 156.6L765.4 157.9L757.5 159.0L749.6 160.0L741.6 160.8L733.5 161.5L725.3 162.1L717.0 162.6L708.6 162.9L700.1 163.0L691.1 162.9L682.6 162.6L674.5 161.9L666.7 161.0L659.3 159.8L652.3 158.3L645.7 156.6L639.5 154.7L633.6 152.5L628.1 150.1L622.9 147.6L618.2 144.8L613.8 141.8L609.7 138.7L606.1 135.4L602.7 132.0L599.8 128.4L597.2 124.7L595.0 120.9L593.1 117.0L591.6 113.1L590.5 109.0L589.7 105.0L589.2 100.8L589.1 96.7L589.4 92.5L590.0 88.4L590.9 84.2L592.2 80.1L593.8 76.1L595.8 72.1L598.1 68.1L600.7 64.3L603.7 60.5L607.0 56.8L610.6 53.3L614.6 49.9L618.8 46.6L623.4 43.5L628.4 40.6Z" mask="url(#tail)" /><path class="ground__hi" d="M638.3 109.7Q638.3 111.5 635.2 113.8Q634.1 114.6 632 115.3Q629.9 116 628.6 116Q627.9 116 627.6 115.9Q621.3 121.8 621.3 124.6Q621.3 125.6 622.7 125.6Q626.9 125.6 635.5 117.5Q636.1 117 636.3 117.3Q636.6 117.6 636 118.1Q626.5 127 621.8 126.5Q618.9 126.2 619.1 123.2Q619.4 119.6 623.8 115.4Q626.3 113 629.7 110.9Q634 108.2 636.5 108.2Q638.3 108.2 638.3 109.7ZM636.9 109Q635.9 109 632.3 111.8Q629.7 113.8 628 115.5Q628.2 115.6 628.5 115.6Q631 115.6 634.5 112.7Q637.3 110.6 637.3 109.4Q637.3 109.1 637.2 109.1Q637.1 109 636.9 109ZM657.1 117.7Q657.4 118 656.8 118.6Q652.6 122.2 650 124Q646.4 126.5 644.3 126.5Q642.2 126.5 642.2 124.3Q642.2 121.4 648.6 115.6Q649.9 114.5 652.3 112.4Q654.7 110.3 654.7 109.6Q654.7 109.4 654.5 109.3Q653.2 108.8 647.2 112.9Q642.1 116.3 640 118.3Q636.4 121.6 632.3 126.8Q631.9 126.8 631.7 125.8Q631.6 124.9 631.8 124.4Q634 120.2 639.5 114.4Q642.7 111.1 645.1 109.6Q646.5 108.6 649.2 108.6Q645.5 111.2 640.9 116.4Q644.3 113.6 647.9 111.4Q652.8 108.4 654.8 108.4Q656.8 108.4 656.8 110Q656.8 112.3 651.2 117.2Q648.9 119.3 646.4 121.9Q644.2 124.2 644.2 125Q644.2 125.6 644.8 125.6Q646.6 125.6 649.9 123.2Q650 123 656.4 117.8Q656.9 117.4 657.1 117.7ZM674.8 103.6Q674.8 104.3 674.3 104.8Q673.8 105.3 673.1 105.3Q671.4 105.3 671.4 103.6Q671.4 101.9 673.1 101.9Q673.8 101.9 674.3 102.5Q674.8 103 674.8 103.6ZM670.6 108.6Q666.6 111.8 657.5 121.7Q646.2 133.9 637.5 140.6Q615.3 157.7 597.6 157.3Q591 157.2 586.4 154.1Q581.1 150.6 581.1 144.4Q581.1 141.7 582.3 139Q583.2 137 584 137Q584.1 137 584.2 137Q584.2 137.2 583.6 138.6Q582.2 141.4 582.2 144.2Q582.2 149.9 587.1 153.2Q591.3 156.2 597.3 156.4Q607 156.6 617.4 151.5Q625 147.7 634.8 139.9Q643.6 132.8 658.1 117.4Q663.1 112.1 666.3 109.7Q667.9 108.4 670.6 108.6ZM683.5 110Q683.5 113.2 678.1 118.6Q670.4 126.5 666.3 126.5Q663.8 126.5 663.8 123.7Q663.8 119.9 668.4 115.2Q671 112.7 674.3 110.6Q678.4 108.2 681.3 108.2Q683.5 108.2 683.5 110ZM681.8 109.1Q678.8 109.1 670.7 117.5Q665.5 122.8 665.5 124.7Q665.5 125.7 666.5 125.7Q669 125.7 677.4 117.1Q682.6 111.8 682.6 109.7Q682.6 109.1 681.8 109.1ZM706.4 108.5Q706.4 108.7 706 108.9Q705.2 109.4 703.7 110.8Q700.1 114.2 694.9 119.8Q687.2 127.7 686.2 128.8Q677.6 137.6 674 140.6Q653.3 157.7 633.8 157.3Q627.3 157.2 622.7 154.1Q617.3 150.6 617.3 144.4Q617.3 141.7 618.5 139Q619.4 137 620.3 137Q620.4 137 620.5 137Q620.5 137.2 619.9 138.6Q618.5 141.4 618.5 144.2Q618.5 149.9 623.3 153.2Q627.5 156.2 633.5 156.4Q650.9 156.8 671 139.9Q678.8 133.4 691 120.3Q689.5 121.7 687.7 123.1Q683.6 126.4 681.5 126.4Q679.4 126.4 679.4 124.6Q679.4 121.6 683.8 117.1Q688.6 112.2 693.1 109.6Q694.6 108.8 696.8 108.9Q688.6 115.4 683.9 121Q681.4 124 681.4 124.9Q681.4 125.5 682 125.5Q684.7 125.5 696.2 114.7Q699.1 112 702.9 109Q703.9 108.4 706 108.4Q706.4 108.4 706.4 108.5ZM717.8 109.7Q717.8 111.5 714.7 113.8Q713.5 114.6 711.5 115.3Q709.4 116 708.1 116Q707.4 116 707.1 115.9Q700.8 121.8 700.8 124.6Q700.8 125.6 702.1 125.6Q706.3 125.6 715 117.5Q715.6 117 715.8 117.3Q716.1 117.6 715.5 118.1Q706 127 701.3 126.5Q698.4 126.2 698.6 123.2Q698.9 119.6 703.3 115.4Q705.7 113 709.2 110.9Q713.5 108.2 716 108.2Q717.8 108.2 717.8 109.7ZM716.4 109Q715.3 109 711.8 111.8Q709.2 113.8 707.5 115.5Q707.7 115.6 708 115.6Q710.5 115.6 714 112.7Q716.8 110.6 716.8 109.4Q716.8 109.1 716.7 109.1Q716.6 109 716.4 109ZM798.5 90.1Q797.8 93.7 795.2 95Q794.6 95.3 794.5 95Q794.4 94.9 794.9 94.5Q797.3 92.3 797.3 88.9Q797.3 84 792.8 81.5Q789.2 79.6 783.8 79.6Q772.5 79.6 756.5 92.3Q750.2 97.3 738.1 108.6Q729.9 116.3 725.9 121Q723.4 124 723.4 124.9Q723.4 125.3 723.7 125.4Q724.8 125.9 729.5 122.2Q731.1 121 735.2 117.4Q735.6 117 735.9 117.3Q736.1 117.4 736.1 117.5Q736.1 117.8 735.6 118.1Q733.1 120.4 730.1 122.8Q725.6 126.4 723.6 126.4Q721.5 126.4 721.5 124.4Q721.5 123.1 722.7 121.3Q716.6 126.4 714 126.4Q712 126.4 712 124.4Q712 120.8 716.7 116Q719.3 113.4 723.2 111.1Q727.8 108.4 730.8 108.4Q732.6 108.4 732.6 109.6Q732.6 110.5 731.9 111.4Q736.1 107 742.4 101.2Q750 94.3 755.4 90.4Q771.8 78.6 784.1 78.6Q789.8 78.6 793.7 80.6Q798.6 83.2 798.6 88.4Q798.6 89.2 798.5 90.1ZM731 109.1Q728.1 109.1 719.4 117.5Q713.9 122.8 713.9 124.9Q713.9 125.3 714.3 125.5Q715.4 126.1 720.2 122.1Q723.5 119.4 725.7 117.1Q731.7 111 731.7 109.7Q731.7 109.1 731 109.1ZM810.9 102.1Q810.6 102.2 810.4 102.2Q810.2 102.2 810.2 102.1Q810.1 101.9 810.6 101.5Q812.9 99.6 812.9 95.6Q812.9 90.7 808.5 88.5Q805.2 86.8 799.8 86.8Q788.6 86.9 772.5 99.7Q766.4 104.5 760.8 109.9H765.4Q765.9 109.9 765.7 110.3Q765.6 110.6 765 110.6Q762 110.6 759.9 110.8Q748.2 122.5 748.2 124.8Q748.2 125.6 749.2 125.6Q752.2 125.6 760.8 117.5Q761.1 117.3 761.4 117.3Q761.5 117.3 761.6 117.4Q761.8 117.6 761.2 118.3Q752.2 126.7 748.8 126.7Q746.2 126.7 746.2 124.2Q746.2 121.8 750.4 117Q751.8 115.3 756.3 110.8Q754.9 110.8 752.6 111.1Q752 111.1 752.1 110.8Q752.2 110.6 752.7 110.4Q754 110.2 757.1 110Q764.2 103 771.3 97.8Q787.4 86 799.9 85.9Q805.6 85.9 809.4 87.8Q814.3 90.2 814.3 95.4Q814.3 100.3 810.9 102.1ZM833.4 90.1Q832.8 93.7 830.1 95Q829.6 95.3 829.5 95Q829.4 94.9 829.8 94.5Q832.2 92.3 832.2 88.9Q832.2 84 827.7 81.5Q824.1 79.6 818.7 79.6Q807.5 79.6 791.4 92.3Q778.5 102.6 767.7 114.4Q770.3 112.4 773.9 110.6Q778.1 108.4 780.2 108.4Q782.3 108.4 782.3 110Q782.3 112.1 776.7 117.2Q773.2 120.4 771.9 121.9Q769.7 124.4 769.7 125.1Q769.7 125.6 770.4 125.6Q771.9 125.6 775.5 123.1Q777.7 121.5 781.5 118.2Q782 117.7 782.3 118Q782.5 118.4 782 118.9Q773.4 126.5 769.8 126.5Q767.7 126.5 767.7 124.3Q767.7 121.4 774.1 115.6Q775.4 114.5 777.8 112.4Q780.2 110.3 780.2 109.6Q780.2 109.4 780 109.3Q778.7 108.8 773.4 111.9Q768.9 114.5 766.9 116.2Q762.3 120.1 757.8 126.8Q757.4 126.8 757.1 125.8Q756.8 124.9 757.1 124.4Q759.5 119.8 764.7 113.9Q777 100.1 790.4 90.4Q806.7 78.6 819.1 78.6Q824.8 78.6 828.7 80.6Q833.6 83.2 833.6 88.4Q833.6 89.2 833.4 90.1ZM798.5 109.7Q798.5 111.5 795.4 113.8Q794.3 114.6 792.2 115.3Q790.1 116 788.8 116Q788.2 116 787.9 115.9Q781.6 121.8 781.6 124.6Q781.6 125.6 782.9 125.6Q787.1 125.6 795.7 117.5Q796.3 117 796.6 117.3Q796.8 117.6 796.3 118.1Q786.7 127 782 126.5Q779.1 126.2 779.3 123.2Q779.6 119.6 784 115.4Q786.5 113 790 110.9Q794.2 108.2 796.7 108.2Q798.5 108.2 798.5 109.7ZM797.2 109Q796.1 109 792.5 111.8Q790 113.8 788.2 115.5Q788.4 115.6 788.7 115.6Q791.2 115.6 794.8 112.7Q797.5 110.6 797.5 109.4Q797.5 109.1 797.4 109.1Q797.3 109 797.2 109ZM828.6 110.5Q828.5 111.8 827.7 111.6Q826.8 110.7 825.4 110.6Q822 110.5 813.8 118.3Q810.3 121.6 806.1 126.8Q805.7 126.8 805.5 125.8Q805.4 124.9 805.6 124.4Q807.8 120.2 813.3 114.4Q816.5 111.1 818.8 109.6Q820.4 108.6 823 108.6Q818.6 111.5 814.5 116.2L814.7 116.5Q824.3 108.1 827.2 108.7Q828.7 109 828.6 110.5ZM842 103.6Q842 105.3 840.4 105.3Q838.7 105.3 838.7 103.6Q838.7 101.9 840.4 101.9Q842 101.9 842 103.6ZM837.4 108.6Q829 116.2 824.9 121Q822.5 123.9 822.5 125Q822.5 125.6 823.2 125.6Q826 125.6 834.9 117.6Q835.3 117.4 835.5 117.4Q835.9 117.4 835.9 117.7Q835.9 117.8 835.5 118.1Q832.8 120.8 829.5 123.2Q825 126.5 822.7 126.5Q820.4 126.5 820.4 124.6Q820.4 121.7 824.9 117.1Q830.7 111 834.1 109.2Q835.5 108.5 837.4 108.6ZM918.3 90.1Q917.6 93.7 915 95Q914.4 95.3 914.3 95Q914.2 94.9 914.7 94.5Q917.1 92.3 917.1 88.9Q917.1 84 912.6 81.5Q909 79.6 903.6 79.6Q892.3 79.6 876.3 92.3Q870 97.3 857.9 108.6Q849.7 116.3 845.7 121Q843.2 124 843.2 124.9Q843.2 125.3 843.5 125.4Q844.6 125.9 849.3 122.2Q850.9 121 855 117.4Q855.4 117 855.7 117.3Q855.9 117.4 855.9 117.5Q855.9 117.8 855.4 118.1Q852.9 120.4 849.9 122.8Q845.4 126.4 843.4 126.4Q841.3 126.4 841.3 124.4Q841.3 123.1 842.5 121.3Q836.4 126.4 833.8 126.4Q831.8 126.4 831.8 124.4Q831.8 120.8 836.5 116Q839.1 113.4 843 111.1Q847.6 108.4 850.6 108.4Q852.4 108.4 852.4 109.6Q852.4 110.5 851.7 111.4Q855.9 107 862.2 101.2Q869.8 94.3 875.2 90.4Q891.6 78.6 903.9 78.6Q909.6 78.6 913.5 80.6Q918.4 83.2 918.4 88.4Q918.4 89.2 918.3 90.1ZM850.8 109.1Q847.9 109.1 839.2 117.5Q833.7 122.8 833.7 124.9Q833.7 125.3 834.1 125.5Q835.2 126.1 840 122.1Q843.3 119.4 845.5 117.1Q851.5 111 851.5 109.7Q851.5 109.1 850.8 109.1ZM871.1 109.7Q871.1 111.5 868 113.8Q866.9 114.6 864.8 115.3Q862.7 116 861.4 116Q860.7 116 860.4 115.9Q854.1 121.8 854.1 124.6Q854.1 125.6 855.5 125.6Q859.7 125.6 868.3 117.5Q868.9 117 869.1 117.3Q869.4 117.6 868.8 118.1Q859.3 127 854.6 126.5Q851.7 126.2 851.9 123.2Q852.2 119.6 856.6 115.4Q859.1 113 862.5 110.9Q866.8 108.2 869.3 108.2Q871.1 108.2 871.1 109.7ZM869.7 109Q868.7 109 865.1 111.8Q862.5 113.8 860.8 115.5Q861 115.6 861.3 115.6Q863.8 115.6 867.3 112.7Q870.1 110.6 870.1 109.4Q870.1 109.1 870 109.1Q869.9 109 869.7 109ZM889 109.1Q883.3 112 880.9 113.9Q877.1 116.9 875 120.1Q874.7 120.5 874.4 120.4Q874.1 120.3 874.3 119.8Q875.8 116.2 881.8 111.4Q882.8 110.6 887.5 107.5Q890.9 105.1 892.6 103.3Q895.3 100 895.3 97.9Q895.3 96.5 893.8 96.2Q891.4 95.8 888.7 98.2Q887.6 99.2 886.5 101.2Q885 103.4 884.1 103.2Q883.7 103.1 883.7 102.7Q883.7 102.2 884.4 101.2Q885.7 99.2 888.1 97.4Q891.4 95 894.2 95.3Q897.6 95.8 897.6 99.2Q897.6 104.8 889 109.1ZM873.7 124.6Q873.5 126.2 871.9 126.2Q870.1 126.2 870.3 124.6Q870.4 124 870.9 123.4Q871.5 122.9 872.2 122.9Q873.8 122.9 873.7 124.6Z" /><path class="ground__star" d="M966 -14C969 26 975 34 1018 38C975 42 969 50 966 92C963 50 957 42 914 38C957 34 963 26 966 -14Z" />
+          </svg>
+        </h2>
+        <ul class="ground__apps">
+          <li><a href="mailto:s.jamwal.ux@gmail.com" aria-label="Gmail"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#fff" /><path fill="#4285f4" d="M13 47h7V30l-10-7.500V44a3 3 0 0 0 3 3Z" /><path fill="#34a853" d="M44 47h7a3 3 0 0 0 3-3V22.500L44 30Z" /><path fill="#fbbc04" d="M44 18.500V30l10-7.500v-3.300c0-4.100-4.700-6.500-8-4Z" /><path fill="#ea4335" d="M20 30V18.500l12 9 12-9V30l-12 9Z" /><path fill="#c5221f" d="M10 19.200v3.300L20 30V18.500l-2-1.500c-3.300-2.400-8-.1-8 2.200Z" /></svg></a></li>
+          <li><a href="https://www.linkedin.com/in/sakshamjamwal27/" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#0a66c2" /><path fill="#fff" d="M14.500 25.500h7.400V49h-7.400ZM18.200 14a4.300 4.300 0 1 1 0 8.600 4.300 4.300 0 0 1 0-8.600ZM26.500 25.500h7.100v3.200c1.100-2 3.600-3.800 7.200-3.800 7.500 0 8.900 4.800 8.900 11.200V49h-7.400V37.500c0-2.700-.1-6.200-3.800-6.200s-4.500 2.900-4.500 6V49h-7.500Z" /></svg></a></li>
+          <li><a href="https://www.instagram.com/s.magink/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="ig" cx=".28" cy="1.05" r="1.15"><stop offset=".05" stop-color="#ffd35c" /><stop offset=".38" stop-color="#fa6a37" /><stop offset=".62" stop-color="#d9307e" /><stop offset="1" stop-color="#6a3fd6" /></radialGradient></defs><rect width="64" height="64" rx="15" fill="url(#ig)" /><g fill="none" stroke="#fff" stroke-width="4"><rect x="14" y="14" width="36" height="36" rx="11" /><circle cx="32" cy="32" r="8.500" /></g><circle cx="42.500" cy="21.500" r="2.600" fill="#fff" /></svg></a></li>
+        </ul>
+        <div class="foot__base">
+          <span>Bangalore, India</span>
+          <span>©2026 Saksham Jamwal</span>
+          <a href="#about">Take the ride again</a>
+        </div>
+      </footer>
+    </section>
+  </div>
+
+  <!-- ───────── a project, opened: its phone leaves the card and becomes the top of the case study (../v7/sheet.js) ───────── -->
+  <div class="view" hidden>
+    <div class="view__veil"></div>
+    <div class="view__ground view__ground--back" aria-hidden="true"></div>
+    <article class="view__sheet" role="dialog" aria-modal="true" aria-label="Wealth Tracking case study">
+      <div class="view__scroll" data-lenis-prevent tabindex="-1">
+        <div class="land" aria-hidden="true"><p class="land__word script">Wealth</p><div class="land__slot"></div></div>
+        <div class="cs">
+          <header class="cs-intro">
+            <p class="cs-kicker mono">INDmoney · Tracking revamp</p>
+            <h1 class="cs-title">From seeing money to <span class="script">understanding</span> it</h1>
+            <dl class="cs-meta mono">
+              <div><dt>Role</dt><dd>Senior product designer</dd></div>
+              <div><dt>Scope</dt><dd>8 trackers, one NetWorth View</dd></div>
+              <div><dt>Impact</dt><dd>+243% MAU on equity</dd></div>
+            </dl>
+          </header>
+
+          <section class="cs-block cs-today">
+            <p class="cs-label mono">Today INDmoney tracks</p>
+            <p class="cs-huge">₹5,00,000 Cr</p>
+            <p class="cs-line">worth of portfolios across</p>
+            <p class="cs-huge">~2.9M</p>
+            <p class="cs-line">people tracking their wealth every month</p>
+          </section>
+
+          <section class="cs-block">
+            <p class="cs-label mono">The problem · before the revamp</p>
+            <p class="cs-lead">When I joined, getting a complete view of your finances wasn’t nearly as easy as it is today. The tracking products already existed, but…</p>
+            <ol class="cs-points">
+              <li><span class="mono">01</span><p>Asset tracking was <span class="script">scattered</span> across the app</p></li>
+              <li><span class="mono">02</span><p>Each tracker was flat, a <span class="script">surface-level</span> overview</p></li>
+              <li><span class="mono">03</span><p>The information was often <span class="script">not useful</span> or inaccurate</p></li>
+            </ol>
+          </section>
+
+          <section class="cs-block cs-objective">
+            <p class="cs-label mono">Our objective</p>
+            <p class="cs-statement">We didn’t just want users to <em>see</em> their money. We wanted to help them <span class="script">understand</span> it: where it was, how they’d invested it, and how their wealth was changing.</p>
+          </section>
+
+          <section class="cs-block cs-split">
+            <div>
+              <p class="cs-label mono">Step one</p>
+              <h2 class="cs-h">Every asset, consolidated into one <span class="script">NetWorth View</span></h2>
+              <p class="cs-text">One place to see overall net worth, with a clear breakdown of assets and liabilities.</p>
+            </div>
+            <figure class="cs-shot"><img src="../wealth-tracking/assets/s10-iphone@2x.png" alt="NetWorth View: total net worth with a breakdown by asset" loading="lazy" /></figure>
+          </section>
+
+          <section class="cs-block">
+            <p class="cs-label mono">Deep dive · Equity tracking</p>
+            <h2 class="cs-h">Two halves of a portfolio lived in different places. We brought them <span class="script">together</span>.</h2>
+            <figure class="cs-shot cs-shot--pair">
+              <img src="../wealth-tracking/assets/s19-phone-allbrokers@2x.png" alt="Equity across all brokers" loading="lazy" />
+              <img src="../wealth-tracking/assets/s19-phone-indstocks@2x.png" alt="INDstocks holdings" loading="lazy" />
+            </figure>
+            <dl class="cs-stats">
+              <div><dt class="mono">MAU</dt><dd><b>+243%</b><span>78k → 268k</span></dd></div>
+              <div><dt class="mono">Visits per user</dt><dd><b>9.8</b><span>from 6.4 / month</span></dd></div>
+              <div><dt class="mono">Broker drill-in</dt><dd><b>18.9%</b><span>from 15.7%</span></dd></div>
+              <div><dt class="mono">Stop tracking</dt><dd><b>0.5%</b><span>from 1.6%</span></dd></div>
+            </dl>
+          </section>
+
+          <section class="cs-block">
+            <p class="cs-label mono">Scaling it across</p>
+            <h2 class="cs-h">The same approach, applied to every <span class="script">asset class</span></h2>
+            <ul class="cs-rows">
+              <li><span class="cs-rows__name">Savings accounts</span><span class="mono">82k → 177k MAU</span><b>+115%</b><span class="mono">depth 13.2%</span></li>
+              <li><span class="cs-rows__name">Bonds</span><span class="mono">33k → 102k MAU</span><b>+208.8%</b><span class="mono">depth 8.6%</span></li>
+              <li><span class="cs-rows__name">Deposits</span><span class="mono">96k → 99k MAU</span><b>+3%</b><span class="mono">depth 7.0%</span></li>
+            </ul>
+          </section>
+
+          <section class="cs-block">
+            <p class="cs-label mono">Then, more products</p>
+            <h2 class="cs-h">New integrations brought the rest of a user’s financial life into <span class="script">INDmoney</span></h2>
+            <figure class="cs-shot cs-shot--wide"><img src="../wealth-tracking/assets/s30-strip@2x.png" alt="Gold, silver, US stocks, PPF and PMS trackers" loading="lazy" /></figure>
+            <ul class="cs-rows"><li><span class="cs-rows__name">New trackers</span><span class="mono">76k → 100k MAU</span><b>+30%</b><span class="mono">depth 8.0%</span></li></ul>
+          </section>
+
+          <footer class="cs-end">
+            <p class="cs-thanks script">Thank you!</p>
+            <div class="cs-end__links">
+              <button class="pill pill--solid mono" type="button" data-close>Back to the cards ↑</button>
+              <a class="pill mono" href="../wealth-tracking/deck.html" target="_blank" rel="noopener">See the full deck ↗</a>
+            </div>
+          </footer>
+        </div>
+      </div>
+    </article>
+    <div class="view__ground view__ground--front" aria-hidden="true"></div>
+    <button class="view__close pill pill--solid mono" type="button" data-close>Back to the cards ✕</button>
+  </div>
+  <div class="spacer" aria-hidden="true"></div>
+  <script type="module" src="main.js"></script>
+  <script src="/iter.js" defer></script>
+</body>
+</html>
