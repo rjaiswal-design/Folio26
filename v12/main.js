@@ -47,7 +47,7 @@ const flight = deck({ reduce, seek, fine, sound });
 document.querySelector('.hero__ride').addEventListener('click', () => {
   sound.start();
   const y = yFor(plane);
-  if (lenis) lenis.scrollTo(y, { duration: 6.3, easing: (t) => (t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2) }); else scrollTo(0, y);
+  if (lenis) lenis.scrollTo(y, { duration: 4.4, easing: (t) => (t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2) }); else scrollTo(0, y);
 });
 
 measure();

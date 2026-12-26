@@ -1,14 +1,15 @@
-// V12 · the way down. It opens with a climb to 30,000 ft (CLIMB seconds, by itself), and the scroll brings us back to the ground,
+// V12 · the way down. The egg flies in from the left (FLY_IN seconds, by itself), and the scroll brings us from 30,000 ft to the ground,
 // in screens of scroll (s). FEET says how high we are at each point; the line (.alt) shows it, and the clouds get closer with it:
 //
-//   0    30,000 ft: the name, and the egg
-//   .3   15,000 ft: the intro comes up, and from 1.2 lights up letter by letter
-//   2.2  the words dim, and one at a time each company's icon puffs up and lets a card out, onto a pile
-//   3.4  10,000 ft: the pile slides apart into a row, which runs sideways with the scroll (or drag, swipe, arrows)
-//   4.7  one more scroll and we drop to the ground in LAND seconds, straight down: the work goes up, and the field comes up under it
+//   0     30,000 ft: the name, and the egg
+//   .1    15,000 ft: the names leave at their own speeds, clouds go past, and the egg flies down with us, to sit over the intro,
+//         which lights up letter by letter from .95
+//   1.75  the egg flies off; the words dim, and each company's icon lets a card out, onto a pile
+//   2.2   10,000 ft: the pile slides apart into a row (on a phone it runs sideways with the scroll)
+//   DROP  one screen down to the ground, and it goes exactly as fast as you scroll, like any page
 //
-//   The scroll only starts the pile, the row and the landing; they then play at their own pace, so stopping never leaves
-//   anything halfway. Scrolling back plays them backwards.
+//   The scroll only starts the pile and the row; they then play at their own pace, so stopping never leaves them halfway.
+//   Scrolling back plays them backwards.
 import { sheetView } from '../v7/sheet.js';
 import { clouds } from './clouds.js';
 import { photos } from './photos.js';
@@ -18,9 +19,9 @@ const mix = (a, b, t) => a + (b - a) * t;
 const smooth = (t) => t * t * (3 - 2 * t), ease = (t) => (t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2), span = (t, a, b) => clamp((t - a) / (b - a));
 const settle = (t) => 1 - (1 - t ** 1.6) ** 4;      // leaves gently, and takes most of its time arriving
 
-const SCREENS = 5.2, at = (s) => s / SCREENS, CLIMB = 2.2;
-const PILE = 2.2, NEXT = .24, FAN = 3, DEAL = 3.4, ROW = 4.1, PAN = .6, DROP = ROW + PAN, LAND = 1.9;      // when each part starts, and how long the row takes to go by
-export const RIDE = { screens: SCREENS, first: at(ROW), about: at(2.15) };
+const PILE = 1.75, NEXT = .1, FAN = 2.05, DEAL = 2.2, ROW = 2.6, PAN = innerWidth < 960 ? .7 : .3, DROP = ROW + PAN, SCREENS = DROP + 1;      // when each part starts, and how long the row takes to go by
+const at = (s) => s / SCREENS, FLY_IN = 2.9;
+export const RIDE = { screens: SCREENS, first: at(ROW), about: at(1.62) };
 // how the pile lies, from the top: a turn, and a nudge as a share of a card. BORN: the order on the pile, bottom first.
 const LIE = [[4, .02, 0], [-6, -.07, .02], [11, .10, .01], [-13, -.13, .03]], BORN = [0, 1, 2], SMALL = .6;
 
@@ -29,17 +30,16 @@ const track = (P) => {
   const n = P.length, D = P.slice(1).map((p, i) => (p[1] - P[i][1]) / (p[0] - P[i][0])), M = P.map((_, i) => (i === 0 || i === n - 1 ? 0 : D[i - 1] * D[i] <= 0 ? 0 : 2 / (1 / D[i - 1] + 1 / D[i])));
   return (x) => { if (x <= P[0][0]) return P[0][1]; if (x >= P[n - 1][0]) return P[n - 1][1]; let i = 0; while (x > P[i + 1][0]) i++; const h = P[i + 1][0] - P[i][0], t = (x - P[i][0]) / h, t2 = t * t, t3 = t2 * t; return (2 * t3 - 3 * t2 + 1) * P[i][1] + (t3 - 2 * t2 + t) * h * M[i] + (3 * t2 - 2 * t3) * P[i + 1][1] + (t3 - t2) * h * M[i + 1]; };
 };
-// in screen heights: where the hero and the text are, and how much blue lies over the clouds
-const HERO = track([[at(.12), 0], [at(1.2), -1.35]]);
-const TINT = track([[at(.2), 0], [at(1.1), 1], [at(DEAL), 1], [at(DEAL + 1), .8], [1, .8]]);
-const TEXT = track([[at(.29), .80], [at(1.18), 0], [1, 0]]), LIT = [at(1.18), at(2.15)];
-const FEET = track([[at(.1), 30000], [at(1.18), 15000], [at(PILE), 15000], [at(DEAL + .3), 10000], [1, 10000]]);
-const STOPS = [[0, 'Hello'], [at(2.15), 'About me'], [at(ROW), 'The work'], [1, 'Let’s talk']];
+// in screen heights: where the text is, and how much blue lies over the clouds
+const TINT = track([[at(.15), 0], [at(.95), 1], [at(DEAL), 1], [at(DEAL + .7), .8], [1, .8]]);
+const TEXT = track([[at(.22), .85], [at(1), 0], [1, 0]]), LIT = [at(.92), at(1.6)];
+const FEET = track([[at(.1), 30000], [at(1), 15000], [at(PILE), 15000], [at(DEAL + .3), 10000], [1, 10000]]);
+const STOPS = [[0, 'Hello'], [at(1.62), 'About me'], [at(ROW), 'The work'], [1, 'Let’s talk']];
 
 const px = (v) => v.toFixed(2);
 export function deck({ reduce, fine, sound, seek }) {
   const sec = document.querySelector('.ride'), hero = sec.querySelector('.hero'), box = sec.querySelector('.deck'), head = sec.querySelector('.deck__head'), end = sec.querySelector('.foot');
-  const blue = sec.querySelector('.story__blue'), text = sec.querySelector('.story'), letters = [], egg = hero.querySelector('.stage__egg'), field = sec.querySelector('.field'), land = field.querySelector('.field__land'), dusk = field.querySelector('.field__sky');
+  const blue = sec.querySelector('.story__blue'), text = sec.querySelector('.story'), letters = [], egg = hero.querySelector('.stage__egg'), field = sec.querySelector('.field'), land = field.querySelector('.field__land');
   const marks = []; let puffy = null;
   {   // each letter on its own, kept together in words; screen readers get the sentence. A company (<b>) also gets
       // its puffy icon in front of it (puffs.js)
@@ -75,7 +75,7 @@ export function deck({ reduce, fine, sound, seek }) {
   const play = { out: marks.map(() => (reduce ? 1 : 0)), fan: reduce ? 1 : 0, deal: reduce ? 9 : 0 }, FLY = .85, OPEN = 1.5, GAP = .05, DEALT = OPEN + GAP * 2;
   function advance(dt, s) {
     if (reduce) return;
-    if (s < 1.5) { play.out.fill(0); play.fan = play.deal = 0; return; }
+    if (s < 1.3) { play.out.fill(0); play.fan = play.deal = 0; return; }
     const { out } = play, last = out.length - 1, hurry = s > DEAL || s < PILE ? 2.2 : 1, go = (v, up, time, top = 1) => clamp(v + (up ? dt : -dt) * hurry / time, 0, top);
     const dealt = play.deal > 0;
     out.forEach((v, i) => { const up = s > PILE + i * NEXT; out[i] = go(v, up ? i === 0 || out[i - 1] > .72 || v > 0 : !(play.fan === 0 && (i === last || out[i + 1] < .28)), FLY); });
@@ -83,7 +83,7 @@ export function deck({ reduce, fine, sound, seek }) {
     play.deal = clamp(play.deal + (s > DEAL && play.fan > .5 ? dt : -dt * 1.5), 0, DEALT);      // (never hurried: it's the part you watch)
   }
 
-  let W = 1, H = 1, P = 0, air = null, grass = null; const S = () => P * SCREENS;
+  let W = 1, H = 1, P = 0, air = null, grass = null, k = 1, rest = { x: 0, y: 0 }; const S = () => P * SCREENS;
   const row = { w: 1, h: 1, gap: 1, x: 0, y: 0, run: 0, pan: 0 };
   function layout() {
     W = sec.clientWidth; H = sec.clientHeight; from = null;
@@ -101,7 +101,7 @@ export function deck({ reduce, fine, sound, seek }) {
     box.style.setProperty('--cw', `${row.w}px`);      // the words are sized to the card
     for (const c of cards) { c.el.style.width = `${row.w}px`; c.turn.style.height = `${row.h}px`; }
     Object.assign(head.style, { left: `${row.x - row.w / 2}px`, right: `${more ? pad : row.x - row.w / 2}px`, top: `${row.y - row.h / 2}px` });
-    air?.resize(W, H);
+    air?.resize(W, H); k = Math.min(W / 1920, H / 1080); rest = { x: W / 2 + 10 * k, y: H / 2 + 69 * k };      // (where the egg sits in the composition, style.css)
     grass?.resize(W, H);
   }
 
@@ -169,10 +169,10 @@ export function deck({ reduce, fine, sound, seek }) {
     }
     // the words step back while the cards are out; the icons stay bright
     const dim = +(1 - .62 * (reduce ? 0 : smooth(clamp(play.out[0] / .6)))).toFixed(3); if (dim !== text.dim) { text.dim = dim; text.style.color = `rgba(255, 255, 255, ${dim})`; }
-    text.style.opacity = ((1 - (reduce ? smooth(span(s, DEAL - .4, DEAL)) : smooth(clamp(play.deal / .5)))) * (1 - smooth(span(s, DEAL + .8, DROP)))).toFixed(3);      // (gone by the end, however fast you got there)
+    text.style.opacity = ((1 - (reduce ? smooth(span(s, DEAL - .4, DEAL)) : smooth(clamp(play.deal / .5)))) * (1 - smooth(span(s, DEAL + .4, DROP)))).toFixed(3);      // (gone by the end, however fast you got there)
 
     // the cards
-    const show = s > (reduce ? DEAL : 1.2); box.style.visibility = show ? 'visible' : 'hidden';
+    const show = s > (reduce ? DEAL : 1.3); box.style.visibility = show ? 'visible' : 'hidden';
     if (show) {
       if (!from) sources();
       row.pan = clamp((s - ROW) / PAN);
@@ -209,32 +209,52 @@ export function deck({ reduce, fine, sound, seek }) {
   const alt = sec.querySelector('.alt'), now = alt.querySelector('.alt__now'), num = now.querySelector('b'), what = now.querySelector('span'), sky = () => sec.querySelector('.ride__sky');
   alt.querySelectorAll('button').forEach((b, i) => b.addEventListener('click', () => seek(STOPS[i][0], { duration: 1.6 })));
   const album = photos(sec, end.querySelector('.desk__open'));
-  let climbed = reduce ? 1 : 0, ready = false, landing = 0, there = false, shown = '', called = '';
+  const stage = hero.querySelector('.stage'), part = (q) => hero.querySelector(q), puffs = [...sec.querySelectorAll('.drift')];
+  // how much faster than the scroll each part of the first screen goes up: near things faster, far things slower
+  const LAYERS = [[part('.stage__name--first'), 1.30, -.05], [part('.stage__name--last'), 1.02, .05], [part('.stage__hi'), 1.52, -.05], [part('.stage__ring'), .74, 0]], ride = part('.hero__ride');
+  let flown = reduce ? 1 : 0, ready = false, there = false, shown = '', called = '', bank = 0, was = null;
+  // where the egg is (its middle, in px), how big, and how it tips
+  function path(s) {
+    const t = 1 - (1 - flown) ** 2.1, left = 1 - t, wave = Math.sin(t * Math.PI * 2.6 + .5) * left ** .8 * H * .21;      // in from the left, in waves that die down
+    let x = rest.x - left * (W * .5 + 620 * k), y = rest.y + wave, z = 1 - left * .22;
+    // down with us, in one long curve, to its place over the intro
+    const e = smooth(span(s, .06, 1.02)), over = Math.min(.8, H * .148 / (581 * k)); if (e) { x = mix(x, W * .5, e) + Math.sin(e * Math.PI) * W * .23; y = mix(y, H * (W < 761 ? .155 : .160), e) + Math.sin(e * Math.PI) * H * .17; z = mix(z, over, 1 - (1 - e) ** 1.5); }
+    // and away, up to the right
+    const o = span(s, PILE - .12, PILE + .62); if (o) { x += o ** 1.6 * (W * .55 + 500 * k); y += Math.sin(o * Math.PI * 1.5) * H * .05 - o ** 2 * H * .10; z *= 1 + o * .5; }
+    return { x, y, z };
+  }
   function flight(dt, s) {
     const root = document.documentElement.classList;
-    // up to 30,000 ft, by itself; a scroll hurries it along
-    if (ready && climbed < 1) climbed = Math.min(1, climbed + dt * (s > .01 ? 2.4 : 1) / CLIMB);
-    if (climbed === 1 && makePuffs.done !== true) { makePuffs.done = true; makePuffs(); setTimeout(() => import('./field.js').then(({ hill }) => hill(land, { small: W < 761, reduce })).then((g) => { grass = g; layout(); }).catch((e) => { console.warn('V12: no hill', e); field.classList.add('is-plain'); }), reduce ? 0 : 700); }
-    landing = clamp(landing + (s > DROP + .1 ? dt : dt * (s < DROP - 1 ? -4 : -1.3)) / (reduce ? .001 : LAND));
-    const up = 1 - (1 - climbed) ** 3, fell = 1 - (1 - landing ** 1.7) ** 3, feet = FEET(P) * up * (1 - fell);
+    // in from the left, by itself; a scroll hurries it along
+    if (ready && flown < 1) flown = Math.min(1, flown + dt * (s > .01 ? 2.4 : 1) / FLY_IN);
+    if (flown === 1 && makePuffs.done !== true) { makePuffs.done = true; makePuffs(); setTimeout(() => import('./field.js').then(({ hill }) => hill(land, { small: W < 761, reduce })).then((g) => { grass = g; layout(); }).catch((e) => { console.warn('V12: no hill', e); field.classList.add('is-plain'); }), reduce ? 0 : 700); }
+    const fell = span(s, DROP, SCREENS), feet = FEET(P) * (1 - fell);
 
     // the line
     alt.style.setProperty('--a', (feet / 30000).toFixed(4));
     const say = `${(feet > 29990 ? 30000 : Math.round(feet / 50) * 50).toLocaleString('en-US')} ft`; if (say !== shown) num.textContent = shown = say;
-    const name = fell > .5 ? 3 : s > 2.8 ? 2 : s > .65 ? 1 : 0; if (STOPS[name][1] !== called) { what.textContent = called = STOPS[name][1]; alt.querySelectorAll('button').forEach((b, i) => (i === name ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'))); }
+    const name = fell > .5 ? 3 : s > 2 ? 2 : s > .5 ? 1 : 0; if (STOPS[name][1] !== called) { what.textContent = called = STOPS[name][1]; alt.querySelectorAll('button').forEach((b, i) => (i === name ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'))); }
 
-    // the name and the egg: up out of the clouds first, the words once it's there
-    const hy = HERO(P), seen = hy > -1.34; hero.style.visibility = seen ? 'visible' : 'hidden'; if (seen) hero.style.transform = `translateY(${px((hy * 1.06 + (1 - up) * .62) * H)}px)`;
-    root.toggle('is-climbing', climbed < .62);
-    if (seen) egg.style.transform = `translate(${px(ptr.x * 16)}px, ${px(ptr.y * 10 + (reduce ? 0 : Math.sin(clock * .9) * 9))}px) rotate(${(reduce ? 0 : Math.sin(clock * .6) * .8 - (1 - up) * 9).toFixed(2)}deg)`;
+    // the egg flies in first; the words slide out from it once it's nearly there
+    const seen = s < PILE + .64; hero.style.visibility = seen ? 'visible' : 'hidden'; root.toggle('is-climbing', flown < .66);
+    if (seen) {
+      const a = path(s), b = was ?? a, vx = (a.x - b.x) / Math.max(dt, .004), vy = (a.y - b.y) / Math.max(dt, .004); was = a;
+      bank = mix(bank, clamp(vy / W * 26, -13, 13) + clamp(vx / W * 5, -4, 6), .12);      // it leans into its flight
+      egg.style.transform = `translate(${px((a.x - rest.x) / k + ptr.x * 16)}px, ${px((a.y - rest.y) / k + ptr.y * 10 + (reduce ? 0 : Math.sin(clock * .9) * 9))}px) scale(${a.z.toFixed(4)}) rotate(${(reduce ? 0 : Math.sin(clock * .6) * .8 + bank).toFixed(2)}deg)`;
+      const go = s < 1.1 ? Math.max(0, s) : 1.1;
+      LAYERS.forEach(([el, v, side], i) => { el.style.transform = go ? `translate(${px((side * go * W + ptr.x * 4 * i) / k)}px, ${px(-go * v * H / k)}px)` : ''; }); ride.style.transform = go ? `translateY(${px(-go * 1.62 * H)}px)` : '';
+      stage.classList.toggle('is-gone', s > 1.05); ride.style.visibility = s > .8 ? 'hidden' : '';
+    } else was = null;
+    // clouds go past on the way down to the intro, closer than everything else
+    puffs.forEach((el, i) => { const u = span(s, [.02, .16, .10][i], [.86, 1.12, .98][i]), on = u > 0 && u < 1 && !reduce; el.style.visibility = on ? 'visible' : 'hidden'; if (on) el.style.transform = `translate3d(${px((ptr.x * -14 + (u - .5) * [-90, 70, 50][i]))}px, ${px(H * mix(1.05, -1.25, u))}px, 0)`; });
 
-    // straight down to the ground: the work and the sky go up, and the field comes up from below, out of the mist
-    if (fell < .7) air?.render(dt, clock, ptr, 1.72 + 1.5 * feet / 30000);
-    const el = sky(); if (el) el.style.transform = fell ? `translateY(${px(-fell * H * .45)}px)` : '';
-    if (fell) blue.style.opacity = (TINT(P) * (1 - smooth(span(fell, 0, .5)))).toFixed(3);
-    box.style.transform = fell ? `translateY(${px(-fell * H * 1.15)}px)` : ''; if (fell > .9) box.style.visibility = 'hidden';
-    field.style.visibility = fell ? 'visible' : 'hidden'; if (fell) { land.style.transform = `translateY(${px((1 - fell) * H * 1.12)}px)`; dusk.style.opacity = smooth(span(fell, .45, .8)).toFixed(3); grass?.render(dt, clock, ptr, 1 - fell); } else album.close();
-    const down = fell > .93; if (down !== there) { there = down; end.classList.toggle('is-there', down); } end.style.visibility = fell > .8 ? 'visible' : 'hidden';
+    // and down to the ground: everything moves up together, as fast as the scroll; the sky behind goes slower
+    if (fell < 1) air?.render(dt, clock, ptr, 1.72 + 1.5 * feet / 30000);
+    const el = sky(); if (el) el.style.transform = `translateY(${px(-(smooth(span(s, 0, 1.05)) * .13 + fell * .30) * H)}px)`;
+    if (fell) blue.style.opacity = (TINT(P) * (1 - smooth(span(fell, 0, .6)))).toFixed(3);
+    box.style.transform = fell ? `translateY(${px(-fell * H)}px)` : ''; if (fell === 1) box.style.visibility = 'hidden';
+    const rise = `translateY(${px((1 - fell) * H)}px)`; field.style.visibility = fell ? 'visible' : 'hidden'; if (fell) { land.style.transform = end.style.transform = rise; grass?.render(dt, clock, ptr, 1 - fell); } else album.close();
+    const down = fell > .12; if (down !== there) { there = down; end.classList.toggle('is-there', down); } end.style.visibility = down ? 'visible' : 'hidden';
   }
   // the button, until we land
   function bar() {
