@@ -13,6 +13,7 @@
 import { sheetView } from '../v7/sheet.js';
 import { clouds } from './clouds.js';
 import { photos } from './photos.js';
+import { desk } from './desk.js';
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const mix = (a, b, t) => a + (b - a) * t;
@@ -208,6 +209,7 @@ export function deck({ reduce, fine, sound, seek }) {
   /* ───────── up, and down: the climb, how high we are, and the landing ───────── */
   const alt = sec.querySelector('.alt'), now = alt.querySelector('.alt__now'), num = now.querySelector('b'), what = now.querySelector('span'), sky = () => sec.querySelector('.ride__sky');
   alt.querySelectorAll('button').forEach((b, i) => b.addEventListener('click', () => seek(STOPS[i][0], { duration: 1.6 })));
+  desk(end.querySelector('.desk'));      // (before photos: a drag isn't a click)
   const album = photos(sec, end.querySelector('.desk__open'));
   const stage = hero.querySelector('.stage'), part = (q) => hero.querySelector(q), puffs = [...sec.querySelectorAll('.drift')];
   // how much faster than the scroll each part of the first screen goes up: near things faster, far things slower
