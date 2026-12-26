@@ -16,7 +16,12 @@
 .eq figcaption { font-size: clamp(15px, 1.35vw, 19px); font-weight: 500; letter-spacing: -.02em; color: var(--grey); text-align: center; }
 
 .eq-top { padding-bottom: 0; } .eq-top .eq-lead { margin-top: clamp(12px, 1.3vw, 20px); padding-inline: 20px; font-size: clamp(19px, 1.9vw, 28px); letter-spacing: -.03em; color: #111214; text-wrap: balance; }
-.eq-fan { position: relative; width: clamp(210px, 25vw, 370px); margin: clamp(36px, 6vh, 64px) auto 0; } .eq-fan img { display: block; width: 100%; height: auto; } .eq-fan img:not(:last-child) { position: absolute; inset: 0; transform-origin: 50% 90%; } .eq-fan img:last-child { position: relative; }
+.eq-fan { position: relative; width: clamp(210px, 25vw, 370px); margin: clamp(36px, 6vh, 64px) auto 0; container-type: inline-size; } .eq-fan img { display: block; width: 100%; height: auto; }
+.eq-fan > img { position: absolute; inset: 0; transform-origin: 50% 90%; transform: translateX(-86%) rotate(-7deg) scale(.86); } .eq-fan > img + img { transform: translateX(86%) rotate(7deg) scale(.86); }
+/* the phone while it turns (opening.js): the screen is the front of a box, and it turns about the middle of its depth */
+.eq-turn { position: relative; transform-style: preserve-3d; transform-origin: 50% 50% calc(var(--deep, 0cqw) / -2); } .eq-turn i { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.eq-band { background: linear-gradient(#77797e, #f4f4f5 5%, #d3d4d7 13%, #bdbfc3 48%, #cbccd0 84%, #f1f1f3 94%, #7d7f84); } .eq-band i { top: 31%; height: 38%; border-radius: 99px; background: linear-gradient(#8d8f94, #f3f3f4 16%, #d0d1d4 60%, #a2a4a9); box-shadow: 0 0 0 .25cqw rgba(40, 42, 48, .42); }
+.eq-back { background: linear-gradient(120deg, #d9dadd, #b4b6bb); }
 
 .eq-story { height: 760vh; margin-top: 12vh; }
 .eq-lines { position: absolute; z-index: 30; inset: clamp(96px, 17vh, 170px) 0 auto; pointer-events: none; }

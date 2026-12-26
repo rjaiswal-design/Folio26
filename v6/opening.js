@@ -1,0 +1,57 @@
+// The first thing on the page: the headline dissolves in, then the line under it, then one phone, seen from the side.
+// It turns to show its screen, and the other two come out from behind it.
+const OUT = 'cubic-bezier(.23, 1, .32, 1)', TURN = 'cubic-bezier(.6, 0, .16, 1)';
+// the phone's outline in % of the picture's width: left and right edge, height, corner, thickness. Then its buttons: from, to
+const L = .8, R = 99.2, H = 206.9, C = 17.4, DEEP = 11.4, LEFT = [[42.5, 51.9], [59, 74.3], [78.6, 93.9]], RIGHT = [[64.3, 88.6]];
+
+// the metal band: four straight sides, and corners made of short flats
+function box(phone) {
+  const pts = [], arc = (cx, cy, from) => { for (let i = 0; i <= 9; i++) { const a = (from + i * 10) * Math.PI / 180; pts.push([cx + C * Math.cos(a), cy + C * Math.sin(a)]); } };
+  arc(L + C, C, 180); arc(R - C, C, 270); arc(R - C, H - C, 0); arc(L + C, H - C, 90);
+  const parts = pts.map(([x, y], n) => {
+    const [u, v] = pts[(n + 1) % pts.length], long = Math.hypot(u - x, v - y), a = Math.atan2(v - y, u - x), el = document.createElement('i'); el.className = 'eq-band';
+    el.style.cssText = `width:${(long + .12).toFixed(3)}cqw;height:${DEEP}cqw;transform:translate3d(${x.toFixed(3)}cqw,${y.toFixed(3)}cqw,0) rotateZ(${a.toFixed(4)}rad) rotateX(-90deg);filter:brightness(${(.94 + .1 * Math.cos(a)).toFixed(3)})`;
+    if (long > 100) (Math.sin(a) < 0 ? LEFT.map(([p, q]) => [y - q, q - p]) : RIGHT.map(([p, q]) => [p - y, q - p])).forEach(([at, w]) => { const b = document.createElement('i'); b.style.cssText = `left:${at.toFixed(2)}cqw;width:${w.toFixed(2)}cqw`; el.append(b); });
+    return el;
+  });
+  const back = document.createElement('i'); back.className = 'eq-back'; back.style.cssText = `width:${R - L}cqw;height:${H}cqw;border-radius:${C}cqw;transform:translate3d(${L}cqw,0,-${DEEP}cqw)`;
+  phone.style.setProperty('--deep', `${DEEP}cqw`); phone.prepend(back, ...parts); return [back, ...parts];
+}
+
+// split a line into letters or words without moving any of them: whatever kerning is lost is put back as a margin
+function split(el, by) {
+  const text = el.textContent, node = el.firstChild, bits = [...text.matchAll(by)], range = document.createRange();
+  const at = bits.map((m) => { range.setStart(node, m.index); range.setEnd(node, m.index + m[0].length); return range.getBoundingClientRect(); });
+  const spans = bits.map((m) => Object.assign(document.createElement('span'), { textContent: m[0] })); let end = 0; el.setAttribute('aria-label', text); el.replaceChildren();
+  spans.forEach((s, i) => { s.style.display = 'inline-block'; s.setAttribute('aria-hidden', 'true'); el.append(text.slice(end, bits[i].index), s); end = bits[i].index + bits[i][0].length; });
+  const now = spans.map((s) => s.getBoundingClientRect());   // measure them all first: the lines are centred, so each margin moves its neighbours
+  spans.forEach((s, i) => { if (i && at[i].left > at[i - 1].left && now[i].left > now[i - 1].left) s.style.marginLeft = `${(at[i].left - at[i - 1].left - now[i].left + now[i - 1].left).toFixed(3)}px`; });
+  return { spans, join: () => { el.textContent = text; el.removeAttribute('aria-label'); } };
+}
+const dissolve = (el, by, blur, delay, step, duration) => {
+  const { spans, join } = split(el, by);
+  const runs = spans.map((s, i) => s.animate([{ opacity: 0, filter: `blur(${blur}em)` }, { opacity: 1, filter: 'blur(0)' }], { duration, delay: delay + i * step, easing: 'cubic-bezier(.3, 0, .3, 1)', fill: 'both' }));
+  runs.at(-1).finished.then(join, () => {});
+};
+
+export function opening(head, wait) {
+  let gone = false; const fan = head.querySelector('.eq-fan'), phone = fan.querySelector('.eq-turn'), face = phone.querySelector('img'), others = [...fan.querySelectorAll(':scope > img')], t0 = performance.now();
+  dissolve(head.querySelector('h1'), /\S/g, .22, wait, 38, 900);
+  dissolve(head.querySelector('.eq-lead'), /\S+/g, .5, wait + 620, 45, 700);
+  fan.style.opacity = 0;
+  const ready = Promise.all([face, ...others].map((i) => i.decode().catch(() => {})));
+  Promise.race([ready, new Promise((r) => setTimeout(r, 2500))]).then(() => {
+    if (gone) return; fan.style.opacity = '';
+    const parts = box(phone), delay = Math.max(0, wait + 1050 - (performance.now() - t0)), at = (deg) => `perspective(560cqw) rotateY(${deg}deg)`;
+    fan.animate([{ opacity: 0, translate: '0 60px' }, { opacity: 1, translate: '0 0' }], { duration: 800, delay, easing: OUT, fill: 'backwards' });
+    // side on, drifting a little so you can tell it's solid, then round to the front
+    const turn = phone.animate([{ transform: at(101), easing: 'cubic-bezier(.2, .6, .5, 1)' }, { transform: at(86), offset: .42, easing: TURN }, { transform: at(0) }], { duration: 2300, delay, fill: 'both' });
+    face.animate([{ filter: 'brightness(.3)' }, { filter: 'brightness(.3)', offset: .45 }, { filter: 'brightness(1)', offset: .85 }, { filter: 'brightness(1)' }], { duration: 2300, delay, fill: 'backwards' });
+    others.forEach((o) => {
+      o.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 80, delay: delay + 1800, fill: 'backwards' });
+      o.animate([{ transform: 'translateX(0) rotate(0deg) scale(.86)' }, {}], { duration: 1200, delay: delay + 1800, easing: OUT, fill: 'backwards' });
+    });
+    turn.finished.then(() => { parts.forEach((n) => n.remove()); phone.style.removeProperty('--deep'); turn.cancel(); }, () => {});
+  });
+  return () => { gone = true; };
+}

@@ -1,5 +1,7 @@
 // V6 · the INDmoney case study: one tracker (equity), told in short beats. Facts come from the Wealth Tracking deck
 // and Saksham's own account. Everything moves with the scroll, so the reader sets the pace.
+import { opening } from './opening.js';
+
 const A = '../wealth-tracking/assets/', N = 'equity/';
 // real sizes, so nothing on the page jumps while the screens load
 const SIZE = { 'equity/logo-zerodha': [98, 98], 'equity/logo-groww': [98, 98], 'equity/logo-indmoney': [38, 38], 'equity/analytics-long': [750, 8704], 'equity/insights': [756, 1564], 'equity/family': [756, 1564], 'equity/gold': [606, 1251], 'equity/one-broker': [756, 1564], 'equity/ppf': [606, 1251], 's19-phone-allbrokers': [652, 1348], 's19-phone-indstocks': [652, 1348], 's23-phone2-indstocks': [756, 1564], 's23-phone3-holdings': [756, 1564], 's23-phone4-stock': [756, 1564], 's26-phone1': [677, 1400], 's26-phone2': [677, 1400], 's27-phone1': [677, 1400], 's27-phone2': [677, 1400], 's28-phone1': [677, 1400], 's28-phone2': [677, 1400] };
@@ -61,8 +63,8 @@ const stat = (h, t, a, b, u, n) => { const top = Math.max(a, b); return `<li dat
 const grew = (n, name, from, was, now) => `<li data-in><div class="eq-pair">${was ? img(was, '') : ''}${img(now, `${name}: the new screen`)}</div><b>${n}</b><span>${name}</span><small>${from} people a month</small></li>`;
 
 export const equity = () => `<div class="eq">
-  <header class="cs-top eq-top"><h1>Wealth tracking</h1><p class="eq-lead">Everything you own, in one place on INDmoney.</p>
-    <div class="eq-fan" data-fan>${img('s23-phone3-holdings', '')}${img('s23-phone4-stock', '')}${img('s23-phone2-indstocks', 'Equity tracking on INDmoney: one portfolio value across brokers, with its history')}</div></header>
+  <header class="cs-top eq-top"><h1>Wealth tracking</h1><p class="eq-lead">Everything you own, in one place on INDmoney</p>
+    <div class="eq-fan" data-fan>${img('s23-phone3-holdings', '')}${img('s23-phone4-stock', '')}<div class="eq-turn">${img('s23-phone2-indstocks', 'Equity tracking on INDmoney: one portfolio value across brokers, with its history')}</div></div></header>
 
   <section class="eq-story" data-story><div class="eq-pin">
     <div class="eq-lines">${lines.map(([h, t]) => `<div><h2>${h}</h2><p>${t}</p></div>`).join('')}</div>
@@ -110,10 +112,11 @@ const WIDE = [[.245, .665, 9.6], [.035, .225, 14.6], [.77, .185, 14], [.015, .7,
 const TALL = [[.24, .665, 20], [.05, .23, 28], [.82, .17, 28], [-.01, .82, 42], [1.02, .66, 37], [.3, .33, 12], [.64, .315, 13.5], [.56, .63, 9], [.27, 1, 29], [.76, .815, 24], [.47, .83, 15], [.78, 1.01, 27]];
 const SHARP = [13.5, 26];   // the width at which a coin is in focus, on wide and on tall stages
 
-export function mountEquity(root, scroller, reduce) {
+export function mountEquity(root, scroller, reduce, wait = 0) {
+  const endOpening = reduce ? null : opening(root.querySelector('.eq-top'), wait);
   const $ = (s) => root.querySelector(s), $$ = (s) => [...root.querySelectorAll(s)];
   const eq = $('.eq'), story = $('[data-story]'), tours = $$('[data-tour]'), result = $('[data-result]');
-  const says = $$('.eq-lines > div'), coins = $$('.eq-coins > div'), fan = $$('[data-fan] img');
+  const says = $$('.eq-lines > div'), coins = $$('.eq-coins > div');
   const said = $$('[data-words] span'), goal = $('[data-words]'), dots = $$('.eq-dots i'), count = $('[data-count]');
   let vw, vh, raf = 0, count0 = 0, lit = -1, line = -1;
   eq.classList.toggle('is-still', reduce);
@@ -241,9 +244,7 @@ export function mountEquity(root, scroller, reduce) {
   }
   function frame(ms) {
     raf = requestAnimationFrame(frame);
-    let r = fan[0].parentElement.getBoundingClientRect();
-    if (r.bottom > 0) { const k = reduce ? 1 : ease(clamp((vh - r.top) / (vh * .75))); fan[0].style.transform = `translateX(${-86 * k}%) rotate(${-7 * k}deg) scale(.86)`; fan[1].style.transform = `translateX(${86 * k}%) rotate(${7 * k}deg) scale(.86)`; }
-    r = story.getBoundingClientRect(); let p = pinned(story, r); if (p !== null && !reduce) placeCoins(p, ms / 1000, clamp(r.top / vh));
+    let r = story.getBoundingClientRect(); let p = pinned(story, r); if (p !== null && !reduce) placeCoins(p, ms / 1000, clamp(r.top / vh));
     if (reduce) return;
     r = goal.getBoundingClientRect();
     if (r.bottom > 0 && r.top < vh) { const k = clamp((vh * .82 - r.top) / (vh * .5)) * said.length; said.forEach((w, i) => (w.style.opacity = mix(.16, 1, clamp(k - i)))); }
@@ -261,5 +262,5 @@ export function mountEquity(root, scroller, reduce) {
   size(); placeRows(reduce ? SPOTS[2] : 0); show(0); when.set(reduce ? 1 : 0);
   const ro = new ResizeObserver(() => { size(); if (reduce) placeCoins(.62, 0); seg.lay(); when.lay(); fan4(view); }); ro.observe(scroller);
   setLit(reduce ? 268 : 78); placeCoins(reduce ? .62 : 0, 0); raf = requestAnimationFrame(frame);
-  return () => { cancelAnimationFrame(raf); cancelAnimationFrame(count0); ro.disconnect(); seen.disconnect(); };
+  return () => { cancelAnimationFrame(raf); cancelAnimationFrame(count0); endOpening?.(); ro.disconnect(); seen.disconnect(); };
 }

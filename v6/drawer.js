@@ -14,7 +14,7 @@ export function drawer({ reduce, sound }) {
 
   nav.innerHTML = CASES.map((c) => `<button type="button" data-go="${c.id}">${c.short}</button>`).join('');
 
-  function fill(c) {
+  function fill(c, wait = 0) {
     const next = CASES[(CASES.indexOf(c) + 1) % CASES.length];
     unmount?.(); unmount = null; el.classList.toggle('drawer--light', !!c.page); cs.classList.toggle('cs--page', !!c.page);
     cs.innerHTML = `${c.page ? c.page() : `<header class="cs-top"><h1>${c.title.join(' ')}</h1><p>${c.role}</p></header>${c.body()}`}
@@ -26,9 +26,9 @@ export function drawer({ reduce, sound }) {
     nav.querySelectorAll('button').forEach((b) => (b.dataset.go === c.id ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')));
     sheet.setAttribute('aria-label', `${c.name} case study`);
     scroller.scrollTop = 0;
-    unmount = c.mount?.(cs, scroller, reduce) || null;
+    unmount = c.mount?.(cs, scroller, reduce, wait) || null;
   }
-  const rise = (delay) => { if (!reduce) [...cs.querySelectorAll('.cs-top > *, .cs-row:first-of-type')].forEach((n, i) => n.animate([{ opacity: 0, transform: 'translateY(36px)' }, { opacity: 1, transform: 'none' }], { duration: 700, delay: delay + i * 70, easing: 'cubic-bezier(.23, 1, .32, 1)', fill: 'backwards' })); };
+  const rise = (delay) => { if (!reduce) [...cs.querySelectorAll('.cs-top:not(.eq-top) > *, .cs-row:first-of-type')].forEach((n, i) => n.animate([{ opacity: 0, transform: 'translateY(36px)' }, { opacity: 1, transform: 'none' }], { duration: 700, delay: delay + i * 70, easing: 'cubic-bezier(.23, 1, .32, 1)', fill: 'backwards' })); };
 
   function show(id, trigger) {
     const c = CASES.find((x) => x.id === id); if (!c) return;
@@ -36,7 +36,7 @@ export function drawer({ reduce, sound }) {
       if (cur === c) return;
       cur = c; history.replaceState({ drawer: 1 }, '', `#case-${id}`); fill(c); rise(0); scroller.focus({ preventScroll: true }); return;
     }
-    cur = c; from = trigger || null; fill(c); clearTimeout(timer);
+    cur = c; from = trigger || null; fill(c, 420); clearTimeout(timer);
     window.lenis?.stop(); root.style.overflow = 'hidden'; root.classList.add('is-reading'); world.inert = true; top.inert = true;
     el.hidden = false; void sheet.offsetHeight; el.classList.add('is-open'); rise(180);
     sound?.follow(.6, 0, 1);
