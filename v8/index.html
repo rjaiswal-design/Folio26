@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Saksham Jamwal — Product Designer</title>
+  <meta name="description" content="Saksham Jamwal, senior product designer, artist and content creator." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..700&display=swap" rel="stylesheet" />
+  <link rel="preload" href="../v2/fonts/sloop-script.ttf" as="font" type="font/ttf" crossorigin />
+  <link rel="stylesheet" href="../v2/style.css" />
+  <link rel="stylesheet" href="../v3/style.css" />
+  <link rel="stylesheet" href="../v4/style.css" />
+  <link rel="stylesheet" href="../v4/case.css" />
+  <link rel="stylesheet" href="../v5/style.css" />
+  <link rel="stylesheet" href="../v6/style.css" />
+  <link rel="stylesheet" href="../v7/style.css" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preload" href="../v7/assets/sky.jpg" as="image" />
+  <script type="importmap">
+    { "imports": {
+      "lenis": "https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.mjs",
+      "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+    } }
+  </script>
+</head>
+<body>
+  <!-- V8 · three folds. 1: the hero. 2: down through the clouds into the blue, where the text lights up as you
+       scroll. 3: the blue turns out to be the view from a cabin window, and the case studies come in, window by
+       window. Type and layout after jeskojets.com. (main.js, ride.js) -->
+  <div class="sky" aria-hidden="true"><i class="sky__low"></i><i class="sky__high"></i></div>
+  <header class="top">
+    <nav class="top__nav" aria-label="Primary">
+      <a href="#about">About</a>
+      <a href="#work">Work</a>
+      <a href="../assets/Saksham-Jamwal-CV.pdf" target="_blank" rel="noopener">Resume</a>
+      <button type="button" class="top__sound" aria-pressed="true">Sound on</button>
+    </nav>
+    <a class="top__mail" href="mailto:s.jamwal.ux@gmail.com">s.jamwal.ux@gmail.com</a>
+  </header>
+  <a class="talk" href="#contact"><span>Let’s talk</span><i aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 12 12 4M5.5 4H12v6.500" fill="none" stroke="currentColor" stroke-width="1.8" /></svg></i></a>
+  <div class="world">
+  <!-- ───────── FOOTER ───────── -->
+    <footer class="foot" id="contact" aria-label="Contact">
+      <div class="foot__clouds" aria-hidden="true"><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i><i class="c5"></i><i class="c6"></i></div>
+      <!-- crayon-style doodles in the high sky (oil-pastel fills, rough outlines, scribbled stars) -->
+      <div class="foot__planes" aria-hidden="true">
+        <svg width="0" height="0" style="position:absolute">
+          <defs>
+            <!-- oil pastel: wobbly edges, and a grain that lets the paper show through the fill -->
+            <filter id="crayon" x="-15%" y="-15%" width="130%" height="130%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4" result="warp" />
+              <feDisplacementMap in="SourceGraphic" in2="warp" scale="5" xChannelSelector="R" yChannelSelector="G" result="rough" />
+              <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="9" result="grain" />
+              <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.7 1.95" result="speck" />
+              <feComposite in="rough" in2="speck" operator="in" />
+            </filter>
+            <symbol id="star4" viewBox="0 0 40 40"><path d="M20 2 L24 15 L38 20 L24 25 L20 38 L16 25 L2 20 L16 15 Z" /></symbol>
+          </defs>
+        </svg>
+
+        <!-- a little propeller plane, flying across -->
+        <div class="plane plane--prop">
+          <svg viewBox="0 0 240 130">
+            <g filter="url(#crayon)">
+              <path d="M34 66 L18 24 Q17 18 24 19 L46 22 L66 50 Z" fill="#ffa53b" />
+              <path d="M26 68 Q36 46 78 45 L176 47 Q210 49 218 64 Q210 80 176 82 L70 84 Q34 84 26 68 Z" fill="#ffa53b" />
+              <path d="M96 64 L156 64 L132 112 L108 112 Z" fill="#d68cf2" />
+              <path d="M40 62 L22 70 L30 78 L58 72 Z" fill="#d68cf2" />
+              <rect x="150" y="52" width="26" height="15" rx="6" fill="#8fc6ff" />
+              <rect x="118" y="53" width="22" height="13" rx="5" fill="#8fc6ff" />
+              <path d="M34 66 L18 24 Q17 18 24 19 L46 22 L66 50 M26 68 Q36 46 78 45 L176 47 Q210 49 218 64 Q210 80 176 82 L70 84 Q34 84 26 68 Z M96 64 L156 64 L132 112 L108 112 Z" fill="none" stroke="#ff74d4" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" />
+              <circle cx="219" cy="64" r="6" fill="#ff74d4" />
+            </g>
+            <g class="plane__prop" filter="url(#crayon)"><ellipse cx="224" cy="64" rx="5" ry="30" fill="#ffe14d" opacity=".9" /></g>
+          </svg>
+        </div>
+
+        <svg class="star star--1" viewBox="0 0 40 40" filter="url(#crayon)"><use href="#star4" fill="#ffd93b" /></svg>
+        <svg class="star star--2" viewBox="0 0 40 40" filter="url(#crayon)"><use href="#star4" fill="#ffd93b" /></svg>
+        <svg class="star star--3" viewBox="0 0 40 40" filter="url(#crayon)"><use href="#star4" fill="#ffd93b" /></svg>
+        <svg class="star star--4" viewBox="0 0 40 40" filter="url(#crayon)"><use href="#star4" fill="#ffd93b" /></svg>
+      </div>
+    <div class="foot__body">
+      <p class="foot__hi">made it all the way up?</p>
+      <h2 class="foot__title script">Let’s talk</h2>
+      <ul class="foot__links mono">
+        <li><a class="pill pill--solid" href="mailto:s.jamwal.ux@gmail.com">Gmail ↗</a></li>
+        <li><a class="pill pill--solid" href="https://www.linkedin.com/in/sakshamjamwal27/" target="_blank" rel="noopener">LinkedIn ↗</a></li>
+        <li><a class="pill pill--solid" href="https://www.instagram.com/s.magink/" target="_blank" rel="noopener">Instagram ↗</a></li>
+      </ul>
+    </div>
+    <div class="foot__base mono">
+      <span>Bangalore, India</span>
+      <span>©2026 Saksham Jamwal</span>
+      <a href="#about">Back to the ground ↓</a>
+    </div>
+  </footer>
+
+
+      <div class="band band--a" aria-hidden="true"><i></i><i></i><i></i></div>
+
+    <!-- ───────── THE RIDE: the hero, then the work, seen from a window seat (ride.js) ───────── -->
+    <section class="ride" id="work" aria-label="Introduction and selected work">
+      <div class="ride__photo" aria-hidden="true"></div>
+    <!-- ───────── HERO (Figma: Portfolio / jam.com, node 532:670) ───────── -->
+    <div class="hero" id="about">
+
+      <!-- the 1920 × 1080 composition, scaled to fit the screen (main.js sets --s) -->
+      <div class="stage">
+        <h1 class="sr-only">Saksham Jamwal — senior product designer, artist and content creator</h1>
+        <p class="stage__hi" aria-hidden="true">hi, i’m</p>
+        <p class="stage__name stage__name--first" aria-hidden="true">Saksham</p>
+        <p class="stage__name stage__name--last" aria-hidden="true">Jamwal</p>
+        <img class="stage__ring" src="../v2/assets/ring.svg" alt="" width="953.8" height="441.177" />
+        <img class="stage__face" src="../v2/assets/face.png" alt="" width="546" height="791" />
+        <canvas class="stage__hat" width="1000" height="760" aria-hidden="true"></canvas>
+        <!-- the bits of the script that pass in front of the face -->
+        <img class="stage__front stage__front--j" src="../v2/assets/mask-j.svg" alt="" />
+        <img class="stage__front stage__front--s" src="../v2/assets/mask-saksham.svg" alt="" width="636.37" height="315" />
+      </div>
+
+      <button type="button" class="hero__ride">Let me take you<br />on a ride. <span aria-hidden="true">↓</span></button>
+
+      <p class="hero__role hero__role--l mono">A Sr. Product<br />Designer,</p>
+      <p class="hero__role hero__role--r mono">An artist &amp;<br />a content creator</p>
+    </div>
+      <!-- fold 2: the text (ride.js splits it into letters) -->
+      <div class="story__blue" aria-hidden="true"></div>
+      <p class="story">Saksham Jamwal is a senior product designer, artist and content creator. From ten-minute coffee to shoppable shows to the app where 2.9 million people track their wealth every month.</p>
+      <h2 class="sr-only">Selected work</h2>
+      <div class="ride__phone"><figure class="pass" aria-hidden="true"><header><span>Boarding pass</span><b>NIFT</b></header>
+          <div class="pass__route"><b>DEL</b><i></i><b>UX</b></div>
+          <dl><div><dt>Passenger</dt><dd>Saksham Jamwal</dd></div><div><dt>Class</dt><dd>Masters in Experience Design</dd></div><div><dt>Campus</dt><dd>Delhi</dd></div><div><dt>Rank</dt><dd class="pass__big">AIR 18</dd></div></dl>
+          <footer></footer></figure></div>
+      <div class="ride__phone"><figure class="case__phone zee" aria-hidden="true"><div class="zee__screen">
+          <div class="zee__video"><span class="zee__live">Now playing</span><i></i><b></b></div>
+          <div class="zee__body"><h4>Shop this scene</h4>
+            <div class="zee__row"><p style="--h:332"><i></i><b>Silk saree</b></p><p style="--h:28"><i></i><b>Jhumkas</b></p><p style="--h:268"><i></i><b>Clutch</b></p></div>
+            <h4>Up next</h4><div class="zee__next"><i></i><i></i></div></div>
+          <div class="zee__cta">View product</div></div></figure></div>
+      <div class="ride__phone"><figure class="case__phone cafe" aria-hidden="true">
+                  <div class="cafe__screen">
+                    <div class="cafe__bar"><b>Zepto Cafe</b><span>10 min</span></div>
+                    <div class="cafe__menu">
+                      <div class="cafe__list">
+                        <div class="cafe__item" style="--h:24"><i></i><p><b>Cappuccino</b><span>₹149</span></p><em>ADD</em></div>
+                        <div class="cafe__item" style="--h:38"><i></i><p><b>Masala Chai</b><span>₹69</span></p><em>ADD</em></div>
+                        <div class="cafe__item" style="--h:10"><i></i><p><b>Chicken Puff</b><span>₹99</span></p><em>ADD</em></div>
+                        <div class="cafe__item" style="--h:48"><i></i><p><b>Vada Pav</b><span>₹79</span></p><em>ADD</em></div>
+                        <div class="cafe__item" style="--h:330"><i></i><p><b>Cold Coffee</b><span>₹169</span></p><em>ADD</em></div>
+                        <div class="cafe__item" style="--h:18"><i></i><p><b>Croissant</b><span>₹129</span></p><em>ADD</em></div>
+                      </div>
+                    </div>
+                    <div class="cafe__cart"><span>1 item · ₹149</span><b>View cart →</b></div>
+                  </div>
+                </figure></div>
+      <div class="ride__phone"><figure class="case__phone nw">
+                  <img src="../wealth-tracking/assets/s10-iphone@2x.png" alt="INDmoney NetWorth View: total net worth ₹16,59,878, broken down by IND Stocks, Mutual Funds and US Stocks" width="810" height="1676" decoding="async" />
+                  <span class="nw__value" data-odometer="₹16,59,878" aria-hidden="true"></span>
+                </figure></div>
+      <article class="pane" data-metric="AIR 18" data-label="in the entrance exam">
+        <h3 class="pane__big" aria-label="NIFT Delhi">NIFT<br />Delhi</h3>
+        <p class="pane__big pane__big--r">AIR 18<br />entrance</p>
+        <div class="pane__note"><h4>Masters in <br />Experience <br />Design</h4><i></i><p>All India Rank 18 in the entrance exam. Where the journey starts.</p></div>
+        <div class="pane__row"><button type="button" data-shade aria-expanded="false">Open shade ↑</button></div>
+      </article>
+      <article class="pane" data-metric="₹1.5 Cr" data-label="projected revenue">
+        <h3 class="pane__big" aria-label="Zee5">Zee5<br />commerce</h3>
+        <p class="pane__big pane__big--r">₹1.5 Cr<br />projected</p>
+        <div class="pane__note"><h4>Shopping <br />from inside <br />the show</h4><i></i><p>Content-led commerce, with ₹1.5 Cr in projected revenue.</p></div>
+        <div class="pane__row"><button type="button" data-shade aria-expanded="false">Open shade ↑</button></div>
+      </article>
+      <article class="pane" data-metric="+3.23%" data-label="product page to order">
+        <h3 class="pane__big" aria-label="Zepto Cafe">Zepto<br />Cafe</h3>
+        <p class="pane__big pane__big--r">+3.23%<br />to order</p>
+        <div class="pane__note"><h4>The cafe <br />revamp</h4><i></i><p>More people going from product page to order, on ten-minute delivery.</p></div>
+        <div class="pane__row"><button type="button" data-shade aria-expanded="false">Open shade ↑</button><span class="pane__soon">Case study soon</span></div>
+      </article>
+      <article class="pane" data-metric="+243%" data-label="monthly users on equity" data-case="wealth">
+        <h3 class="pane__big" aria-label="INDmoney">INDmoney<br />wealth</h3>
+        <p class="pane__big pane__big--r">+243%<br />users</p>
+        <div class="pane__note"><h4>Wealth <br />tracking, <br />revamped</h4><i></i><p>Eight trackers brought into one NetWorth View. Monthly users on equity went from 78k to 268k.</p></div>
+        <div class="pane__row"><button type="button" data-shade aria-expanded="false">Open shade ↑</button><a href="../wealth-tracking/" data-read>Read the case →</a></div>
+      </article>
+    </section>
+  </div>
+
+  <!-- ───────── a project, opened: you fly out through its window, and the case study opens in the sky (ride.js) ───────── -->
+  <div class="view" hidden>
+    <div class="view__veil"></div>
+    <div class="view__ground view__ground--back" aria-hidden="true"></div>
+    <article class="view__sheet" role="dialog" aria-modal="true" aria-label="Wealth Tracking case study">
+      <div class="view__scroll" data-lenis-prevent tabindex="-1">
+        <div class="land" aria-hidden="true"><p class="land__word script">Wealth</p><div class="land__slot"></div></div>
+        <div class="cs">
+          <header class="cs-intro">
+            <p class="cs-kicker mono">INDmoney · Tracking revamp</p>
+            <h1 class="cs-title">From seeing money to <span class="script">understanding</span> it</h1>
+            <dl class="cs-meta mono">
+              <div><dt>Role</dt><dd>Senior product designer</dd></div>
+              <div><dt>Scope</dt><dd>8 trackers, one NetWorth View</dd></div>
+              <div><dt>Impact</dt><dd>+243% MAU on equity</dd></div>
+            </dl>
+          </header>
+
+          <section class="cs-block cs-today">
+            <p class="cs-label mono">Today INDmoney tracks</p>
+            <p class="cs-huge">₹5,00,000 Cr</p>
+            <p class="cs-line">worth of portfolios across</p>
+            <p class="cs-huge">~2.9M</p>
+            <p class="cs-line">people tracking their wealth every month</p>
+          </section>
+
+          <section class="cs-block">
+            <p class="cs-label mono">The problem · before the revamp</p>
+            <p class="cs-lead">When I joined, getting a complete view of your finances wasn’t nearly as easy as it is today. The tracking products already existed, but…</p>
+            <ol class="cs-points">
+              <li><span class="mono">01</span><p>Asset tracking was <span class="script">scattered</span> across the app</p></li>
+              <li><span class="mono">02</span><p>Each tracker was flat, a <span class="script">surface-level</span> overview</p></li>
+              <li><span class="mono">03</span><p>The information was often <span class="script">not useful</span> or inaccurate</p></li>
+            </ol>
+          </section>
+
+          <section class="cs-block cs-objective">
+            <p class="cs-label mono">Our objective</p>
+            <p class="cs-statement">We didn’t just want users to <em>see</em> their money. We wanted to help them <span class="script">understand</span> it: where it was, how they’d invested it, and how their wealth was changing.</p>
+          </section>
+
+          <section class="cs-block cs-split">
+            <div>
+              <p class="cs-label mono">Step one</p>
+              <h2 class="cs-h">Every asset, consolidated into one <span class="script">NetWorth View</span></h2>
+              <p class="cs-text">One place to see overall net worth, with a clear breakdown of assets and liabilities.</p>
+            </div>
+            <figure class="cs-shot"><img src="../wealth-tracking/assets/s10-iphone@2x.png" alt="NetWorth View: total net worth with a breakdown by asset" loading="lazy" /></figure>
+          </section>
+
+          <section class="cs-block">
+            <p class="cs-label mono">Deep dive · Equity tracking</p>
+            <h2 class="cs-h">Two halves of a portfolio lived in different places. We brought them <span class="script">together</span>.</h2>
+            <figure class="cs-shot cs-shot--pair">
+              <img src="../wealth-tracking/assets/s19-phone-allbrokers@2x.png" alt="Equity across all brokers" loading="lazy" />
+              <img src="../wealth-tracking/assets/s19-phone-indstocks@2x.png" alt="INDstocks holdings" loading="lazy" />
+            </figure>
+            <dl class="cs-stats">
+              <div><dt class="mono">MAU</dt><dd><b>+243%</b><span>78k → 268k</span></dd></div>
+              <div><dt class="mono">Visits per user</dt><dd><b>9.8</b><span>from 6.4 / month</span></dd></div>
+              <div><dt class="mono">Broker drill-in</dt><dd><b>18.9%</b><span>from 15.7%</span></dd></div>
+              <div><dt class="mono">Stop tracking</dt><dd><b>0.5%</b><span>from 1.6%</span></dd></div>
+            </dl>
+          </section>
+
+          <section class="cs-block">
+            <p class="cs-label mono">Scaling it across</p>
+            <h2 class="cs-h">The same approach, applied to every <span class="script">asset class</span></h2>
+            <ul class="cs-rows">
+              <li><span class="cs-rows__name">Savings accounts</span><span class="mono">82k → 177k MAU</span><b>+115%</b><span class="mono">depth 13.2%</span></li>
+              <li><span class="cs-rows__name">Bonds</span><span class="mono">33k → 102k MAU</span><b>+208.8%</b><span class="mono">depth 8.6%</span></li>
+              <li><span class="cs-rows__name">Deposits</span><span class="mono">96k → 99k MAU</span><b>+3%</b><span class="mono">depth 7.0%</span></li>
+            </ul>
+          </section>
+
+          <section class="cs-block">
+            <p class="cs-label mono">Then, more products</p>
+            <h2 class="cs-h">New integrations brought the rest of a user’s financial life into <span class="script">INDmoney</span></h2>
+            <figure class="cs-shot cs-shot--wide"><img src="../wealth-tracking/assets/s30-strip@2x.png" alt="Gold, silver, US stocks, PPF and PMS trackers" loading="lazy" /></figure>
+            <ul class="cs-rows"><li><span class="cs-rows__name">New trackers</span><span class="mono">76k → 100k MAU</span><b>+30%</b><span class="mono">depth 8.0%</span></li></ul>
+          </section>
+
+          <footer class="cs-end">
+            <p class="cs-thanks script">Thank you!</p>
+            <div class="cs-end__links">
+              <button class="pill pill--solid mono" type="button" data-close>Back to the window ↑</button>
+              <a class="pill mono" href="../wealth-tracking/deck.html" target="_blank" rel="noopener">See the full deck ↗</a>
+            </div>
+          </footer>
+        </div>
+      </div>
+    </article>
+    <div class="view__ground view__ground--front" aria-hidden="true"></div>
+    <button class="view__close pill pill--solid mono" type="button" data-close>Back to the window ✕</button>
+  </div>
+  <div class="spacer" aria-hidden="true"></div>
+  <script type="module" src="main.js"></script>
+  <script src="/iter.js" defer></script>
+</body>
+</html>

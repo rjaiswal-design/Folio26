@@ -1,0 +1,79 @@
+/* ═════════════════════════ V8 · three folds ═════════════════════════
+   The hero; text on blue that lights up with the scroll; the case studies from a window seat (main.js, ride.js).
+   Type, layout and pacing after jeskojets.com. Loaded after ../v7/style.css. */
+
+/* The reference is set in GT America Extended Medium (Grilli Type, a paid font). If it's installed, or licensed files
+   are added to this rule, the page uses it; until then Archivo, at its widest, stands in. */
+@font-face { font-family: "GT America Extended"; font-weight: 400 700; src: local("GT America Extended Medium"), local("GTAmerica-ExtendedMedium"), local("GT-America-Extended-Medium"); }
+:root {
+  --sans: "GT America Extended", Archivo, "Helvetica Neue", Arial, sans-serif; --mono: var(--sans); --display: var(--sans);
+  --pad: 6.7vw; --ui: clamp(11px, 1vw, 19px); --soft: rgba(255, 255, 255, .3);
+}
+body { font-stretch: 125%; }
+button { font-stretch: inherit; }
+.mono { text-transform: none; letter-spacing: -.02em; }
+
+/* the products keep the type they were drawn with */
+.ride__phone, .view__fly, .land { --sans: "Helvetica Neue", Helvetica, Arial, sans-serif; --mono: "DM Mono", ui-monospace, monospace; font-family: var(--sans); font-stretch: 100%; }
+
+/* ── the bar, and the button that stays ── */
+.top { padding-top: clamp(16px, 2.2vw, 42px); font: 500 var(--ui)/1 var(--sans); font-stretch: 125%; letter-spacing: -.01em; color: var(--red); transition: color 350ms ease; }
+.top__nav { gap: clamp(16px, 2.6vw, 50px); }
+.top__mail, .is-seated .top a:not(.pill) { color: inherit; }
+.top__nav > *, .top__mail { position: relative; padding: 6px 0; }
+.top__sound { all: unset; position: relative; padding: 6px 0; cursor: pointer; text-transform: none; white-space: nowrap; }
+.top__sound:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+.is-under .top { color: #fff; }
+@media (hover: hover) and (pointer: fine) {
+  .top__nav > *::after, .top__mail::after { content: ""; position: absolute; left: 0; right: 0; bottom: 2px; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: 100% 50%; transition: transform 350ms var(--ease-out); }
+  .top__nav > *:hover::after, .top__mail:hover::after { transform: none; transform-origin: 0 50%; }
+}
+
+.talk { position: fixed; z-index: 41; left: 50%; bottom: clamp(18px, 3.6vh, 40px); translate: -50% 0; display: flex; gap: 3px; font: 500 clamp(12px, .92vw, 17px)/1 var(--sans); font-stretch: 125%; letter-spacing: -.03em; color: #312726; border-radius: 99px; box-shadow: 0 0 0 4px rgba(255, 255, 255, .22); opacity: 0; visibility: hidden; transition: opacity 350ms ease, visibility 350ms; }
+.talk span, .talk i { display: grid; place-items: center; height: 2.7em; border-radius: 99px; background: #fff; }
+.talk span { padding: 0 1.5em; } .talk i { width: 2.7em; transition: transform 350ms var(--ease-out); } .talk svg { width: 1em; }
+.is-under .talk { opacity: 1; visibility: visible; }
+@media (hover: hover) and (pointer: fine) { .talk:hover i { transform: rotate(45deg); } }
+html:has(.view:not([hidden])) .talk { visibility: hidden; opacity: 0; }
+/* the switcher steps aside for it */
+nav.iter { left: 14px; bottom: 14px; translate: 0 0; } nav.iter small, nav.iter .iter__label { display: none; } nav.iter a { padding: 7px 8px; } nav.iter.is-hidden { translate: 0 140%; }
+
+/* ── fold 1 ── */
+.stage__hi { letter-spacing: -.07em; font-size: 42px; top: 420px; font-weight: 500; }
+.hero__ride { font: 500 clamp(20px, 2.15vw, 42px)/1 var(--sans); font-stretch: 125%; letter-spacing: -.065em; }
+.ride__photo { background-image: linear-gradient(180deg, #7fb0e8 0%, #b0cef1 36%, #d6e5f7 68%, #eaf1fb 100%), url("../v7/assets/sky.jpg"); -webkit-mask: linear-gradient(#000 80%, transparent); mask: linear-gradient(#000 80%, transparent); inset: -14vh -14vw -38vh; }
+
+/* ── fold 2 ── */
+.ride__sky { will-change: transform; }
+.story__blue { position: absolute; z-index: 2; left: 0; right: 0; top: 0; height: 300%; visibility: hidden; pointer-events: none; will-change: transform;
+  background: linear-gradient(180deg, rgba(74, 126, 184, 0) 0%, rgba(68, 120, 182, .42) 9%, rgba(52, 106, 178, .86) 17%, #2b64b0 24%, #2560b0 38%, #2f69b5 62%, rgba(62, 120, 188, .92) 78%, rgba(98, 150, 202, .5) 89%, rgba(130, 175, 214, 0) 100%); }
+.story { position: absolute; z-index: 6; left: var(--pad); right: 5.6vw; bottom: 15%; margin: 0; visibility: hidden; pointer-events: none; will-change: transform;
+  font: 500 min(4.3vw, 8.6vh)/1 var(--sans); font-stretch: 125%; letter-spacing: -.07em; word-spacing: .03em; color: #fff; }
+.story__word { display: inline-block; white-space: nowrap; }
+
+/* ── fold 3: the words lie across the window ── measured from the middle of the screen, where the window is */
+.ride__sky { z-index: 1; } .story__blue { z-index: 2; } .ride__photo { z-index: 2; } .ride .hero { z-index: 3; } .ride__phone { z-index: 3; }
+.pane > :not(.pane__hit) { position: absolute; margin: 0; opacity: var(--near, 0); color: #fff; }
+.pane__big { pointer-events: none; left: calc(-50vw + var(--pad)); top: -34vh; white-space: nowrap; font: 500 min(5vw, 10vh)/.9 var(--sans); font-stretch: 125%; letter-spacing: -.07em; }
+.pane__big--r { left: auto; right: calc(-50vw + var(--pad)); top: 17vh; text-align: right; }
+.pane__note { left: calc(-50vw + var(--pad)); bottom: -40.5vh; width: clamp(170px, 19vw, 360px); }
+.pane__note h4 { margin: 0; font: 500 clamp(17px, 1.67vw, 32px)/1 var(--sans); font-stretch: 125%; letter-spacing: -.06em; }
+.pane__note i { display: block; width: 20px; height: 1px; margin: 1.3vw 0; background: rgba(255, 255, 255, .6); }
+.pane__note p { margin: 0; font: 500 clamp(12px, .84vw, 16px)/1.33 var(--sans); font-stretch: 125%; letter-spacing: -.03em; }
+.pane__row { right: calc(-50vw + var(--pad)); bottom: -40.5vh; width: 24.3vw; min-width: 230px; display: flex; justify-content: space-between; padding-top: 1.2vw; border-top: 1px solid rgba(255, 255, 255, .65); font: 700 clamp(10px, .74vw, 14px)/1.2 var(--sans); font-stretch: 125%; letter-spacing: -.02em; text-transform: uppercase; }
+.pane__row button { all: unset; cursor: pointer; } .pane__row > :focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+.pane__row .pane__soon { font: inherit; color: rgba(255, 255, 255, .6); }
+@media (hover: hover) and (pointer: fine) { .pane__row button:hover, .pane__row a:hover { text-decoration: underline; text-underline-offset: 4px; } }
+
+/* on a tall screen the window is higher up and everything else goes under it */
+.is-tall .pane__big { top: calc(var(--u) * .56); left: calc(-50vw + 22px); font-size: 8.6vw; }
+.is-tall .pane__big--r { left: auto; right: calc(-50vw + 22px); }
+.is-tall .pane__note { top: calc(var(--u) * .56 + 19.5vw); bottom: auto; left: calc(-50vw + 22px); width: calc(100vw - 44px); }
+.is-tall .pane__note h4 br { display: none; } .is-tall .pane__note i { margin: 10px 0; }
+.is-tall .pane__row { top: calc(var(--u) * .56 + 19.5vw + 104px); bottom: auto; right: calc(-50vw + 22px); width: calc(100vw - 44px); padding-top: 12px; }
+@media (max-width: 760px) {
+  .top { padding-inline: 22px; } .top__mail, .talk { display: none; } .top__nav { gap: 20px; font-size: 13px; }
+  .story { left: 22px; right: 18px; bottom: 14%; font-size: min(8.4vw, 5.4vh); letter-spacing: -.065em; }
+  .hero__ride { font-size: 24px; }
+}
+.is-flat .pane > :not(.pane__hit) { color: var(--ink); }
