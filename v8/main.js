@@ -119,7 +119,6 @@ if (!reduce) {
   inn(face, [{ opacity: 0, scale: .96, marginTop: '-60px' }, { opacity: 1, scale: 1, marginTop: '0px' }], 450, 1300);
   hat.animate([{ opacity: 0, marginTop: '-260px', rotate: '-9deg' }, { opacity: 1, offset: .3 }, { marginTop: '7px', rotate: '1.5deg', offset: .72 }, { opacity: 1, marginTop: '0px', rotate: '0deg' }], { duration: 900, delay: 1350, easing: 'cubic-bezier(.4, 0, .3, 1)', fill: 'backwards' });
   inn(document.querySelector('.hero__ride'), [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], 2000, 900);
-  inn(stage.querySelector('.stage__ring'), [{ opacity: 0, transform: 'scale(.92) rotate(-4deg)' }, { opacity: 1, transform: 'none' }], 750, 1400);
   stage.querySelectorAll('.stage__name, .stage__front').forEach((el, i) =>
     inn(el, [{ opacity: 0, filter: 'blur(14px)', transform: 'translateY(30px)' }, { opacity: 1, filter: 'blur(0)', transform: 'none' }], 850 + (i % 2) * 120, 1200));
   inn(stage.querySelector('.stage__hi'), [{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], 1100, 900);

@@ -43,10 +43,21 @@ export function ride({ reduce, fine, sound }) {
   const sec = document.querySelector('.ride'), phones = [...sec.querySelectorAll('.ride__phone')];
   const hero = sec.querySelector('.hero'), photo = sec.querySelector('.ride__photo');
   const blue = sec.querySelector('.story__blue'), text = sec.querySelector('.story'), letters = [];
-  {   // each letter on its own, kept together in words; screen readers get the sentence
-    const say = text.textContent, all = document.createElement('span'); all.setAttribute('aria-hidden', 'true');
-    say.split(' ').forEach((word, i) => { if (i) all.append(' '); const w = document.createElement('span'); w.className = 'story__word'; for (const ch of word) { const s = document.createElement('span'); s.textContent = ch; w.append(s); letters.push({ s, o: -1 }); } all.append(w); });
-    const sr = document.createElement('span'); sr.className = 'sr-only'; sr.textContent = say; text.replaceChildren(sr, all);
+  const marks = [];
+  {   // each letter on its own, kept together in words; screen readers get the sentence. A company (<b>) also gets
+      // a white plate with the name on it again, which wipes across as the light gets there
+    const say = text.textContent, all = document.createElement('span'), span = (cls, t) => { const e = document.createElement('span'); if (cls) e.className = cls; if (t) e.textContent = t; return e; };
+    all.setAttribute('aria-hidden', 'true');
+    let word = null;
+    const put = (t, into) => { for (const ch of t) { const s = span('', ch); into.append(s); letters.push({ s, o: -1 }); } };
+    text.childNodes.forEach((n) => {
+      if (n.nodeName === 'B') {
+        const co = span('story__co'), from = letters.length, plate = span('story__plate', n.textContent);
+        put(n.textContent, co); co.append(plate); word = span('story__word'); word.append(co); all.append(word); marks.push({ plate, from, to: letters.length, on: -1 }); return;
+      }
+      n.textContent.split(/( )/).forEach((t) => { if (t === ' ') { all.append(' '); word = null; } else if (t) { if (!word) all.append(word = span('story__word')); put(t, word); } });
+    });
+    text.replaceChildren(span('sr-only', say), all);
   }
   const view = sheetView({ reduce });
   let W = 1, H = 1, F = 1, S = 1, gl = null, P = 0;             // F: focal length in px; S: px per unit at the wall, seated
@@ -188,6 +199,7 @@ export function ride({ reduce, fine, sound }) {
       text.style.transform = `translateY(${px(ty * H)}px)`;
       const head = clamp((P - LIT[0]) / (LIT[1] - LIT[0])) * (letters.length + 12);
       letters.forEach((l, i) => { const o = +mix(.16, 1, clamp((head - i) / 12)).toFixed(2); if (o !== l.o) l.s.style.opacity = l.o = o; });
+      for (const m of marks) { const on = +smooth(clamp((head - m.from - 5) / (m.to - m.from + 5))).toFixed(3); if (on !== m.on) { m.on = on; m.plate.style.clipPath = `inset(0 ${((1 - on) * 100).toFixed(1)}% 0 0 round .16em)`; } }
     }
     // the clouds go up slower than the blue in front of them; while it hides them they start again from below
     const drift = by > -.85 ? mix(-.36, .30, clamp((by + .06) / 1.56)) : .34 * clamp((by + 3.1) / 2.25);
@@ -217,6 +229,7 @@ export function ride({ reduce, fine, sound }) {
     }
     sound.follow(.55, speed, back * .85);
     document.documentElement.classList.toggle('is-under', P > .055 && P < .985);
+    document.documentElement.classList.toggle('is-up', P >= .985);
     const box = sec.getBoundingClientRect();
     document.documentElement.classList.toggle('is-seated', back > .32 && box.top < 60 && box.bottom > 60);
     gl?.render({ dt, clock, ex, ey, ez, ptr, back, q, drift, see: P > .004 });
