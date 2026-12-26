@@ -1,0 +1,99 @@
+<!doctype html><meta charset="utf-8"><title>Coin renderer</title>
+<!-- Renders the asset coins for the INDmoney case study: one mould, one lens, one light, twelve colours and symbols.
+     A small path tracer over a signed distance field. Open it, call render(name) or renderAll(), save the canvases. -->
+<body style="margin:0;background:#fff;display:flex;flex-wrap:wrap"></body>
+<script type="module">
+const N = 1024, SIZE = 640;
+// symbol drawn on a 24-unit grid: s = stroke, f = fill, c = cut out
+const P = (d) => new Path2D(d);
+const COINS = {
+  equity: { a: '#5cf08a', b: '#00a445', tilt: [-24, 31, -6], draw: (x) => { x.s('M4 16.6l5.2-5.6 3.6 3.2 7-7.6', 2.7); x.s('M14.6 6.2h5.4v5.4', 2.7); } },
+  'us-stocks': { a: '#5a9dff', b: '#1230d8', tilt: [-26, -30, 7], draw: (x) => { x.s('M16.4 8.3c-.7-1.7-2.3-2.6-4.4-2.6-2.5 0-4.4 1.2-4.4 3.1 0 2.1 2 2.7 4.4 3.2s4.6 1.2 4.6 3.3c0 2-2 3.2-4.6 3.2-2.3 0-4-1-4.7-2.8', 2.5); x.s('M12 3.2v2.6M12 18.4v2.6', 2.5); } },
+  'mutual-funds': { a: '#ab87ff', b: '#5316de', tilt: [-22, 28, 5], draw: (x) => { x.f('M11 4.1A8.4 8.4 0 1 0 17.4 18.9L11 12.6z'); x.f('M13.4 3.6a8.2 8.2 0 0 1 7.2 7.3h-7.2z'); x.f('M14.9 13.2h5.7a8.3 8.3 0 0 1-1.8 4z'); } },
+  banks: { a: '#7fd4ff', b: '#0a72ea', tilt: [-26, -26, -5], draw: (x) => { x.f('M12 3.4l8.7 4.9v2H3.3v-2z'); x.f('M5.3 11.6h2.8v5.2H5.3zM10.6 11.6h2.8v5.2h-2.8zM15.9 11.6h2.8v5.2h-2.8z'); x.f('M3.5 18h17v2.5h-17z'); } },
+  bonds: { a: '#5cf0d4', b: '#00828a', tilt: [-24, 32, -8], draw: (x) => { x.f('M6.6 3.4h10.8a1.6 1.6 0 0 1 1.6 1.6v14a1.6 1.6 0 0 1-1.6 1.6H6.6A1.6 1.6 0 0 1 5 19V5a1.6 1.6 0 0 1 1.6-1.6z'); x.c('M8.2 7.6h7.6M8.2 11h7.6', 1.5); x.cf('M14.6 13.6a2 2 0 1 1-.01 0z'); } },
+  deposits: { a: '#ffa14d', b: '#f25c00', tilt: [-24, -31, 6], draw: (x) => { x.f('M5.8 3.8h12.4a2 2 0 0 1 2 2v11.4a2 2 0 0 1-2 2H5.8a2 2 0 0 1-2-2V5.8a2 2 0 0 1 2-2z'); x.f('M6 18.6h3v2.4H6zM15 18.6h3v2.4h-3z'); x.cf('M12 7a4.5 4.5 0 1 1-.01 0z'); x.f('M12 9.4a2.1 2.1 0 1 1-.01 0z'); x.s('M12 11.5V7.6M12 11.5l3.4 2M12 11.5l-3.4 2', 1.2); } },
+  epf: { a: '#ffe14f', b: '#f59a00', tilt: [-24, 26, -7], draw: (x) => { x.s('M12 20.4v-8.6', 2.4); x.f('M12.4 12.6c-.4-4.9 2.7-8.2 8.4-8.4.3 5.6-2.9 8.9-8.4 8.4z'); x.f('M11.4 15.6c.3-4-2.4-6.7-7.7-6.6 0 4.500 3 7.100 7.700 6.600z'); } },
+  nps: { a: '#ff9fdf', b: '#d1319f', tilt: [-26, -28, 8], draw: (x) => { x.f('M3 12.700a9 8.800 0 0 1 18 0c-1.500-1.500-3.500-1.500-4.500 0-1.300-1.500-3.200-1.500-4.500 0-1.300-1.500-3.200-1.500-4.500 0-1-1.500-3-1.500-4.500 0z'); x.s('M12 11.500v6.700a2.200 2.200 0 0 0 4.400 0', 1.900); x.s('M12 3v1.500', 1.900); } },
+  ppf: { a: '#cdf455', b: '#5ea300', tilt: [-22, 30, 6], draw: (x) => { x.f('M12 3l7.800 2.800v5.700c0 4.600-3 7.900-7.800 9.700-4.800-1.800-7.800-5.100-7.800-9.700V5.800z'); x.c('M8.400 11.800l2.700 2.700 4.700-5', 1.900); } },
+  gold: { a: '#ffd77a', b: '#b06f0a', metal: 1, rough: .2, tilt: [-26, -31, -6], draw: (x) => { x.f('M8.900 4.600h6.200l2 6H6.900z'); x.f('M4.700 12.600h5.600l1.400 6.400H2.800z'); x.f('M13.700 12.600h5.600l1.900 6.400h-8.900z'); } },
+  loans: { a: '#dfe4ec', b: '#5c6576', metal: 1, rough: .2, tilt: [-24, 31, 7], draw: (x) => { x.s('M17.800 5.800L6.200 18.200', 2.500); x.s('M7.700 5.100a2.500 2.500 0 1 1-.01 0z', 2.100); x.s('M16.300 13.900a2.500 2.500 0 1 1-.01 0z', 2.100); } },
+  pms: { a: '#ffae78', b: '#7a45ff', tilt: [-24, -27, -7], draw: (x) => { x.s('M8.700 7.600V6a1.700 1.700 0 0 1 1.700-1.700h3.200A1.700 1.700 0 0 1 15.300 6v1.600', 1.900); x.f('M5.300 7.500h13.400a1.900 1.900 0 0 1 1.900 1.900v2.700H3.400V9.400a1.900 1.900 0 0 1 1.900-1.900z'); x.f('M3.400 13.500h6.900v1.700h3.400v-1.700h6.900v4.200a1.900 1.900 0 0 1-1.900 1.900H5.300a1.900 1.900 0 0 1-1.900-1.900z'); } },
+};
+// exact distance to the symbol's outline, so its edges can be bevelled in the shader
+function edt(g) { const f = new Float64Array(N), v = new Int32Array(N), z = new Float64Array(N + 1), d = new Float64Array(N);
+  const one = (get, set) => { for (let i = 0; i < N; i++) f[i] = get(i); let k = 0; v[0] = 0; z[0] = -1e20; z[1] = 1e20; for (let q = 1; q < N; q++) { let s; do { const r = v[k]; s = (f[q] + q * q - f[r] - r * r) / (2 * q - 2 * r); } while (s <= z[k] && --k > -1); k++; v[k] = q; z[k] = s; z[k + 1] = 1e20; } k = 0; for (let q = 0; q < N; q++) { while (z[k + 1] < q) k++; d[q] = (q - v[k]) ** 2 + f[v[k]]; } for (let i = 0; i < N; i++) set(i, d[i]); };
+  for (let x = 0; x < N; x++) one((i) => g[i * N + x], (i, w) => (g[i * N + x] = w)); for (let y = 0; y < N; y++) one((i) => g[y * N + i], (i, w) => (g[y * N + i] = w)); return g; }
+function field(draw) {
+  const c = new OffscreenCanvas(N, N), g = c.getContext('2d', { willReadFrequently: true }); g.fillStyle = '#000'; g.fillRect(0, 0, N, N); g.translate(N / 2, N / 2); g.scale(N / 34, N / 34); g.translate(-12, -12); g.lineCap = g.lineJoin = 'round';
+  const pen = (col) => (d, w) => { g.strokeStyle = col; g.lineWidth = w; g.stroke(P(d)); }, ink = (col) => (d) => { g.fillStyle = g.strokeStyle = col; g.fill(P(d)); };
+  draw({ s: pen('#fff'), c: pen('#000'), f: (d) => { ink('#fff')(d); g.lineWidth = .5; g.stroke(P(d)); }, cf: ink('#000') });
+  const px = g.getImageData(0, 0, N, N).data, inn = new Float64Array(N * N), out = new Float64Array(N * N);
+  for (let i = 0; i < N * N; i++) { const a = px[i * 4] / 255; out[i] = a >= 1 ? 0 : a <= 0 ? 1e20 : Math.max(0, .5 - a) ** 2; inn[i] = a <= 0 ? 0 : a >= 1 ? 1e20 : Math.max(0, a - .5) ** 2; }
+  edt(out); edt(inn); const s = new Float32Array(N * N); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = y * N + x; s[(N - 1 - y) * N + x] = (Math.sqrt(out[i]) - Math.sqrt(inn[i])) * 2 / N; }
+  return s; // in units where the texture spans -1..1
+}
+const FS = `#version 300 es
+precision highp float; precision highp sampler2D; out vec4 o;
+uniform sampler2D sdf, prev; uniform mat3 R; uniform vec3 cA, cB; uniform float metal, rough, seed; uniform vec2 res;
+const float H = .14, DE = .06, IH = .1, RB = .032;
+uint st; float rnd(){ st = st*747796405u+2891336453u; uint w=((st>>((st>>28u)+4u))^st)*277803737u; w=(w>>22u)^w; return float(w)/4294967296.; }
+float smin(float a,float b,float k){ float h=max(k-abs(a-b),0.)/k; return min(a,b)-h*h*k*.25; }
+float smax(float a,float b,float k){ return -smin(-a,-b,k); }
+float map(vec3 p){
+  float r=length(p.xy); vec2 q=vec2(r-(1.-RB),abs(p.z)-(H-RB)); float d=length(max(q,0.))+min(max(q.x,q.y),0.)-RB;
+  float cut=max(r-.835,(H-DE)-p.z); d=smax(d,-cut,.03);
+  float line=length(vec2(r-.775,p.z-(H-DE)))-.0085; d=smin(d,line,.012);
+  if(r<.9&&p.z>0.){ float s=texture(sdf,p.xy/1.0*.5+.5).r; const float rr=.02; vec2 w=vec2(s+rr,abs(p.z-(H-DE))-(IH-rr)); float e=length(max(w,0.))+min(max(w.x,w.y),0.)-rr; d=smin(d,e,.016); }
+  return d; }
+vec3 nrm(vec3 p){ const vec2 e=vec2(.0012,-.0012); return normalize(e.xyy*map(p+e.xyy)+e.yyx*map(p+e.yyx)+e.yxy*map(p+e.yxy)+e.xxx*map(p+e.xxx)); }
+float hit(vec3 ro,vec3 rd,float t){ float b=dot(ro,rd),c=dot(ro,ro)-1.06,h=b*b-c; if(h<0.) return -1.; h=sqrt(h); t=max(t,-b-h); float m=-b+h; for(int i=0;i<160;i++){ float d=map(ro+rd*t); if(d<.0004) return t; t+=d*.85; if(t>m) return -1.; } return -1.; }
+float sb(vec3 d,vec3 n,vec3 u,vec2 s,float f){ float k=dot(d,n); if(k<=0.) return 0.; vec3 v=cross(n,u); vec2 q=abs(vec2(dot(d,u),dot(d,v))/k)-s; return smoothstep(f,-f,max(q.x,q.y)); }
+// the studio: a white room, a big soft key above left, a strip on the right, a dark floor line for contrast
+vec3 env(vec3 d){ float y=d.y; vec3 c=mix(vec3(.30,.31,.36),vec3(.70,.74,.86),smoothstep(-.6,.8,y)); c*=1.-.62*smoothstep(.30,.0,abs(y+.10))*smoothstep(1.,.2,d.z);
+  c+=vec3(3.0,2.95,2.9)*sb(d,normalize(vec3(-.55,.85,.62)),normalize(vec3(.8,.3,0.)),vec2(.55,.34),.3);
+  c+=vec3(2.2,2.35,2.7)*sb(d,normalize(vec3(.95,.12,.35)),vec3(0.,1.,0.),vec2(.95,.16),.10);
+  c+=vec3(1.5,1.35,1.25)*sb(d,normalize(vec3(-.9,-.35,.4)),vec3(0.,1.,0.),vec2(.7,.12),.12);
+  return c; }
+vec3 ggx(vec3 n,vec3 v,float a){ float u=rnd(),f=6.2831853*rnd(); float c=sqrt((1.-u)/(1.+(a*a-1.)*u)),s=sqrt(max(0.,1.-c*c)); vec3 t=normalize(abs(n.z)<.9?cross(n,vec3(0,0,1)):cross(n,vec3(1,0,0))),b=cross(n,t); vec3 h=t*s*cos(f)+b*s*sin(f)+n*c; return reflect(-v,h); }
+void main(){
+  st=uint(gl_FragCoord.x)*1973u+uint(gl_FragCoord.y)*9277u+uint(seed)*26699u; rnd(); rnd(); vec4 sum=vec4(0.);
+  for(int k=0;k<4;k++){
+    vec2 uv=(gl_FragCoord.xy+vec2(rnd(),rnd()))/res*2.-1.; vec3 ro=vec3(0.,0.,8.),rd=normalize(vec3(uv*1.22+vec2(0.,-.06),-8.)); ro=ro*R; rd=rd*R;
+    vec3 T=vec3(1.),L=vec3(0.); float al=0.,t=0.;
+    for(int b=0;b<5;b++){
+      t=hit(ro,rd,b==0?0.:.004); if(t<0.){ if(b>0) L+=T*env(R*rd); break; } al=1.;
+      vec3 p=ro+rd*t,n=nrm(p),v=-rd; float r=length(p.xy); vec3 wp=R*p;
+      float g=smoothstep(-.95,.95,dot(p.xy,normalize(vec2(-.55,1.)))); vec3 alb=mix(cB,cA,g);
+      // the flat faces are turned on a lathe: fine rings that fan the light out
+      bool top=r<.76&&p.z>H-DE+.025; if(n.z>.97&&!top){ float j=(rnd()+rnd()+rnd()-1.5)*.36; n=normalize(n+vec3(p.xy/max(r,.05),0.)*j); }
+      float rg=top?rough*.62:rough; if(top) alb=mix(alb,cA,.35); float nv=max(dot(n,v),0.),fr=pow(1.-nv,5.); vec3 d;
+      if(rnd()<.04+.38*fr){ d=ggx(n,v,.012); }
+      else if(rnd()<metal){ d=ggx(n,v,rg*rg*1.6); T*=mix(alb,vec3(1.),fr*.6); }
+      else { float f=6.2831853*rnd(),z=2.*rnd()-1.; d=normalize(n+vec3(sqrt(1.-z*z)*vec2(cos(f),sin(f)),z)*.999); T*=alb; }
+      if(dot(d,n)<=0.) break; ro=p+n*.002; rd=d;
+    }
+    sum+=vec4(min(L,vec3(12.)),1.)*al; }
+  o=texelFetch(prev,ivec2(gl_FragCoord.xy),0)+sum/4.; }`;
+const VS = `#version 300 es
+void main(){ vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2); gl_Position=vec4(p*2.-1.,0.,1.); }`;
+const lin = (h) => [1, 3, 5].map((i) => (parseInt(h.slice(i, i + 2), 16) / 255) ** 2.2), rad = Math.PI / 180;
+const rot = ([x, y, z]) => new DOMMatrix().rotateAxisAngle(0, 0, 1, z).rotateAxisAngle(0, 1, 0, y).rotateAxisAngle(1, 0, 0, x);
+const cv = new OffscreenCanvas(SIZE, SIZE), gl = cv.getContext('webgl2'); gl.getExtension('EXT_color_buffer_float'); gl.getExtension('OES_texture_float_linear');
+const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw gl.getShaderInfoLog(o); return o; };
+const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr); gl.useProgram(pr); const U = (n) => gl.getUniformLocation(pr, n);
+const tex = (w, i, f, t, d, flt) => { const o = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, o); gl.texImage2D(gl.TEXTURE_2D, 0, i, w, w, 0, f, t, d); for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, flt); for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE); return o; };
+window.render = async (name, passes = 160) => {
+  const q = COINS[name], s = tex(N, gl.R32F, gl.RED, gl.FLOAT, field(q.draw), gl.LINEAR), pair = [0, 1].map(() => { const t = tex(SIZE, gl.RGBA32F, gl.RGBA, gl.FLOAT, null, gl.NEAREST), f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); return { t, f }; });
+  const m = rot(q.tilt); gl.uniformMatrix3fv(U('R'), false, [m.m11, m.m12, m.m13, m.m21, m.m22, m.m23, m.m31, m.m32, m.m33]); gl.uniform3fv(U('cA'), lin(q.a)); gl.uniform3fv(U('cB'), lin(q.b)); gl.uniform1f(U('metal'), q.metal ?? .78); gl.uniform1f(U('rough'), q.rough ?? .3); gl.uniform2f(U('res'), SIZE, SIZE); gl.uniform1i(U('sdf'), 0); gl.uniform1i(U('prev'), 1); gl.viewport(0, 0, SIZE, SIZE);
+  for (let i = 0; i < passes; i++) { gl.uniform1f(U('seed'), i + 1); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, s); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, pair[i & 1].t); gl.bindFramebuffer(gl.FRAMEBUFFER, pair[1 - (i & 1)].f); gl.drawArrays(gl.TRIANGLES, 0, 3); if (i % 8 === 7) { gl.finish(); await new Promise((r) => { const c = new MessageChannel(); c.port1.onmessage = r; c.port2.postMessage(0); }); } }
+  const d = new Float32Array(SIZE * SIZE * 4); gl.readPixels(0, 0, SIZE, SIZE, gl.RGBA, gl.FLOAT, d); gl.deleteTexture(s); pair.forEach((p) => (gl.deleteTexture(p.t), gl.deleteFramebuffer(p.f)));
+  const im = new ImageData(SIZE, SIZE); for (let y = 0; y < SIZE; y++) for (let x = 0; x < SIZE; x++) { const i = ((SIZE - 1 - y) * SIZE + x) * 4, j = (y * SIZE + x) * 4, a = d[i + 3] / passes; im.data[j + 3] = a * 255; if (a) { const v = [0, 1, 2].map((c) => (1 - Math.exp(-1.45 * d[i + c] / passes / a)) ** (1 / 2.2)), l = v[0] * .3 + v[1] * .59 + v[2] * .11, k = q.metal ? 1.12 : 1.38; v.forEach((n, c) => (im.data[j + c] = 255 * (l + (n - l) * k) * 1.02)); } }
+  const coin = new OffscreenCanvas(SIZE, SIZE); coin.getContext('2d').putImageData(im, 0, 0);
+  const c = document.getElementById(name) || document.body.appendChild(Object.assign(document.createElement('canvas'), { width: SIZE, height: SIZE, id: name })), g = c.getContext('2d'); c.style.width = '213px'; g.clearRect(0, 0, SIZE, SIZE);
+  // a soft shadow in the coin's own colour
+  const [r0, g0, b0] = [1, 3, 5].map((i) => parseInt(q.b.slice(i, i + 2), 16) * .45 | 0); g.save(); g.shadowColor = `rgba(${r0},${g0},${b0},.42)`; g.shadowBlur = 44; g.shadowOffsetY = 30; g.drawImage(coin, 0, 0); g.restore(); return c; };
+window.saveAll = async (url) => { for (const c of document.querySelectorAll('canvas')) for (const t of ['png', 'webp']) await fetch(`${url}${c.id}.${t}`, { method: 'POST', body: await new Promise((r) => c.toBlob(r, `image/${t}`, .92)) }); };
+window.renderAll = async (n) => { for (const k of Object.keys(COINS)) await render(k, n); window.done = 1; };
+window.NAMES = Object.keys(COINS); window.ready = 1;
+</script>

@@ -4,23 +4,9 @@ const A = '../wealth-tracking/assets/', N = 'equity/';
 // real sizes, so nothing on the page jumps while the screens load
 const SIZE = { 'equity/logo-zerodha': [98, 98], 'equity/logo-groww': [98, 98], 'equity/logo-indmoney': [38, 38], 'equity/analytics-long': [750, 8704], 'equity/insights': [756, 1564], 'equity/family': [756, 1564], 'equity/gold': [606, 1251], 'equity/one-broker': [756, 1564], 'equity/ppf': [606, 1251], 's18-brokers': [1049, 469], 's18-indmoney': [473, 461], 's19-phone-allbrokers': [652, 1348], 's19-phone-indstocks': [652, 1348], 's23-phone2-indstocks': [756, 1564], 's23-phone3-holdings': [756, 1564], 's23-phone4-stock': [756, 1564], 's26-phone1': [677, 1400], 's26-phone2': [677, 1400], 's27-phone1': [677, 1400], 's27-phone2': [677, 1400], 's28-phone1': [677, 1400], 's28-phone2': [677, 1400] };
 const img = (n, alt, cls = '') => `<img src="${n.startsWith(N) ? `${n}.png` : `${A}${n}@2x.png`}" alt="${alt}" width="${SIZE[n][0]}" height="${SIZE[n][1]}" decoding="async"${cls ? ` class="${cls}"` : ''} />`;
-const ico = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 
-// name, colour, rim, icon. The first one is the hero of the story
-const COINS = [
-  ['Equity', '#35a867', '#1f7345', '<path d="M4 17l5-6 4 3 7-8"/><path d="M15 6h5v5"/>'],
-  ['US stocks', '#2b4a9b', '#1a2f68', '<path d="M12 4v16M16 8c-1-1.6-2.3-2-4-2-2.2 0-4 1-4 3s1.8 2.6 4 3 4 1 4 3-1.8 3-4 3c-1.7 0-3-.5-4-2"/>'],
-  ['Mutual funds', '#7a5be0', '#5038a6', '<path d="M12 4v8l6 5"/><circle cx="12" cy="12" r="8"/>'],
-  ['Banks', '#3f7fe8', '#2656a8', '<path d="M4 10l8-5 8 5zM6 10v7M10 10v7M14 10v7M18 10v7M4 19h16"/>'],
-  ['Bonds', '#1fa3a3', '#127070', '<rect x="5" y="4" width="14" height="16" rx="2"/><path d="M9 9h6M9 13h6"/>'],
-  ['Deposits', '#e09a3c', '#a56b1f', '<rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="12" cy="12" r="3"/>'],
-  ['EPF', '#f3c93f', '#b8921d', '<path d="M12 20V10M12 10c0-3 2-5 6-5 0 4-2 6-6 6M12 13c0-2-2-4-5-4 0 3 2 5 5 5"/>'],
-  ['NPS', '#58b4e6', '#35809f', '<path d="M4 13a8 8 0 0 1 16 0zM12 13v5a2 2 0 0 0 4 0"/>'],
-  ['PPF', '#9bb84a', '#6b8230', '<rect x="4" y="8" width="16" height="11" rx="2"/><path d="M9 8V5h6v3"/>'],
-  ['Gold', '#d9b04a', '#9a7826', '<path d="M8 9h8l3 8H5z"/>'],
-  ['Loans', '#3a3d45', '#1c1e23', '<path d="M7 5h10M7 9h10M15 5c0 6-3 7-7 7l7 7"/>'],
-  ['PMS', '#5463d6', '#36429a', '<rect x="4" y="8" width="16" height="11" rx="2"/><path d="M9 8V6h6v2M4 13h16"/>'],
-];
+// the coins are 3D renders from tools/coins.html. The first one is the hero of the story
+const COINS = [['Equity', 'equity'], ['US stocks', 'us-stocks'], ['Mutual funds', 'mutual-funds'], ['Banks', 'banks'], ['Bonds', 'bonds'], ['Deposits', 'deposits'], ['EPF', 'epf'], ['NPS', 'nps'], ['PPF', 'ppf'], ['Gold', 'gold'], ['Loans', 'loans'], ['PMS', 'pms']];
 // what was wrong, each one marked on the old screens: heading, line, the piece to lift out of the Stocks tab, and out of the All Brokers tab (left, top, width, height in %)
 const WRONG = [
   ['Your stocks lived in two tabs.', 'What you bought on INDmoney sat in one. Everything else sat in another.', [5.5, 12.4, 17, 4.6], [65, 12, 23, 4.8]],
@@ -78,7 +64,7 @@ export const equity = () => `<div class="eq">
 
   <section class="eq-story" data-story><div class="eq-pin">
     <div class="eq-lines">${lines.map(([h, t]) => `<div><h2>${h}</h2><p>${t}</p></div>`).join('')}</div>
-    <div class="eq-coins" aria-hidden="true">${COINS.map(([n, c, r, d]) => `<div><i class="eq-coin" style="--c:${c};--r:${r}">${ico(d)}</i><span>${n}</span></div>`).join('')}</div>
+    <div class="eq-coins" aria-hidden="true">${COINS.map(([n, f]) => `<div><i class="eq-coin"><img src="equity/coins/${f}.webp" alt="" width="640" height="640" decoding="async" /></i><span>${n}</span></div>`).join('')}</div>
   </div></section>
 
   <section class="eq-ways" data-in><h2>There are two ways<br />to own a stock.</h2><p>Some people do both.</p>
