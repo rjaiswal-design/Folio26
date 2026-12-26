@@ -72,7 +72,7 @@ const stat = (h, t, a, b, u, n) => { const top = Math.max(a, b); return `<li dat
 const grew = (n, name, from, was, now) => `<li data-in><div class="eq-pair">${was ? img(was, '') : ''}${img(now, `${name}: the new screen`)}</div><b>${n}</b><span>${name}</span><small>${from} people a month</small></li>`;
 
 export const equity = () => `<div class="eq">
-  <header class="cs-top eq-top"><h1>Wealth tracking</h1><p class="eq-lead">Everything you own, in one place on INDmoney.</p><p class="eq-role">Senior Product Designer · June 2025 – Present</p>
+  <header class="cs-top eq-top"><h1>Wealth tracking</h1><p class="eq-lead">Everything you own, in one place on INDmoney.</p>
     <div class="eq-fan" data-fan>${img('s23-phone3-holdings', '')}${img('s23-phone4-stock', '')}${img('s23-phone2-indstocks', 'Equity tracking on INDmoney: one portfolio value across brokers, with its history')}</div></header>
 
   <section class="eq-story" data-story><div class="eq-pin">

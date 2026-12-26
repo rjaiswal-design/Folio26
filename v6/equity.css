@@ -16,8 +16,8 @@
 .eq-tag { font-size: 15px; font-weight: 500; letter-spacing: -.01em; color: #1f7f4c; }
 .eq figcaption { font-size: clamp(15px, 1.35vw, 19px); font-weight: 500; letter-spacing: -.02em; color: var(--grey); text-align: center; }
 
-.eq-top { padding-bottom: 0; } .eq-top .eq-lead { margin-top: clamp(38px, 4.6vw, 68px); padding-inline: 20px; font-size: clamp(19px, 1.9vw, 28px); letter-spacing: -.03em; color: #111214; text-wrap: balance; } .eq-top .eq-role { margin-top: 10px; font-size: 16px; color: var(--grey); }
-.eq-fan { position: relative; width: clamp(210px, 25vw, 370px); margin: clamp(48px, 8vh, 84px) auto 0; } .eq-fan img { display: block; width: 100%; height: auto; } .eq-fan img:not(:last-child) { position: absolute; inset: 0; transform-origin: 50% 90%; } .eq-fan img:last-child { position: relative; }
+.eq-top { padding-bottom: 0; } .eq-top .eq-lead { margin-top: clamp(12px, 1.3vw, 20px); padding-inline: 20px; font-size: clamp(19px, 1.9vw, 28px); letter-spacing: -.03em; color: #111214; text-wrap: balance; }
+.eq-fan { position: relative; width: clamp(210px, 25vw, 370px); margin: clamp(36px, 6vh, 64px) auto 0; } .eq-fan img { display: block; width: 100%; height: auto; } .eq-fan img:not(:last-child) { position: absolute; inset: 0; transform-origin: 50% 90%; } .eq-fan img:last-child { position: relative; }
 
 .eq-story { height: 560vh; margin-top: 12vh; }
 .eq-lines { position: absolute; z-index: 3; inset: clamp(96px, 17vh, 170px) 0 auto; pointer-events: none; }
@@ -112,7 +112,7 @@
 .eq .eq-stats h3 { font-size: clamp(16px, 1.35vw, 21px); } .eq .eq-stats li > b { font-size: clamp(54px, 5.9vw, 94px); } .eq .eq-more b { font-size: clamp(24px, 2.7vw, 42px); }
 
 /* four steps of colour: ink for what to read first, grey for the explanation, quiet for captions, faint for labels */
-.eq .eq-top .eq-lead { color: var(--grey); } .eq .eq-top .eq-role { color: var(--faint); }
+.eq .eq-top .eq-lead { color: var(--grey); } .eq
 .eq figcaption, .eq .eq-hint, .eq .eq-stats li > p, .eq .eq-stats dl div:not(.now), .eq .eq-more small { color: var(--quiet); }
 .eq .eq-stats h3, .eq .eq-more span, .eq .eq-views__cap { color: var(--grey); } .eq .eq-coins span { color: var(--quiet); }
 .eq .eq-tour:not(.eq-asks) li:not(.on) b { color: #b4b6bc; } .drawer--light .drawer__nav button:not([aria-current]) { color: #7b7e85; }
