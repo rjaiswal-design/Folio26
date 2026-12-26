@@ -2,6 +2,7 @@
 // the intro and the row of cards, which ends on "Let's talk" (deck.js).
 import Lenis from 'lenis';
 import { deck, RIDE } from './deck.js';
+import { opening } from './opening.js';
 import { captainsHat } from '../v6/hat.js';
 import { cabinSound } from '../v6/sound.js';
 
@@ -56,8 +57,17 @@ function frame(t) {
 
 const sound = cabinSound(document.querySelector('.top__sound'));
 const seek = (p, o = {}) => { const y = PIN * p; if (lenis) lenis.scrollTo(y, { duration: .9, ...o }); else scrollTo(0, y); };
-const flight = deck({ reduce, seek, fine, sound, next: () => lenis?.scrollTo(PIN * RIDE.intro, { duration: 1.9, easing: (t) => (t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2) }) });
-const hat = document.querySelector('.stage__hat');
+const hat = document.querySelector('.stage__hat'), switcher = document.querySelector('.openings');
+// when the portrait is in place (opening.js), the name and the rest come in
+const inn = (el, frames, delay, duration) => el.animate(frames, { duration, delay, easing: 'cubic-bezier(.23, 1, .32, 1)', fill: 'backwards' });
+const landed = () => {
+  stage.querySelectorAll('.stage__name').forEach((el, i) => inn(el, [{ opacity: 0, filter: 'blur(14px)', transform: `translateX(${i ? -120 : 120}px)` }, { opacity: 1, filter: 'blur(0)', transform: 'none' }], 0, 1100));
+  inn(stage.querySelector('.stage__hi'), [{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], 350, 900);
+  inn(hero.querySelector('.with'), [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], 550, 900);
+};
+if (reduce) switcher.remove();
+const start = reduce ? null : opening({ sec: plane, hero, face, hat, switcher, landed, restart: () => lenis.scrollTo(0, { immediate: true, force: true }) });
+const flight = deck({ opening: start, reduce, seek, fine, sound, next: () => lenis?.scrollTo(PIN * RIDE.intro, { duration: 1.9, easing: (t) => (t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2) }) });
 captainsHat(hat, { reduce, ptr });
 // "let me take you on a ride": the engines come up and it takes you to the cards
 document.querySelector('.with__ride').addEventListener('click', () => {
@@ -71,20 +81,8 @@ scrollTo(0, 0);
 addEventListener('resize', () => { measure(); });
 document.fonts?.ready.then(measure);
 addEventListener('load', measure);
+start?.start(); delete document.documentElement.dataset.wait;
 requestAnimationFrame(frame);
-
-// the load-in (as in V2): the sky settles, the face drops in, then the name and ring
-if (!reduce) {
-  const ease = 'cubic-bezier(.23, 1, .32, 1)';
-  const inn = (el, frames, delay, dur = 1400) => el && el.animate(frames, { duration: dur, delay, easing: ease, fill: 'backwards' });
-  inn(face, [{ opacity: 0, scale: .96, marginTop: '-60px' }, { opacity: 1, scale: 1, marginTop: '0px' }], 450, 1300);
-  hat.animate([{ opacity: 0, marginTop: '-260px', rotate: '-9deg' }, { opacity: 1, offset: .3 }, { marginTop: '7px', rotate: '1.5deg', offset: .72 }, { opacity: 1, marginTop: '0px', rotate: '0deg' }], { duration: 900, delay: 1350, easing: 'cubic-bezier(.4, 0, .3, 1)', fill: 'backwards' });
-  inn(document.querySelector('.with'), [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], 2200, 900);
-  stage.querySelectorAll('.stage__name, .stage__front').forEach((el, i) =>
-    inn(el, [{ opacity: 0, filter: 'blur(14px)', transform: 'translateY(30px)' }, { opacity: 1, filter: 'blur(0)', transform: 'none' }], 850 + (i % 2) * 120, 1200));
-  inn(stage.querySelector('.stage__hi'), [{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], 1100, 900);
-  document.querySelectorAll('.top, .hero__role').forEach((el, i) => inn(el, [{ opacity: 0 }, { opacity: 1 }], 1200 + i * 80, 900));
-}
 
 /* ───────── work: the cases open as they come down into view ───────── */
 if (!reduce) {

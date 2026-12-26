@@ -9,9 +9,9 @@
 //
 //   The scroll only starts the pile and the row; they then play at their own pace, so stopping never leaves a card
 //   halfway. Scrolling back plays them backwards.
-//   The clouds (../v8/clouds.js) hold still behind it all.
+//   The clouds (clouds.js) hold still behind it all.
 import { sheetView } from '../v7/sheet.js';
-import { clouds } from '../v8/clouds.js';
+import { clouds } from './clouds.js';
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const mix = (a, b, t) => a + (b - a) * t;
@@ -35,7 +35,7 @@ const HERO = track([[0, 0], [at(1.2), -1.35]]), WITH = track([[at(.12), .66], [a
 const TINT = track([[0, .62], [at(1.45), .62], [at(2.2), 1], [at(DEAL), 1], [at(DEAL + 1), .8], [1, .8]]);
 const TEXT = track([[at(1.39), .80], [at(2.28), 0], [1, 0]]), LIT = [at(2.28), at(3.35)];
 
-export function deck({ reduce, fine, sound, next, seek }) {
+export function deck({ reduce, fine, sound, next, seek, opening }) {
   const sec = document.querySelector('.ride'), hero = sec.querySelector('.hero'), box = sec.querySelector('.deck'), head = sec.querySelector('.deck__head'), end = sec.querySelector('.foot');
   const blue = sec.querySelector('.story__blue'), text = sec.querySelector('.story'), worked = sec.querySelector('.with--fold'), letters = [];
   const marks = []; let puffy = null;
@@ -114,7 +114,7 @@ export function deck({ reduce, fine, sound, next, seek }) {
     box.style.setProperty('--cw', `${row.w}px`);      // the words are sized to the card
     for (const c of cards) { c.el.style.width = `${row.w}px`; c.turn.style.height = `${row.h}px`; }
     Object.assign(head.style, { left: `${row.x - row.w / 2}px`, right: `${more ? pad : row.x - row.w / 2}px`, top: `${row.y - row.h / 2}px` });
-    gl?.resize();
+    opening?.resize(W, H); gl?.resize();
   }
 
   /* ───────── the row: drag, swipe, sideways wheel, arrows. All of them just move the scroll ───────── */
@@ -221,7 +221,7 @@ export function deck({ reduce, fine, sound, next, seek }) {
     box.classList.toggle('is-ready', settled());
     sound.follow(.55, speed, 0);
     bar();
-    gl?.render(dt, clock, ptr);
+    opening?.step(dt, clock, ptr, s, !!gl); gl?.render(dt, clock, ptr, opening);
   }
   // the button, until the end of the row comes in
   function bar() {
@@ -244,9 +244,10 @@ async function sky(sec, size) {
   const fit = () => { out.setPixelRatio(scale * Math.min(devicePixelRatio, 2)); out.setSize(W, Math.round(H * 1.5), false); };
   return {
     resize() { [W, H] = size(); canvas.style.width = `${W}px`; canvas.style.height = `${H * 1.5}px`; fit(); U.res.value.set(W, H * 1.5); U.mid.value.set(W / 2, H * .72); U.unit.value = H * .8; },
-    render(dt, clock, ptr) {
+    render(dt, clock, ptr, opening) {
       slow = mix(slow, dt, .05); if (slow > .026 && scale > .22) { scale -= .07; slow = .012; fit(); }
-      U.T.value = clock * 1.3; U.look.value.set(ptr.x, -ptr.y); U.bank.value = Math.sin(clock * .23) * .014; air.draw();
+      U.T.value = clock * 1.3; U.look.value.set(ptr.x, -ptr.y); U.bank.value = Math.sin(clock * .23) * .014;
+      opening?.clouds({ U, air, canvas, W, H, dt, ptr }); air.draw();
     },
   };
 }

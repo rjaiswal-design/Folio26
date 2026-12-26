@@ -45,3 +45,14 @@
 .foot__links a:focus-visible, .foot__base a:focus-visible { outline: 2px solid #fff; outline-offset: 4px; border-radius: 99px; }
 .foot__base, .foot__base a { color: #fff; } .foot__base a { text-decoration: none; }
 @media (max-width: 760px) { .foot__base { gap: 12px; padding-bottom: 84px; } }
+
+/* ── the openings (opening.js) ── */
+.openings { position: fixed; z-index: 41; left: 50%; top: clamp(10px, 1.6vw, 30px); translate: -50% 0; display: flex; gap: 2px; padding: 4px; border-radius: 99px; background: rgba(12, 28, 58, .38); transition: opacity 300ms ease, visibility 300ms; }
+.openings button { all: unset; padding: .75em 1.25em; border-radius: 99px; color: #fff; font: 500 clamp(12px, .92vw, 16px)/1 var(--sans); font-stretch: 125%; letter-spacing: -.03em; cursor: pointer; transition: background-color 200ms ease, color 200ms ease, transform 160ms var(--ease-out); }
+.openings button[aria-pressed="true"] { background: #fff; color: #14181f; } .openings button:active { transform: scale(.96); } .openings button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.openings.is-away { opacity: 0; visibility: hidden; }
+html:has(.view:not([hidden])) .openings { visibility: hidden; }
+.opening__cabin, .opening__mist, .opening__veil { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; visibility: hidden; } .opening__mist { z-index: 5; } .opening__cabin { z-index: 8; } .opening__veil { z-index: 9; background: #15100d; } .opening__veil[data-kind="clouds"] { background: #7fa3d3; }
+[data-wait] .world::after { content: ""; position: absolute; inset: 0; z-index: 9; background: #15100d; } [data-wait="clouds"] .world::after { background: #7fa3d3; }
+.hero.is-opening :is(.stage__name, .stage__hi, .with, .hero__role) { opacity: 0; }
+@media (max-width: 760px) { .openings { top: 48px; } .openings button { padding: .9em 1.3em; } }

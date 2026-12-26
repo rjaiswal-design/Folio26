@@ -24,6 +24,14 @@
       "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
     } }
   </script>
+  <!-- until the opening is ready, so the finished hero doesn't flash first; it gives up by itself if the scripts don't come -->
+  <script>
+    (function (r) {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      var k = new URLSearchParams(location.search).get('open'); try { k = k || localStorage.getItem('v9-opening'); } catch (e) {}
+      r.dataset.wait = k === 'clouds' ? 'clouds' : 'window'; setTimeout(function () { delete r.dataset.wait; }, 6000);
+    })(document.documentElement);
+  </script>
 </head>
 <body>
   <!-- V9 · V8 without the aeroplane: the hero, the loader and the intro over the clouds, then the work as a deck of cards
@@ -38,6 +46,8 @@
     </nav>
     <a class="top__mail" href="mailto:s.jamwal.ux@gmail.com">s.jamwal.ux@gmail.com</a>
   </header>
+  <!-- two ways to open the page, to compare (opening.js) -->
+  <div class="openings" role="group" aria-label="Opening"><button type="button" value="window" aria-pressed="true">Window</button><button type="button" value="clouds" aria-pressed="false">Clouds</button></div>
   <a class="talk" href="#contact"><span>Let’s talk</span><i aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 12 12 4M5.5 4H12v6.500" fill="none" stroke="currentColor" stroke-width="1.8" /></svg></i></a>
   <div class="world">
     <section class="ride" id="work" aria-label="Introduction and selected work">
