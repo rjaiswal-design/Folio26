@@ -21,9 +21,9 @@ const LENS = 1.6;                    // focal length in screen heights
 const GLASS = -.15, OUT = -.27;      // how far behind the wall the pane is, and the things outside it
 const UP = .665, TOP = .29;          // how far a shade travels, and where its edge rests when it's up
 
-// the scroll, in screens. The clouds got one more of their own for "worked with", so what comes after them is timed
+// the scroll, in screens. The clouds got a bit more (EXTRA) for "worked with", so what comes after them is timed
 // as before and moved along by it: late(p)
-const SCREENS = 11.5, at = (screens) => screens / SCREENS, late = (p) => (p * (SCREENS - 1) + 1) / SCREENS;
+const EXTRA = .6, SCREENS = 10.5 + EXTRA, at = (screens) => screens / SCREENS, late = (p) => (p * 10.5 + EXTRA) / SCREENS;
 
 // p, which window it's level with, how far back it is (0 the glass fills the screen, 1 sat in the seat)
 const POSES = [
@@ -40,8 +40,8 @@ const track = (P) => {
   return (x) => { if (x <= P[0][0]) return P[0][1]; if (x >= P[n - 1][0]) return P[n - 1][1]; let i = 0; while (x > P[i + 1][0]) i++; const h = P[i + 1][0] - P[i][0], t = (x - P[i][0]) / h, t2 = t * t, t3 = t2 * t; return (2 * t3 - 3 * t2 + 1) * P[i][1] + (t3 - 2 * t2 + t) * h * M[i] + (3 * t2 - 2 * t3) * P[i + 1][1] + (t3 - t2) * h * M[i + 1]; };
 };
 // fold 2, in screen heights: where the hero, "worked with", the bank of blue (three screens tall) and the text are
-const HERO = track([[0, 0], [at(1.2), -1.35]]), WITH = track([[at(.82), .52], [at(1.3), 0], [at(1.8), -.05], [at(2.5), -.80]]);
-const BLUE = track([[at(.2), 1.5], [at(1.3), .98], [late(.10), .70], [late(.165), -.06], [late(.285), -.30], [late(.385), -3.1]]);
+const HERO = track([[0, 0], [at(1.2), -1.35]]), WITH = track([[at(.12), .66], [at(.78), 0], [at(1.45), -.05], [at(2.2), -.80]]);
+const BLUE = track([[at(.2), 1.5], [at(1.2), .98], [late(.10), .70], [late(.165), -.06], [late(.285), -.30], [late(.385), -3.1]]);
 const TEXT = track([[late(.085), .62], [late(.16), 0], [late(.28), -.05], [late(.355), -1.15]]), LIT = [late(.135), late(.272)];
 
 export function ride({ reduce, fine, sound }) {
@@ -199,7 +199,7 @@ export function ride({ reduce, fine, sound }) {
     hero.style.visibility = photo.style.visibility = early ? 'visible' : 'hidden';
     if (early) { hero.style.transform = `translateY(${px(hy * H * 1.06)}px)`; photo.style.transform = `translateY(${px(hy * H)}px)`; }
     const wet = by < 1.45 && by > -3.05; blue.style.visibility = wet ? 'visible' : 'hidden'; if (wet) blue.style.transform = `translateY(${px(by * H)}px)`;
-    const wy = WITH(P), names = wy < .515 && wy > -.79; worked.style.visibility = names ? 'visible' : 'hidden'; if (names) worked.style.transform = `translateY(${px(wy * H)}px)`;
+    const wy = WITH(P), names = wy < .655 && wy > -.79; worked.style.visibility = names ? 'visible' : 'hidden'; if (names) worked.style.transform = `translateY(${px(wy * H)}px)`;
     const reading = ty < .61 && ty > -1.14; text.style.visibility = reading ? 'visible' : 'hidden';
     if (reading) {
       text.style.transform = `translateY(${px(ty * H)}px)`;

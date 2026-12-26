@@ -111,9 +111,9 @@ document.fonts?.ready.then(measure);
 addEventListener('load', measure);
 requestAnimationFrame(frame);
 
-/* ───────── the names go round, one row at a time (fold 1, and over the clouds) ───────── */
-for (const box of document.querySelectorAll('.with')) {
-  const wheel = box.querySelector('.with__wheel'), names = [...wheel.children], n = names.length;
+/* ───────── the names go round, one row at a time (over the clouds) ───────── */
+{
+  const box = document.querySelector('.with--fold'), wheel = box.querySelector('.with__wheel'), names = [...wheel.children], n = names.length;
   if (reduce) names.forEach((el, i) => { el.style.transform = `translateY(${(i - (n - 1) / 2) * 100}%)`; });      // all of them, standing still
   else {
     const rows = [...names, ...names.map((el) => wheel.appendChild(el.cloneNode(true)))], all = rows.length;
