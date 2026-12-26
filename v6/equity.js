@@ -103,7 +103,7 @@ const clamp = (v) => Math.min(1, Math.max(0, v)), mix = (a, b, t) => a + (b - a)
 const ease = (t) => (t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2), part = (p, a, b) => clamp((p - a) / (b - a));
 // where the coins drift before they are in order, as fractions of the stage
 const WIDE = [[.31, .74], [.07, .53], [.93, .55], [.1, .74], [.9, .76], [.21, .61], [.5, .64], [.79, .62], [.17, .89], [.82, .9], [.41, .88], [.65, .82]];
-const TALL = [[.2, .56], [.52, .53], [.82, .57], [.14, .68], [.8, .69], [.34, .75], [.5, .64], [.66, .78], [.17, .82], [.84, .84], [.38, .9], [.62, .92]];
+const TALL = [[.2, .55], [.55, .49], [.82, .57], [.14, .68], [.8, .69], [.34, .75], [.5, .64], [.66, .78], [.17, .82], [.84, .84], [.38, .9], [.62, .92]];
 
 export function mountEquity(root, scroller, reduce) {
   const $ = (s) => root.querySelector(s), $$ = (s) => [...root.querySelectorAll(s)];
