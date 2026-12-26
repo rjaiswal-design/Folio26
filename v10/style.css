@@ -31,3 +31,7 @@
 .ground .foot__base { position: absolute; left: 0; right: 0; bottom: 0; }
 @media (max-width: 760px) { .ground__title { top: 112px; width: 90vw; translate: -49.500% 0; } .ground__leaves { filter: blur(4px); } }
 @media (prefers-reduced-motion: reduce) { .ground *, .ground.is-there * { transition: none !important; } }
+
+/* the jump (opening.js): while they're still in the plane, they're in front of it */
+.ride .hero.is-aboard { z-index: 9; }
+.opening__veil[data-kind="jump"] { background: #0d0e10; } [data-wait="jump"] .world::after { background: #0d0e10; }

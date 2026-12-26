@@ -2,7 +2,7 @@
 // and the skydive to "Let's talk" (deck.js).
 import Lenis from 'lenis';
 import { deck, RIDE } from './deck.js';
-import { opening } from '../v9/opening.js';
+import { opening } from './opening.js';
 import { captainsHat } from '../v6/hat.js';
 import { cabinSound } from '../v6/sound.js';
 
