@@ -18,7 +18,7 @@
 .eq-top { padding-bottom: 0; } .eq-top .eq-lead { margin-top: clamp(12px, 1.3vw, 20px); padding-inline: 20px; font-size: clamp(19px, 1.9vw, 28px); letter-spacing: -.03em; color: #111214; text-wrap: balance; }
 .eq-fan { position: relative; width: clamp(210px, 25vw, 370px); margin: clamp(36px, 6vh, 64px) auto 0; } .eq-fan img { display: block; width: 100%; height: auto; } .eq-fan img:not(:last-child) { position: absolute; inset: 0; transform-origin: 50% 90%; } .eq-fan img:last-child { position: relative; }
 
-.eq-story { height: 640vh; margin-top: 12vh; }
+.eq-story { height: 760vh; margin-top: 12vh; }
 .eq-lines { position: absolute; z-index: 30; inset: clamp(96px, 17vh, 170px) 0 auto; pointer-events: none; }
 .eq-lines > div { position: absolute; inset: 0 0 auto; padding-inline: 20px; text-align: center; opacity: 0; transform: translateY(28px); transition: opacity 220ms ease, transform 520ms cubic-bezier(.23, 1, .32, 1); }
 .eq-lines > .past { transform: translateY(-28px); } .eq-lines > .on { opacity: 1; transform: none; transition-delay: 120ms; }

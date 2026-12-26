@@ -194,7 +194,7 @@ export function mountEquity(root, scroller, reduce) {
   }
   const eye = { x: 0, y: 0, tx: 0, ty: 0 };   // the pointer moves the camera a little
   // each coin's place on the ring is the one nearest to where it drifts, so they close in without crossing. EPF starts from the middle, so it takes the bottom
-  let slots = [], began = 0;
+  let slots = [], turned = 0, pace = 0, last = 0, stop = null;
   function seat() {
     const map = vw < 760 ? TALL : WIDE, full = Math.PI * 2, at = map.map(([x, y], i) => (i === 6 ? Math.PI / 2 : (Math.atan2((y - .47) * 1.35, x - .5) + full) % full)), step = full / at.length;
     const line = at.map((a, i) => i).sort((a, b) => at[a] - at[b]), off = line.reduce((t, i, j) => t + at[i] - j * step, 0) / at.length;
@@ -202,31 +202,41 @@ export function mountEquity(root, scroller, reduce) {
   }
   function placeCoins(p, clock, enter = 0) {
     const small = vw < 760, map = small ? TALL : WIDE, sharp = SHARP[+small], focal = sharp * vw / 100, unit = coins[0].firstElementChild.offsetWidth, loose = reduce ? 0 : 1;
-    const forget = ease(part(p, .15, .28)), ring = ease(part(p, .41, .56)), focus = ease(part(p, .8, .92)), mid = vh * (small ? .66 : .68), drift = loose * (1 - ring);
+    const forget = ease(part(p, .15, .28)), ring = ease(part(p, .41, .56)), focus = ease(part(p, .86, .95)), mid = vh * (small ? .66 : .68), drift = loose * (1 - ring);
     const camera = .16 * part(p, 0, .27) - .5 * enter;   // it moves in as you scroll, so near coins pass by faster than far ones
     // the ring: a circle lying on its back round the headline, seen from slightly above and leaning to one side. It turns by itself, and a little more as you scroll
-    if (!ring) began = clock;
-    const spin = (clock - began) * .2 * loose + (p - .41) * 2.4, rx = vw * (small ? .45 : .395), ry = Math.min(vh * (small ? .29 : .315), vw * (small ? .75 : .23)), lean = small ? -.1 : -.2, wide = vw * (small ? .165 : .094) / unit, cos = Math.cos(lean), sin = Math.sin(lean);
+    const full = Math.PI * 2, soft = (t) => (1 - Math.cos(Math.PI * t)) / 2, settle = soft(part(p, .67, .79)), lap = soft(part(p, .71, .88)), dt = Math.min(.05, Math.max(0, clock - last)); last = clock;
+    // scrolling on ends the turning: equity swings round to the front, and the rest finish the lap in single file, each slipping behind it
+    pace += ((settle ? 0 : .2 * loose) - pace) * Math.min(1, dt * 4); turned = ring ? turned + pace * dt : 0;
+    const live = turned + (Math.min(p, .67) - .41) * 2.4;
+    if (!settle) stop = null; else if (stop === null) stop = live + .5 + ((Math.PI / 2 - slots[0] - live - .5) % full + full) % full;
+    const spin = settle ? mix(live, stop, settle) : live, rx = vw * (small ? .45 : .395), ry = Math.min(vh * (small ? .29 : .315), vw * (small ? .75 : .23)), lean = small ? -.1 : -.2, wide = vw * (small ? .165 : .094) / unit, cos = Math.cos(lean), sin = Math.sin(lean);
     eye.x += (eye.tx - eye.x) * .06; eye.y += (eye.ty - eye.y) * .06;
+    let top = 0;
     coins.forEach((c, i) => {
       const coin = c.firstElementChild, own = i === 6, hero = i === 0, far = sharp / map[i][2], k = far / Math.max(.2, far - camera), near = k / far;
       let x = vw / 2 + (map[i][0] - .5) * vw * k + (Math.sin(clock * .42 + i * 1.7) * 9 - eye.x * 26) * near * drift, y = vh * .47 + (map[i][1] - .47) * vh * k + (Math.cos(clock * .5 + i * 2.3) * 11 - eye.y * 20) * near * drift;
       let s = map[i][2] * k * vw / 100 / unit, o = 1, turn = Math.sin(clock * .3 + i * 2.1) * 5 * drift, blur = (near < .68 ? (.68 - near) * .042 : Math.max(0, near - 1.2) * .13) * focal;
       if (own) { x = mix(x, vw / 2, forget); y = mix(y, mid, forget); s = mix(s, small ? 1.9 : 2.2, forget); blur *= 1 - forget; }
       else { x += (x - vw / 2) * .2 * forget; y += (y - vh * .5) * .14 * forget; o = mix(1, .26, forget); blur += focal * .045 * forget; }
-      const a = spin + slots[i], front = Math.sin(a), depth = 1 / (1 - .2 * front), away = 1 + .3 * focus, u = Math.cos(a) * rx * depth * away, v = front * ry * depth * away;
+      const gap = hero ? 0 : ((slots[0] - slots[i]) % full + full) % full, left = gap - full * lap, tuck = hero ? 0 : lap && clamp(1 - left / .55);
+      const a = spin + slots[0] - (lap ? Math.max(0, left) : gap), front = Math.sin(a), depth = 1 / (1 - .2 * front), u = Math.cos(a) * rx * depth, v = front * ry * depth;
       x = mix(x, vw / 2 + u * cos - v * sin - eye.x * 10 * depth * loose, ring); y = mix(y, vh * .485 + u * sin + v * cos - eye.y * 8 * depth * loose, ring);
       s = mix(s, wide * depth, ring); o = mix(o, 1, ring); blur = mix(blur, Math.max(0, .93 - depth) * focal * .1, ring); turn = mix(turn, Math.sin(a + i) * 12, ring);
-      if (hero) { x = mix(x, vw / 2, focus); y = mix(y, mid, focus); s = mix(s, small ? 1.9 : 2.3, focus); turn *= 1 - focus; blur *= 1 - focus; }
-      else { o = mix(o, .2, focus); blur += focal * .05 * focus; }
+      x = mix(x, vw / 2, focus); y = mix(y, mid, focus);
+      if (hero) { s = mix(s, small ? 1.9 : 2.3, focus); turn *= 1 - settle; blur *= 1 - settle; }
+      else { s *= 1 - .3 * tuck; o *= lap ? 1 - clamp(-left / .25) : 1; }
       c.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%)`; c.style.opacity = o.toFixed(3);
       // the picture is laid out at twice the size, so it stays crisp when a coin comes close. Blur moves in steps, to be redrawn less often
-      coin.style.transform = `rotate(${turn.toFixed(2)}deg) scale(${(s / 2).toFixed(4)})`; blur = Math.round(blur * 2) / 2; coin.style.filter = blur ? `blur(${(blur / (s / 2)).toFixed(1)}px)` : '';
-      if (CLOSE.includes(i)) { const pose = part(own ? forget * (1 - ring) : focus, .3, .7); coin.children[0].style.opacity = clamp(pose * 2).toFixed(3); coin.children[1].style.opacity = clamp(2 - pose * 2).toFixed(3); }
+      // equity and EPF flip over to face you: the two pictures swap while the coin is edge-on
+      let flip = 1; if (CLOSE.includes(i)) { const pose = part(own ? forget * (1 - ring) : settle, .3, .75); flip = Math.max(.06, Math.abs(Math.cos(pose * Math.PI))); coin.children[0].style.opacity = +(pose >= .5); coin.children[1].style.opacity = +(pose < .5); }
+      coin.style.transform = `rotate(${turn.toFixed(2)}deg) scale(${(s / 2 * flip).toFixed(4)}, ${(s / 2).toFixed(4)})`; blur = Math.round(blur * 2) / 2; coin.style.filter = blur ? `blur(${(blur / (s / 2)).toFixed(1)}px)` : '';
       // the headline is at 30: coins on the near side of the ring pass in front of it, the rest behind
-      c.style.zIndex = ring > .5 && focus < .5 ? Math.round(30 + front * 20) + (front > 0) : own || hero ? 25 : Math.min(24, Math.round(near * 12));
+      let z = ring > .5 ? Math.round(30 + front * 20) + (front > 0) : own || hero ? 25 : Math.min(24, Math.round(near * 12));
+      if (hero) top = z; else if (tuck) z = Math.min(z, top - 1);
+      c.style.zIndex = z;
     });
-    const now = p < .2 ? 0 : p < .5 ? 1 : p < .85 ? 2 : 3;
+    const now = p < .2 ? 0 : p < .5 ? 1 : p < .865 ? 2 : 3;
     if (now !== line) { line = now; says.forEach((e, i) => { e.classList.toggle('on', i === now); e.classList.toggle('past', i < now); }); }
   }
   function frame(ms) {
@@ -249,7 +259,7 @@ export function mountEquity(root, scroller, reduce) {
   [...$$('[data-in]'), result].forEach((n) => seen.observe(n));
 
   size(); placeRows(reduce ? SPOTS[2] : 0); show(0); when.set(reduce ? 1 : 0);
-  const ro = new ResizeObserver(() => { size(); if (reduce) placeCoins(.7, 0); seg.lay(); when.lay(); fan4(view); }); ro.observe(scroller);
-  setLit(reduce ? 268 : 78); placeCoins(reduce ? .7 : 0, 0); raf = requestAnimationFrame(frame);
+  const ro = new ResizeObserver(() => { size(); if (reduce) placeCoins(.62, 0); seg.lay(); when.lay(); fan4(view); }); ro.observe(scroller);
+  setLit(reduce ? 268 : 78); placeCoins(reduce ? .62 : 0, 0); raf = requestAnimationFrame(frame);
   return () => { cancelAnimationFrame(raf); cancelAnimationFrame(count0); ro.disconnect(); seen.disconnect(); };
 }
