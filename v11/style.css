@@ -14,7 +14,7 @@
 .stage__hi { left: 189px; top: 415px; font: 400 50px/normal var(--sans); font-stretch: 100%; letter-spacing: -3.5px; color: var(--red); }
 .stage__name { top: 444px; font: 400 236.375px/normal var(--script); letter-spacing: -2.3638px; color: var(--red); }
 .stage__name--first { left: 135px; } .stage__name--last { left: 1055px; right: auto; }
-.stage__egg { left: 540px; top: 318px; width: 860px; height: auto; will-change: transform; }
+.stage__egg { left: 540px; top: 302px; width: 860px; height: auto; will-change: transform; }
 .hero__ride { white-space: nowrap; }
 /* it comes in once we're out of the window */
 .stage__hi, .stage__name, .stage__ring, .hero__ride { opacity: 0; transition: opacity 260ms ease, translate 260ms ease; } .stage__egg { opacity: 0; translate: 300px 60px; transition: opacity 260ms ease, translate 400ms ease-in; }
