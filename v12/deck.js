@@ -14,6 +14,8 @@ import { sheetView } from '../v7/sheet.js';
 import { clouds } from './clouds.js';
 import { photos } from './photos.js';
 import { desk } from './desk.js';
+import { resume } from './resume.js';
+import { tips } from './tips.js';
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const mix = (a, b, t) => a + (b - a) * t;
@@ -210,7 +212,7 @@ export function deck({ reduce, fine, sound, seek }) {
   const alt = sec.querySelector('.alt'), now = alt.querySelector('.alt__now'), num = now.querySelector('b'), what = now.querySelector('span'), sky = () => sec.querySelector('.ride__sky');
   alt.querySelectorAll('button').forEach((b, i) => b.addEventListener('click', () => seek(STOPS[i][0], { duration: 1.6 })));
   desk(end.querySelector('.desk'));      // (before photos: a drag isn't a click)
-  const album = photos(sec, end.querySelector('.desk__open'));
+  const album = photos(sec, end.querySelector('.desk__photos button')), cv = resume(sec, end.querySelector('.desk__resume button'));
   const stage = hero.querySelector('.stage'), part = (q) => hero.querySelector(q), puffs = [...sec.querySelectorAll('.drift')];
   // how much faster than the scroll each part of the first screen goes up: near things faster, far things slower
   const LAYERS = [[part('.stage__name--first'), 1.30, -.05], [part('.stage__name--last'), 1.02, .05], [part('.stage__hi'), 1.52, -.05], [part('.stage__ring'), .74, 0]], ride = part('.hero__ride');
@@ -225,6 +227,11 @@ export function deck({ reduce, fine, sound, seek }) {
     const o = span(s, PILE - .12, PILE + .62); if (o) { x += o ** 1.6 * (W * .55 + 500 * k); y += Math.sin(o * Math.PI * 1.5) * H * .05 - o ** 2 * H * .10; z *= 1 + o * .5; }
     return { x, y, z };
   }
+  // hover over the egg, or the computer
+  tips([
+    { say: 'I could eat eggs all day.', at() { if (flown < 1 || S() > PILE || !was) return null; const r = 430 * k * was.z; return { x: was.x, y: was.y, rx: r * .92, ry: r * .62, tx: was.x + r * .12, ty: was.y - r * .60 }; } },
+    { say: 'My first computer, quite literally.\nStill not over Windows XP.', at() { if (!grass?.where || P < .985) return null; const [x, y] = grass.where(.75, .30), [r, b] = grass.where(1, .52), [tx, ty] = grass.where(.76, .115); return { x, y, rx: r - x, ry: b - y, tx, ty }; } },
+  ]);
   function flight(dt, s) {
     const root = document.documentElement.classList;
     // in from the left, by itself; a scroll hurries it along
@@ -255,7 +262,7 @@ export function deck({ reduce, fine, sound, seek }) {
     const el = sky(); if (el) el.style.transform = `translateY(${px(-(smooth(span(s, 0, 1.05)) * .13 + fell * .30) * H)}px)`;
     if (fell) blue.style.opacity = (TINT(P) * (1 - smooth(span(fell, 0, .6)))).toFixed(3);
     box.style.transform = fell ? `translateY(${px(-fell * H)}px)` : ''; if (fell === 1) box.style.visibility = 'hidden';
-    const rise = `translateY(${px((1 - fell) * H)}px)`; field.style.visibility = fell ? 'visible' : 'hidden'; if (fell) { land.style.transform = end.style.transform = rise; grass?.render(dt, clock, ptr, 1 - fell); } else album.close();
+    const rise = `translateY(${px((1 - fell) * H)}px)`; field.style.visibility = fell ? 'visible' : 'hidden'; if (fell) { land.style.transform = end.style.transform = rise; grass?.render(dt, clock, ptr, 1 - fell); } else { album.close(); cv.close(); }
     const down = fell > .12; if (down !== there) { there = down; end.classList.toggle('is-there', down); } end.style.visibility = down ? 'visible' : 'hidden';
   }
   // the button, until we land

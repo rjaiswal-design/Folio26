@@ -94,7 +94,10 @@ export async function hill(box, { small, reduce }) {
 
   let W = 1, H = 1, q = 1, slow = .01, wait = 30, shape = 0; const spot = new Float32Array(4), half = new Uint16Array(4);
   const dpr = () => Math.min(devicePixelRatio, 1.75) * q, fit = () => { out.setPixelRatio(dpr()); out.setSize(W, H, false); U.px.value = TAN / (H * dpr()); };
+  const at = new THREE.Vector3(), wide = tall * man.image.width / man.image.height;
   const api = {
+    // where a point of the picture of the man is on the screen, in px (u, v: 0 → 1, from its top left)
+    where(u, v) { at.set((u - .5) * wide, him.position.y + (.5 - v) * tall, -DESK).project(cam); return [(at.x + 1) / 2 * W, (1 - at.y) / 2 * H]; },
     resize(w, h) {
       [W, H] = [w, h]; cam.aspect = U.asp.value = w / h; cam.updateProjectionMatrix(); fit();
       U.lift.value = w < 761 ? .24 : .02; cam.projectionMatrix.elements[9] = U.lift.value; cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();      // on a phone the horizon sits lower, under the folders
