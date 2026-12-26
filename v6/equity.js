@@ -66,7 +66,7 @@ export const equity = () => `<div class="eq">
 
   <section class="eq-story" data-story><div class="eq-pin">
     <div class="eq-lines">${lines.map(([h, t]) => `<div><h2>${h}</h2><p>${t}</p></div>`).join('')}</div>
-    <div class="eq-coins" aria-hidden="true">${COINS.map(([n, f]) => `<div><i class="eq-coin"><img src="equity/coins/${f}.webp" alt="" width="640" height="640" decoding="async" /><img src="equity/coins/air-${f}.webp" alt="" width="640" height="640" decoding="async" /></i><span>${n}</span></div>`).join('')}</div>
+    <div class="eq-coins" aria-hidden="true">${COINS.map(([, f], i) => `<div><i class="eq-coin">${CLOSE.includes(i) ? `<img src="equity/coins/${f}.webp" alt="" width="640" height="640" decoding="async" />` : ''}<img src="equity/coins/air-${f}.webp" alt="" width="640" height="640" decoding="async" /></i></div>`).join('')}</div>
   </div></section>
 
   <section class="eq-ways" data-in><h2>There are two ways<br />to own a stock.</h2><p>Some people do both.</p>
@@ -103,6 +103,7 @@ export const equity = () => `<div class="eq">
 
 const clamp = (v) => Math.min(1, Math.max(0, v)), mix = (a, b, t) => a + (b - a) * t;
 const ease = (t) => (t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2), part = (p, a, b) => clamp((p - a) / (b - a));
+const CLOSE = [0, 6];   // equity and EPF each get a close-up, turned to face you
 // the coins adrift, in COINS order: where each one is on the stage (fractions) and how wide it looks (% of the stage).
 // They are all the same coin, so how wide it looks is how near it is, and that also sets its blur and how far it moves
 const WIDE = [[.245, .665, 9.6], [.035, .225, 14.6], [.77, .185, 14], [.015, .7, 21], [.995, .7, 19], [.128, .43, 6.2], [.935, .33, 7.2], [.79, .6, 4.4], [.215, 1.01, 15.2], [.835, .845, 12], [.42, .895, 7.6], [.635, .985, 13.2]];
@@ -116,7 +117,7 @@ export function mountEquity(root, scroller, reduce) {
   const said = $$('[data-words] span'), goal = $('[data-words]'), dots = $$('.eq-dots i'), count = $('[data-count]');
   let vw, vh, raf = 0, count0 = 0, lit = -1, line = -1;
   eq.classList.toggle('is-still', reduce);
-  const size = () => { vw = scroller.clientWidth; vh = scroller.clientHeight; };
+  const size = () => { vw = scroller.clientWidth; vh = scroller.clientHeight; seat(); };
   const pinned = (el, r = el.getBoundingClientRect()) => (r.bottom < 0 || r.top > vh ? null : clamp(-r.top / Math.max(1, r.height - vh)));
 
   const goTo = (el, p) => scroller.scrollTo({ top: el.offsetTop + (el.offsetHeight - vh) * p, behavior: 'smooth' });
@@ -192,36 +193,47 @@ export function mountEquity(root, scroller, reduce) {
     dots.forEach((d, i) => d.classList.toggle('on', i < n)); count.textContent = `${n}K`;
   }
   const eye = { x: 0, y: 0, tx: 0, ty: 0 };   // the pointer moves the camera a little
+  // each coin's place on the ring is the one nearest to where it drifts, so they close in without crossing. EPF starts from the middle, so it takes the bottom
+  let slots = [], began = 0;
+  function seat() {
+    const map = vw < 760 ? TALL : WIDE, full = Math.PI * 2, at = map.map(([x, y], i) => (i === 6 ? Math.PI / 2 : (Math.atan2((y - .47) * 1.35, x - .5) + full) % full)), step = full / at.length;
+    const line = at.map((a, i) => i).sort((a, b) => at[a] - at[b]), off = line.reduce((t, i, j) => t + at[i] - j * step, 0) / at.length;
+    line.forEach((i, j) => (slots[i] = j * step + off));
+  }
   function placeCoins(p, clock, enter = 0) {
-    const small = vw < 760, map = small ? TALL : WIDE, sharp = SHARP[+small], unit = coins[0].firstElementChild.offsetWidth, cols = small ? 4 : 6, gx = small ? vw * .225 : Math.min(vw * .13, 176), gy = small ? 104 : Math.min(vh * .22, 168);
-    const forget = ease(part(p, .17, .31)), order = ease(part(p, .47, .62)), down = ease(part(p, .44, .55)), across = ease(part(p, .5, .63)), focus = ease(part(p, .76, .9)), mid = vh * (small ? .66 : .68), loose = reduce ? 0 : 1 - order;
-    const camera = .16 * part(p, 0, .3) - .5 * enter;   // it moves in as you scroll, so near coins pass by faster than far ones
+    const small = vw < 760, map = small ? TALL : WIDE, sharp = SHARP[+small], focal = sharp * vw / 100, unit = coins[0].firstElementChild.offsetWidth, loose = reduce ? 0 : 1;
+    const forget = ease(part(p, .15, .28)), ring = ease(part(p, .41, .56)), focus = ease(part(p, .8, .92)), mid = vh * (small ? .66 : .68), drift = loose * (1 - ring);
+    const camera = .16 * part(p, 0, .27) - .5 * enter;   // it moves in as you scroll, so near coins pass by faster than far ones
+    // the ring: a circle lying on its back round the headline, seen from slightly above and leaning to one side. It turns by itself, and a little more as you scroll
+    if (!ring) began = clock;
+    const spin = (clock - began) * .2 * loose + (p - .41) * 2.4, rx = vw * (small ? .45 : .395), ry = Math.min(vh * (small ? .29 : .315), vw * (small ? .75 : .23)), lean = small ? -.1 : -.2, wide = vw * (small ? .165 : .094) / unit, cos = Math.cos(lean), sin = Math.sin(lean);
     eye.x += (eye.tx - eye.x) * .06; eye.y += (eye.ty - eye.y) * .06;
     coins.forEach((c, i) => {
-      const [coin, name] = c.children, own = i === 6, hero = i === 0, far = sharp / map[i][2], k = far / Math.max(.2, far - camera), near = k / far;
-      let x = vw / 2 + (map[i][0] - .5) * vw * k + (Math.sin(clock * .42 + i * 1.7) * 9 - eye.x * 26) * near * loose, y = vh * .47 + (map[i][1] - .47) * vh * k + (Math.cos(clock * .5 + i * 2.3) * 11 - eye.y * 20) * near * loose;
-      let s = map[i][2] * k * vw / 100 / unit, o = 1, turn = Math.sin(clock * .3 + i * 2.1) * 5 * loose, blur = (near < .68 ? (.68 - near) * .042 : Math.max(0, near - 1.2) * .13) * sharp * vw / 100;
+      const coin = c.firstElementChild, own = i === 6, hero = i === 0, far = sharp / map[i][2], k = far / Math.max(.2, far - camera), near = k / far;
+      let x = vw / 2 + (map[i][0] - .5) * vw * k + (Math.sin(clock * .42 + i * 1.7) * 9 - eye.x * 26) * near * drift, y = vh * .47 + (map[i][1] - .47) * vh * k + (Math.cos(clock * .5 + i * 2.3) * 11 - eye.y * 20) * near * drift;
+      let s = map[i][2] * k * vw / 100 / unit, o = 1, turn = Math.sin(clock * .3 + i * 2.1) * 5 * drift, blur = (near < .68 ? (.68 - near) * .042 : Math.max(0, near - 1.2) * .13) * focal;
       if (own) { x = mix(x, vw / 2, forget); y = mix(y, mid, forget); s = mix(s, small ? 1.9 : 2.2, forget); blur *= 1 - forget; }
-      else { x += (x - vw / 2) * .2 * forget; y += (y - vh * .5) * .14 * forget; o = mix(1, .26, forget); blur += sharp * vw / 100 * .045 * forget; }
-      const cx = vw / 2 + (i % cols - (cols - 1) / 2) * gx, cy = mid + (Math.floor(i / cols) - (12 / cols - 1) / 2) * gy, pose = part(own ? forget : order, .3, .7);
-      x = mix(x, cx, across); y = mix(y, cy, down); s = mix(s, 1, order); o = mix(o, 1, order); blur *= 1 - order;
-      if (hero) { x = mix(x, vw / 2, focus); y = mix(y, mid, focus); s = mix(s, small ? 1.9 : 2.3, focus); }
-      else { o = mix(o, .1, focus); s = mix(s, .82, focus); x += Math.sign(cx - vw / 2) * vw * (small ? .09 : .06) * focus; }
+      else { x += (x - vw / 2) * .2 * forget; y += (y - vh * .5) * .14 * forget; o = mix(1, .26, forget); blur += focal * .045 * forget; }
+      const a = spin + slots[i], front = Math.sin(a), depth = 1 / (1 - .2 * front), away = 1 + .3 * focus, u = Math.cos(a) * rx * depth * away, v = front * ry * depth * away;
+      x = mix(x, vw / 2 + u * cos - v * sin - eye.x * 10 * depth * loose, ring); y = mix(y, vh * .485 + u * sin + v * cos - eye.y * 8 * depth * loose, ring);
+      s = mix(s, wide * depth, ring); o = mix(o, 1, ring); blur = mix(blur, Math.max(0, .93 - depth) * focal * .1, ring); turn = mix(turn, Math.sin(a + i) * 12, ring);
+      if (hero) { x = mix(x, vw / 2, focus); y = mix(y, mid, focus); s = mix(s, small ? 1.9 : 2.3, focus); turn *= 1 - focus; blur *= 1 - focus; }
+      else { o = mix(o, .2, focus); blur += focal * .05 * focus; }
       c.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%)`; c.style.opacity = o.toFixed(3);
       // the picture is laid out at twice the size, so it stays crisp when a coin comes close. Blur moves in steps, to be redrawn less often
       coin.style.transform = `rotate(${turn.toFixed(2)}deg) scale(${(s / 2).toFixed(4)})`; blur = Math.round(blur * 2) / 2; coin.style.filter = blur ? `blur(${(blur / (s / 2)).toFixed(1)}px)` : '';
-      coin.children[0].style.opacity = clamp(pose * 2).toFixed(3); coin.children[1].style.opacity = clamp(2 - pose * 2).toFixed(3);
-      name.style.opacity = part(order, .7, 1).toFixed(3); name.style.transform = `translateY(${((s - 1) * unit / 2).toFixed(1)}px) scale(${(1 + .4 * (hero ? focus : 0)).toFixed(3)})`;
-      c.style.zIndex = (own && order < .5) || (hero && focus) ? 90 : order < .5 ? Math.round(near * 20) : 1;
+      if (CLOSE.includes(i)) { const pose = part(own ? forget * (1 - ring) : focus, .3, .7); coin.children[0].style.opacity = clamp(pose * 2).toFixed(3); coin.children[1].style.opacity = clamp(2 - pose * 2).toFixed(3); }
+      // the headline is at 30: coins on the near side of the ring pass in front of it, the rest behind
+      c.style.zIndex = ring > .5 && focus < .5 ? Math.round(30 + front * 20) + (front > 0) : own || hero ? 25 : Math.min(24, Math.round(near * 12));
     });
-    const now = p < .22 ? 0 : p < .56 ? 1 : p < .82 ? 2 : 3;
+    const now = p < .2 ? 0 : p < .5 ? 1 : p < .85 ? 2 : 3;
     if (now !== line) { line = now; says.forEach((e, i) => { e.classList.toggle('on', i === now); e.classList.toggle('past', i < now); }); }
   }
   function frame(ms) {
     raf = requestAnimationFrame(frame);
     let r = fan[0].parentElement.getBoundingClientRect();
     if (r.bottom > 0) { const k = reduce ? 1 : ease(clamp((vh - r.top) / (vh * .75))); fan[0].style.transform = `translateX(${-86 * k}%) rotate(${-7 * k}deg) scale(.86)`; fan[1].style.transform = `translateX(${86 * k}%) rotate(${7 * k}deg) scale(.86)`; }
-    r = story.getBoundingClientRect(); let p = pinned(story, r); if (p !== null) placeCoins(p, ms / 1000, clamp(r.top / vh));
+    r = story.getBoundingClientRect(); let p = pinned(story, r); if (p !== null && !reduce) placeCoins(p, ms / 1000, clamp(r.top / vh));
     if (reduce) return;
     r = goal.getBoundingClientRect();
     if (r.bottom > 0 && r.top < vh) { const k = clamp((vh * .82 - r.top) / (vh * .5)) * said.length; said.forEach((w, i) => (w.style.opacity = mix(.16, 1, clamp(k - i)))); }
@@ -237,7 +249,7 @@ export function mountEquity(root, scroller, reduce) {
   [...$$('[data-in]'), result].forEach((n) => seen.observe(n));
 
   size(); placeRows(reduce ? SPOTS[2] : 0); show(0); when.set(reduce ? 1 : 0);
-  const ro = new ResizeObserver(() => { size(); seg.lay(); when.lay(); fan4(view); }); ro.observe(scroller);
-  setLit(reduce ? 268 : 78); placeCoins(reduce ? 1 : 0, 0); raf = requestAnimationFrame(frame);
+  const ro = new ResizeObserver(() => { size(); if (reduce) placeCoins(.7, 0); seg.lay(); when.lay(); fan4(view); }); ro.observe(scroller);
+  setLit(reduce ? 268 : 78); placeCoins(reduce ? .7 : 0, 0); raf = requestAnimationFrame(frame);
   return () => { cancelAnimationFrame(raf); cancelAnimationFrame(count0); ro.disconnect(); seen.disconnect(); };
 }

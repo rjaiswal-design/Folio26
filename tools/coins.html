@@ -7,25 +7,25 @@ const N = 1024, SIZE = 640;
 // symbol drawn on a 24-unit grid: s = stroke, f = fill, c = cut out
 const P = (d) => new Path2D(d);
 const COINS = {
-  equity: { a: '#5cf08a', b: '#00a445', tilt: [-24, 31, -6], draw: (x) => { x.s('M4 16.6l5.2-5.6 3.6 3.2 7-7.6', 2.7); x.s('M14.6 6.2h5.4v5.4', 2.7); } },
-  'us-stocks': { a: '#5a9dff', b: '#1230d8', tilt: [-26, -30, 7], draw: (x) => { x.s('M16.4 8.3c-.7-1.7-2.3-2.6-4.4-2.6-2.5 0-4.4 1.2-4.4 3.1 0 2.1 2 2.7 4.4 3.2s4.6 1.2 4.6 3.3c0 2-2 3.2-4.6 3.2-2.3 0-4-1-4.7-2.8', 2.5); x.s('M12 3.2v2.6M12 18.4v2.6', 2.5); } },
-  'mutual-funds': { a: '#ab87ff', b: '#5316de', tilt: [-22, 28, 5], draw: (x) => { x.f('M11 4.1A8.4 8.4 0 1 0 17.4 18.9L11 12.6z'); x.f('M13.4 3.6a8.2 8.2 0 0 1 7.2 7.3h-7.2z'); x.f('M14.9 13.2h5.7a8.3 8.3 0 0 1-1.8 4z'); } },
-  banks: { a: '#7fd4ff', b: '#0a72ea', tilt: [-26, -26, -5], draw: (x) => { x.f('M12 3.4l8.7 4.9v2H3.3v-2z'); x.f('M5.3 11.6h2.8v5.2H5.3zM10.6 11.6h2.8v5.2h-2.8zM15.9 11.6h2.8v5.2h-2.8z'); x.f('M3.5 18h17v2.5h-17z'); } },
-  bonds: { a: '#5cf0d4', b: '#00828a', tilt: [-24, 32, -8], draw: (x) => { x.f('M6.6 3.4h10.8a1.6 1.6 0 0 1 1.6 1.6v14a1.6 1.6 0 0 1-1.6 1.6H6.6A1.6 1.6 0 0 1 5 19V5a1.6 1.6 0 0 1 1.6-1.6z'); x.c('M8.2 7.6h7.6M8.2 11h7.6', 1.5); x.cf('M14.6 13.6a2 2 0 1 1-.01 0z'); } },
-  deposits: { a: '#ffa14d', b: '#f25c00', tilt: [-24, -31, 6], draw: (x) => { x.f('M5.8 3.8h12.4a2 2 0 0 1 2 2v11.4a2 2 0 0 1-2 2H5.8a2 2 0 0 1-2-2V5.8a2 2 0 0 1 2-2z'); x.f('M6 18.6h3v2.4H6zM15 18.6h3v2.4h-3z'); x.cf('M12 7a4.5 4.5 0 1 1-.01 0z'); x.f('M12 9.4a2.1 2.1 0 1 1-.01 0z'); x.s('M12 11.5V7.6M12 11.5l3.4 2M12 11.5l-3.4 2', 1.2); } },
-  epf: { a: '#ffe14f', b: '#f59a00', tilt: [-24, 26, -7], draw: (x) => { x.s('M12 20.4v-8.6', 2.4); x.f('M12.4 12.6c-.4-4.9 2.7-8.2 8.4-8.4.3 5.6-2.9 8.9-8.4 8.4z'); x.f('M11.4 15.6c.3-4-2.4-6.7-7.7-6.6 0 4.500 3 7.100 7.700 6.600z'); } },
-  nps: { a: '#ff9fdf', b: '#d1319f', tilt: [-26, -28, 8], draw: (x) => { x.f('M3 12.700a9 8.800 0 0 1 18 0c-1.500-1.500-3.500-1.500-4.500 0-1.300-1.500-3.200-1.500-4.500 0-1.300-1.500-3.200-1.500-4.500 0-1-1.500-3-1.500-4.500 0z'); x.s('M12 11.500v6.700a2.200 2.200 0 0 0 4.400 0', 1.900); x.s('M12 3v1.500', 1.900); } },
-  ppf: { a: '#cdf455', b: '#5ea300', tilt: [-22, 30, 6], draw: (x) => { x.f('M12 3l7.800 2.800v5.700c0 4.600-3 7.900-7.800 9.700-4.800-1.800-7.800-5.100-7.800-9.700V5.800z'); x.c('M8.400 11.800l2.700 2.700 4.700-5', 1.900); } },
-  gold: { a: '#ffd77a', b: '#b06f0a', metal: 1, rough: .2, tilt: [-26, -31, -6], draw: (x) => { x.f('M8.900 4.600h6.200l2 6H6.900z'); x.f('M4.700 12.600h5.600l1.400 6.400H2.800z'); x.f('M13.700 12.600h5.600l1.900 6.400h-8.900z'); } },
-  loans: { a: '#dfe4ec', b: '#5c6576', metal: 1, rough: .2, tilt: [-24, 31, 7], draw: (x) => { x.s('M17.800 5.800L6.200 18.200', 2.500); x.s('M7.700 5.100a2.500 2.500 0 1 1-.01 0z', 2.100); x.s('M16.300 13.900a2.500 2.500 0 1 1-.01 0z', 2.100); } },
-  pms: { a: '#ffae78', b: '#7a45ff', tilt: [-24, -27, -7], draw: (x) => { x.s('M8.700 7.600V6a1.700 1.700 0 0 1 1.700-1.700h3.200A1.700 1.700 0 0 1 15.300 6v1.600', 1.900); x.f('M5.300 7.500h13.400a1.900 1.900 0 0 1 1.900 1.900v2.700H3.400V9.400a1.900 1.900 0 0 1 1.900-1.900z'); x.f('M3.400 13.500h6.900v1.700h3.400v-1.700h6.900v4.200a1.900 1.900 0 0 1-1.900 1.900H5.300a1.900 1.900 0 0 1-1.900-1.900z'); } },
+  equity: { a: '#93c27d', b: '#2f7442', tilt: [-24, 31, -6], draw: (x) => { x.s('M4 16.6l5.2-5.6 3.6 3.2 7-7.6', 2.7); x.s('M14.6 6.2h5.4v5.4', 2.7); } },
+  'us-stocks': { a: '#7fb2cc', b: '#1f5878', tilt: [-26, -30, 7], draw: (x) => { x.s('M16.4 8.3c-.7-1.7-2.3-2.6-4.4-2.6-2.5 0-4.4 1.2-4.4 3.1 0 2.1 2 2.7 4.4 3.2s4.6 1.2 4.6 3.3c0 2-2 3.2-4.6 3.2-2.3 0-4-1-4.7-2.8', 2.5); x.s('M12 3.2v2.6M12 18.4v2.6', 2.5); } },
+  'mutual-funds': { a: '#c5acdc', b: '#64468f', tilt: [-22, 28, 5], draw: (x) => { x.f('M11 4.1A8.4 8.4 0 1 0 17.4 18.9L11 12.6z'); x.f('M13.4 3.6a8.2 8.2 0 0 1 7.2 7.3h-7.2z'); x.f('M14.9 13.2h5.7a8.3 8.3 0 0 1-1.8 4z'); } },
+  banks: { a: '#a9d2ec', b: '#4188bd', tilt: [-26, -26, -5], draw: (x) => { x.f('M12 3.4l8.7 4.9v2H3.3v-2z'); x.f('M5.3 11.6h2.8v5.2H5.3zM10.6 11.6h2.8v5.2h-2.8zM15.9 11.6h2.8v5.2h-2.8z'); x.f('M3.5 18h17v2.5h-17z'); } },
+  bonds: { a: '#9ccdc2', b: '#2a746e', tilt: [-24, 32, -8], draw: (x) => { x.f('M6.6 3.4h10.8a1.6 1.6 0 0 1 1.6 1.6v14a1.6 1.6 0 0 1-1.6 1.6H6.6A1.6 1.6 0 0 1 5 19V5a1.6 1.6 0 0 1 1.6-1.6z'); x.c('M8.2 7.6h7.6M8.2 11h7.6', 1.5); x.cf('M14.6 13.6a2 2 0 1 1-.01 0z'); } },
+  deposits: { a: '#f3a26a', b: '#d1531b', tilt: [-24, -31, 6], draw: (x) => { x.f('M5.8 3.8h12.4a2 2 0 0 1 2 2v11.4a2 2 0 0 1-2 2H5.8a2 2 0 0 1-2-2V5.8a2 2 0 0 1 2-2z'); x.f('M6 18.6h3v2.4H6zM15 18.6h3v2.4h-3z'); x.cf('M12 7a4.5 4.5 0 1 1-.01 0z'); x.f('M12 9.4a2.1 2.1 0 1 1-.01 0z'); x.s('M12 11.5V7.6M12 11.5l3.4 2M12 11.5l-3.4 2', 1.2); } },
+  epf: { a: '#f4d57c', b: '#cb8d1f', tilt: [-24, 26, -7], draw: (x) => { x.s('M12 20.4v-8.6', 2.4); x.f('M12.4 12.6c-.4-4.9 2.7-8.2 8.4-8.4.3 5.6-2.9 8.9-8.4 8.4z'); x.f('M11.4 15.6c.3-4-2.4-6.7-7.7-6.6 0 4.500 3 7.100 7.700 6.600z'); } },
+  nps: { a: '#f2bfcb', b: '#b4577a', tilt: [-26, -28, 8], draw: (x) => { x.f('M3 12.700a9 8.800 0 0 1 18 0c-1.500-1.500-3.500-1.500-4.500 0-1.300-1.500-3.200-1.500-4.500 0-1.300-1.500-3.200-1.500-4.500 0-1-1.500-3-1.500-4.500 0z'); x.s('M12 11.500v6.700a2.200 2.200 0 0 0 4.400 0', 1.900); x.s('M12 3v1.500', 1.900); } },
+  ppf: { a: '#cfdc8a', b: '#76892f', tilt: [-22, 30, 6], draw: (x) => { x.f('M12 3l7.800 2.800v5.700c0 4.600-3 7.900-7.800 9.700-4.800-1.800-7.800-5.100-7.800-9.700V5.800z'); x.c('M8.400 11.800l2.700 2.700 4.700-5', 1.900); } },
+  gold: { a: '#ecd08a', b: '#8f6a24', metal: 1, rough: .2, tilt: [-26, -31, -6], draw: (x) => { x.f('M8.900 4.600h6.200l2 6H6.900z'); x.f('M4.700 12.600h5.600l1.400 6.400H2.800z'); x.f('M13.700 12.600h5.600l1.900 6.400h-8.900z'); } },
+  loans: { a: '#d5dbe3', b: '#66707f', metal: 1, rough: .2, tilt: [-24, 31, 7], draw: (x) => { x.s('M17.800 5.800L6.200 18.200', 2.500); x.s('M7.700 5.100a2.500 2.500 0 1 1-.01 0z', 2.100); x.s('M16.300 13.900a2.500 2.500 0 1 1-.01 0z', 2.100); } },
+  pms: { a: '#f4aa72', b: '#6a54a6', tilt: [-24, -27, -7], draw: (x) => { x.s('M8.700 7.600V6a1.700 1.700 0 0 1 1.700-1.700h3.200A1.700 1.700 0 0 1 15.300 6v1.600', 1.900); x.f('M5.300 7.500h13.400a1.900 1.900 0 0 1 1.900 1.900v2.700H3.400V9.400a1.900 1.900 0 0 1 1.900-1.900z'); x.f('M3.400 13.500h6.900v1.700h3.400v-1.700h6.900v4.200a1.900 1.900 0 0 1-1.900 1.900H5.300a1.900 1.900 0 0 1-1.900-1.900z'); } },
   // the brokers: their logos in full colour. Drawn round 0,0, where 175 is the edge of the face
-  'broker-indmoney': { a: '#222429', b: '#060708', metal: .8, rough: .28, vivid: 1, high: .07, tilt: [-24, -28, 6], logo: (x) => { const w = '#ffffff';
+  'broker-indmoney': { a: '#222429', b: '#060708', metal: .8, rough: .28, vivid: 1, tilt: [-24, -28, 6], logo: (x) => { const w = '#ffffff';
     x.s('M-88 -44L-96 24M-56 -44L-63 24M-56 -44L-5 24L8 -100M-27 -73L8 -103L36 -75', 20, w); x.s('M30 -46L23 22H48C74 22 88 2 89 -16C90 -36 76 -46 54 -46z', 20, w);
     x.s('M-104 55l-3 27M-105 67c1-8 6-12 12-12 8 0 11 5 10 12l-2 15M-83 67c1-8 6-12 12-12 8 0 11 5 10 12l-2 15', 9.5, w); x.s('M-33 54.500a14 14 0 1 0 .01 0z', 9.5, w); x.s('M-7 55l-3 27M-8 67c1-8 7-12 13-12 8 0 11 5 10 12l-2 15', 9.5, w); x.s('M27.500 68h26c0-9-5-13.500-12.500-13.500-8 0-14 6-14 14s5 13.500 13 13.500c5 0 9-2 11.500-5', 9.5, w); x.s('M64 55l10 25M90 55l-17 37c-3 7-7 9-13 7', 9.5, w); } },
-  'broker-zerodha': { a: '#ffffff', b: '#c9ced9', metal: .3, vivid: 1.45, high: .08, tilt: [-24, -28, 6], logo: (x) => { x.f('M-88 -72C-25 -99 77 -45 77 90H-88z', '#2f7de0'); x.f('M10 -90H90V2C72 -36 45 -72 10 -90z', '#2f7de0'); } },
-  'broker-groww': { a: '#5f78ff', b: '#1f2fd8', metal: .6, vivid: 1.5, high: .08, tilt: [-24, -28, 6], logo: (x) => { const line = (o) => `M-200 ${58 + o}L-72 ${-2 + o}L29 ${24 + o}L200 ${-146 + o}V220H-200z`; x.clip(149); ['#1fffd0', '#08efbd', '#00d9a8', '#00c293'].forEach((c, i) => x.f(line(i * 32), c)); } },
-  'broker-angel': { a: '#ffffff', b: '#c9ced9', metal: .3, vivid: 1.45, high: .08, tilt: [-24, -28, 6], logo: (x) => { x.f('M4 -96L97 84H58L-18 -70z', '#12ad4b'); [-21, -3, 9, 25].forEach((e, n) => { for (let i = 0; i <= n; i++) { const cx = e - i * 33, y = -38 + n * 31; x.f(`M${cx - 14} ${y}h28l-14 25z`, '#ff7a10'); } }); } },
+  'broker-zerodha': { a: '#ffffff', b: '#c9ced9', metal: .3, vivid: 1.2, tilt: [-24, -28, 6], logo: (x) => { x.f('M-88 -72C-25 -99 77 -45 77 90H-88z', '#2f7de0'); x.f('M10 -90H90V2C72 -36 45 -72 10 -90z', '#2f7de0'); } },
+  'broker-groww': { a: '#7f90ee', b: '#3443b8', metal: .6, vivid: 1.15, tilt: [-24, -28, 6], logo: (x) => { const line = (o) => `M-200 ${58 + o}L-72 ${-2 + o}L29 ${24 + o}L200 ${-146 + o}V220H-200z`; x.clip(149); ['#1fffd0', '#08efbd', '#00d9a8', '#00c293'].forEach((c, i) => x.f(line(i * 32), c)); } },
+  'broker-angel': { a: '#ffffff', b: '#c9ced9', metal: .3, vivid: 1.2, tilt: [-24, -28, 6], logo: (x) => { x.f('M4 -96L97 84H58L-18 -70z', '#12ad4b'); [-21, -3, 9, 25].forEach((e, n) => { for (let i = 0; i <= n; i++) { const cx = e - i * 33, y = -38 + n * 31; x.f(`M${cx - 14} ${y}h28l-14 25z`, '#ff7a10'); } }); } },
 };
 // exact distance to the symbol's outline, so its edges can be bevelled in the shader
 function edt(g) { const f = new Float64Array(N), v = new Int32Array(N), z = new Float64Array(N + 1), d = new Float64Array(N);
@@ -46,23 +46,24 @@ function field(q) { const draw = q.draw;
   const inn = new Float64Array(N * N), out = new Float64Array(N * N);
   for (let i = 0; i < N * N; i++) { const a = px[i * 4] / 255; out[i] = a >= 1 ? 0 : a <= 0 ? 1e20 : Math.max(0, .5 - a) ** 2; inn[i] = a <= 0 ? 0 : a >= 1 ? 1e20 : Math.max(0, a - .5) ** 2; }
   edt(out); edt(inn); const s = new Float32Array(N * N); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = y * N + x; s[(N - 1 - y) * N + x] = (Math.sqrt(out[i]) - Math.sqrt(inn[i])) * 2 / N; }
+  // smoothed a touch: slanted edges come out of the pixels in tiny steps, which would catch the light like a comb
+  for (let n = 0; n < 3; n++) for (const st of [1, N]) { const c = s.slice(); for (let i = 4 * st; i < N * N - 4 * st; i++) { let t = 0; for (let j = -4; j < 5; j++) t += c[i + j * st]; s[i] = t / 9; } }
   return s; // in units where the texture spans -1..1
 }
 const FS = `#version 300 es
 precision highp float; precision highp sampler2D; out vec4 o;
 uniform sampler2D sdf, prev, ink; uniform float logo, IH; uniform mat3 R; uniform vec3 cA, cB; uniform float metal, rough, seed; uniform vec2 res;
-const float H = .14, DE = .06, RB = .032;
+const float H = .1, RB = .02;
 uint st; float rnd(){ st = st*747796405u+2891336453u; uint w=((st>>((st>>28u)+4u))^st)*277803737u; w=(w>>22u)^w; return float(w)/4294967296.; }
 float smin(float a,float b,float k){ float h=max(k-abs(a-b),0.)/k; return min(a,b)-h*h*k*.25; }
 float smax(float a,float b,float k){ return -smin(-a,-b,k); }
+// a thin disc with a nearly flush face: a fine line near the rim, and a symbol that is outlined by a groove and only just raised
 float map(vec3 p){
   float r=length(p.xy); vec2 q=vec2(r-(1.-RB),abs(p.z)-(H-RB)); float d=length(max(q,0.))+min(max(q.x,q.y),0.)-RB;
-  float cut=max(r-.835,(H-DE)-p.z); d=smax(d,-cut,.03);
-  float line=length(vec2(r-.775,p.z-(H-DE)))-.0085; d=smin(d,line,.012);
-  if(r<.9&&p.z>0.){ float s=texture(sdf,p.xy/1.0*.5+.5).r; const float rr=.02; vec2 w=vec2(s+rr,abs(p.z-(H-DE))-(IH-rr)); float e=length(max(w,0.))+min(max(w.x,w.y),0.)-rr; d=smin(d,e,.016); }
+  if(p.z>H-.06&&r<.97){ float s=texture(sdf,p.xy*.5+.5).r,g=s/.013,l=(r-.925)/.008; d-=IH*smoothstep(.0,-.05,s)-.017*exp(-g*g)-.011*exp(-l*l); }
   return d; }
-vec3 nrm(vec3 p){ const vec2 e=vec2(.0012,-.0012); return normalize(e.xyy*map(p+e.xyy)+e.yyx*map(p+e.yyx)+e.yxy*map(p+e.yxy)+e.xxx*map(p+e.xxx)); }
-float hit(vec3 ro,vec3 rd,float t){ float b=dot(ro,rd),c=dot(ro,ro)-1.06,h=b*b-c; if(h<0.) return -1.; h=sqrt(h); t=max(t,-b-h); float m=-b+h; for(int i=0;i<160;i++){ float d=map(ro+rd*t); if(d<.0004) return t; t+=d*.85; if(t>m) return -1.; } return -1.; }
+vec3 nrm(vec3 p){ const vec2 e=vec2(.0034,-.0034); return normalize(e.xyy*map(p+e.xyy)+e.yyx*map(p+e.yyx)+e.yxy*map(p+e.yxy)+e.xxx*map(p+e.xxx)); }
+float hit(vec3 ro,vec3 rd,float t){ float b=dot(ro,rd),c=dot(ro,ro)-1.06,h=b*b-c; if(h<0.) return -1.; h=sqrt(h); t=max(t,-b-h); float m=-b+h; for(int i=0;i<220;i++){ float d=map(ro+rd*t); if(d<.0004) return t; t+=d*.6; if(t>m) return -1.; } return -1.; }
 float sb(vec3 d,vec3 n,vec3 u,vec2 s,float f){ float k=dot(d,n); if(k<=0.) return 0.; vec3 v=cross(n,u); vec2 q=abs(vec2(dot(d,u),dot(d,v))/k)-s; return smoothstep(f,-f,max(q.x,q.y)); }
 // the studio: a white room, a big soft key above left, a strip on the right, a dark floor line for contrast
 vec3 env(vec3 d){ float y=d.y; vec3 c=mix(vec3(.30,.31,.36),vec3(.70,.74,.86),smoothstep(-.6,.8,y)); c*=1.-.62*smoothstep(.30,.0,abs(y+.10))*smoothstep(1.,.2,d.z);
@@ -81,8 +82,8 @@ void main(){
       vec3 p=ro+rd*t,n=nrm(p),v=-rd; float r=length(p.xy); vec3 wp=R*p;
       float g=smoothstep(-.95,.95,dot(p.xy,normalize(vec2(-.55,1.)))); vec3 alb=mix(cB,cA,g);
       // the flat faces are turned on a lathe: fine rings that fan the light out
-      bool top=r<.76&&p.z>H-DE+.025; if(n.z>.97&&!top){ float j=(rnd()+rnd()+rnd()-1.5)*.36; n=normalize(n+vec3(p.xy/max(r,.05),0.)*j); }
-      float rg=top?rough*.62:rough,mt=metal; if(top) alb=mix(alb,cA,.35); if(logo>.5&&r<.84&&p.z>H-DE+.014){ vec4 c=texture(ink,p.xy*.5+.5); if(c.a>.5&&texture(sdf,p.xy*.5+.5).r<.03){ alb=pow(c.rgb,vec3(2.2)); alb*=mix(.8,.95,min(alb.r,min(alb.g,alb.b))); mt=.22; } } float nv=max(dot(n,v),0.),fr=pow(1.-nv,5.); vec3 d;
+      float sd=texture(sdf,p.xy*.5+.5).r; bool face=p.z>H-.04&&r<.97,top=face&&sd<.0; if(face&&n.z>.97){ float j=(rnd()+rnd()+rnd()-1.5)*.3; n=normalize(n+vec3(p.xy/max(r,.05),0.)*j); }
+      float rg=top?rough*.62:rough,mt=metal; if(top) alb=mix(alb,cA,.3); if(logo>.5&&face&&r<.88){ vec4 c=texture(ink,p.xy*.5+.5); if(c.a>.5&&sd<.006){ alb=pow(c.rgb,vec3(2.2)); alb*=mix(.8,.95,min(alb.r,min(alb.g,alb.b))); mt=.22; } } float nv=max(dot(n,v),0.),fr=pow(1.-nv,5.); vec3 d;
       if(rnd()<.04+.38*fr){ d=ggx(n,v,.012); }
       else if(rnd()<mt){ d=ggx(n,v,rg*rg*1.6); T*=mix(alb,vec3(1.),fr*.6); }
       else { float f=6.2831853*rnd(),z=2.*rnd()-1.; d=normalize(n+vec3(sqrt(1.-z*z)*vec2(cos(f),sin(f)),z)*.999); T*=alb; }
@@ -104,15 +105,17 @@ window.AIRS = Object.keys(AIR).map((k) => `air-${k}`);
 window.render = async (name, passes = 160) => {
   const air = name.startsWith('air-') && name.slice(4), q = air ? { ...COINS[air], tilt: AIR[air] } : COINS[name], s = tex(N, gl.R32F, gl.RED, gl.FLOAT, field(q), gl.LINEAR), pair = [0, 1].map(() => { const t = tex(SIZE, gl.RGBA32F, gl.RGBA, gl.FLOAT, null, gl.NEAREST), f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); return { t, f }; });
   if (q.logo) { const im = bitmap(q, true).data, up = new Uint8Array(im.length); for (let y = 0; y < N; y++) up.set(im.subarray(y * N * 4, (y + 1) * N * 4), (N - 1 - y) * N * 4); gl.activeTexture(gl.TEXTURE2); tex(N, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, up, gl.LINEAR); gl.activeTexture(gl.TEXTURE0); }
-  gl.uniform1i(U('ink'), 2); gl.uniform1f(U('logo'), q.logo ? 1 : 0); gl.uniform1f(U('IH'), q.high ?? .1); const m = rot(q.tilt); gl.uniformMatrix3fv(U('R'), false, [m.m11, m.m12, m.m13, m.m21, m.m22, m.m23, m.m31, m.m32, m.m33]); gl.uniform3fv(U('cA'), lin(q.a)); gl.uniform3fv(U('cB'), lin(q.b)); gl.uniform1f(U('metal'), q.metal ?? .78); gl.uniform1f(U('rough'), q.rough ?? .3); gl.uniform2f(U('res'), SIZE, SIZE); gl.uniform1i(U('sdf'), 0); gl.uniform1i(U('prev'), 1); gl.viewport(0, 0, SIZE, SIZE);
+  gl.uniform1i(U('ink'), 2); gl.uniform1f(U('logo'), q.logo ? 1 : 0); gl.uniform1f(U('IH'), q.high ?? .024); const m = rot(q.tilt); gl.uniformMatrix3fv(U('R'), false, [m.m11, m.m12, m.m13, m.m21, m.m22, m.m23, m.m31, m.m32, m.m33]); gl.uniform3fv(U('cA'), lin(q.a)); gl.uniform3fv(U('cB'), lin(q.b)); gl.uniform1f(U('metal'), q.metal ?? .78); gl.uniform1f(U('rough'), q.rough ?? .3); gl.uniform2f(U('res'), SIZE, SIZE); gl.uniform1i(U('sdf'), 0); gl.uniform1i(U('prev'), 1); gl.viewport(0, 0, SIZE, SIZE);
   for (let i = 0; i < passes; i++) { gl.uniform1f(U('seed'), i + 1); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, s); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, pair[i & 1].t); gl.bindFramebuffer(gl.FRAMEBUFFER, pair[1 - (i & 1)].f); gl.drawArrays(gl.TRIANGLES, 0, 3); if (i % 8 === 7) { gl.finish(); await new Promise((r) => { const c = new MessageChannel(); c.port1.onmessage = r; c.port2.postMessage(0); }); } }
   const d = new Float32Array(SIZE * SIZE * 4); gl.readPixels(0, 0, SIZE, SIZE, gl.RGBA, gl.FLOAT, d); gl.deleteTexture(s); pair.forEach((p) => (gl.deleteTexture(p.t), gl.deleteFramebuffer(p.f)));
-  const im = new ImageData(SIZE, SIZE); for (let y = 0; y < SIZE; y++) for (let x = 0; x < SIZE; x++) { const i = ((SIZE - 1 - y) * SIZE + x) * 4, j = (y * SIZE + x) * 4, a = d[i + 3] / passes; im.data[j + 3] = a * 255; if (a) { const v = [0, 1, 2].map((c) => (1 - Math.exp(-(air && q.tilt[0] > 0 ? 2.5 : air ? 1.7 : 1.45) * d[i + c] / passes / a)) ** (1 / 2.2)), l = v[0] * .3 + v[1] * .59 + v[2] * .11, k = (q.vivid ?? (q.metal === 1 ? 1.12 : 1.38)) * (air ? 1.12 : 1); v.forEach((n, c) => (im.data[j + c] = 255 * (l + (n - l) * k) * 1.02)); } }
+  const im = new ImageData(SIZE, SIZE); for (let y = 0; y < SIZE; y++) for (let x = 0; x < SIZE; x++) { const i = ((SIZE - 1 - y) * SIZE + x) * 4, j = (y * SIZE + x) * 4, a = d[i + 3] / passes; im.data[j + 3] = a * 255; if (a) { const v = [0, 1, 2].map((c) => (1 - Math.exp(-(air && q.tilt[0] > 0 ? 2.6 : air ? 1.65 : 1.45) * d[i + c] / passes / a)) ** (1 / 2.2)), l = v[0] * .3 + v[1] * .59 + v[2] * .11, k = (q.vivid ?? (q.metal === 1 ? 1.12 : 1.34)) * (air ? 1.06 : 1); v.forEach((n, c) => (im.data[j + c] = 255 * (l + (n - l) * k) * 1.02)); } }
   const coin = new OffscreenCanvas(SIZE, SIZE); coin.getContext('2d').putImageData(im, 0, 0);
   const c = document.getElementById(name) || document.body.appendChild(Object.assign(document.createElement('canvas'), { width: SIZE, height: SIZE, id: name })), g = c.getContext('2d'); c.style.width = '213px'; g.clearRect(0, 0, SIZE, SIZE);
   // a soft shadow in the coin's own colour
   const [r0, g0, b0] = [1, 3, 5].map((i) => parseInt(q.b.slice(i, i + 2), 16) * .45 | 0); g.save(); if (!air) g.shadowColor = `rgba(${r0},${g0},${b0},.42)`; g.shadowBlur = 44; g.shadowOffsetY = 30; g.drawImage(coin, 0, 0); g.restore(); return c; };
 window.saveAll = async (url) => { for (const c of document.querySelectorAll('canvas')) for (const t of ['png', 'webp']) await fetch(`${url}${c.id}.${t}`, { method: 'POST', body: await new Promise((r) => c.toBlob(r, `image/${t}`, .92)) }); };
 window.renderAll = async (n) => { for (const k of Object.keys(COINS)) await render(k, n); window.done = 1; };
+// what the page uses: every coin adrift, the two that get a close-up, and the brokers
+window.USED = [...AIRS, 'epf', 'equity', ...Object.keys(COINS).filter((k) => k.startsWith('broker'))];
 window.NAMES = Object.keys(COINS); window.ready = 1;
 </script>

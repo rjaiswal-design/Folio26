@@ -18,13 +18,13 @@
 .eq-top { padding-bottom: 0; } .eq-top .eq-lead { margin-top: clamp(12px, 1.3vw, 20px); padding-inline: 20px; font-size: clamp(19px, 1.9vw, 28px); letter-spacing: -.03em; color: #111214; text-wrap: balance; }
 .eq-fan { position: relative; width: clamp(210px, 25vw, 370px); margin: clamp(36px, 6vh, 64px) auto 0; } .eq-fan img { display: block; width: 100%; height: auto; } .eq-fan img:not(:last-child) { position: absolute; inset: 0; transform-origin: 50% 90%; } .eq-fan img:last-child { position: relative; }
 
-.eq-story { height: 560vh; margin-top: 12vh; }
-.eq-lines { position: absolute; z-index: 3; inset: clamp(96px, 17vh, 170px) 0 auto; pointer-events: none; }
+.eq-story { height: 640vh; margin-top: 12vh; }
+.eq-lines { position: absolute; z-index: 30; inset: clamp(96px, 17vh, 170px) 0 auto; pointer-events: none; }
 .eq-lines > div { position: absolute; inset: 0 0 auto; padding-inline: 20px; text-align: center; opacity: 0; transform: translateY(28px); transition: opacity 220ms ease, transform 520ms cubic-bezier(.23, 1, .32, 1); }
 .eq-lines > .past { transform: translateY(-28px); } .eq-lines > .on { opacity: 1; transform: none; transition-delay: 120ms; }
 .eq-lines h2 { max-width: 13em; margin-inline: auto; } .eq-lines p { max-width: 30em; margin: 20px auto 0; font-size: clamp(17px, 1.6vw, 23px); line-height: 1.42; letter-spacing: -.02em; color: var(--grey); text-wrap: balance; }
-.eq-coins > div { position: absolute; left: 0; top: 0; display: grid; justify-items: center; will-change: transform, opacity; } .eq-coins span { position: absolute; top: calc(100% + 13px); font-size: 14px; font-weight: 500; letter-spacing: -.02em; white-space: nowrap; color: #3b3e45; }
-.eq-coin { --s: clamp(64px, 6.9vw, 108px); display: block; position: relative; width: var(--s); height: var(--s); } .eq-coins { isolation: isolate; } .eq-coin { will-change: transform; transform: scale(.5); } .eq-coin img { position: absolute; left: 50%; top: 50%; width: 264%; max-width: none; height: auto; translate: -50% -50%; }
+.eq-coins > div { position: absolute; left: 0; top: 0; display: grid; justify-items: center; will-change: transform, opacity; }
+.eq-coin { --s: clamp(64px, 6.9vw, 108px); display: block; position: relative; width: var(--s); height: var(--s); } .eq-coin { will-change: transform; transform: scale(.5); } .eq-coin img { position: absolute; left: 50%; top: 50%; width: 264%; max-width: none; height: auto; translate: -50% -50%; }
 
 .eq-ways { padding: 14vh var(--pad) 10vh; text-align: center; } .eq-ways h2 { max-width: 12em; margin-inline: auto; } .eq-ways > p { font-size: clamp(19px, 1.9vw, 28px); letter-spacing: -.03em; }
 .eq-ways__row { display: flex; justify-content: center; align-items: flex-end; gap: clamp(30px, 8vw, 130px); margin-top: 64px; } .eq-ways figure { --s: clamp(118px, 20.5vw, 290px); } .eq .eq-ways figure { white-space: nowrap; } .eq .eq-ways figure img { display: inline-block; vertical-align: top; position: relative; width: var(--s); max-width: none; height: auto; } .eq-ways figure img:nth-of-type(1) { z-index: 3; } .eq-ways figure img:nth-of-type(2) { z-index: 2; } .eq-ways figure img + img { margin-left: calc(var(--s) * -.4); } .eq-ways figcaption { margin-top: 4px; }
@@ -87,7 +87,7 @@
 .eq:not(.is-still) .eq-pair img:last-child { transition: transform 900ms cubic-bezier(.23, 1, .32, 1), opacity 400ms ease; } .eq:not(.is-still) .eq-more li:not(.in) .eq-pair img:last-child { opacity: 0; transform: translateX(-18%); }
 
 @media (max-width: 760px) {
-  .eq-lines { inset-block-start: 92px; } .eq-coin { --s: 54px; } .eq-coins span { font-size: 12px; top: calc(100% + 10px); }
+  .eq-lines { inset-block-start: 92px; } .eq-coin { --s: 54px; }
   .eq-fan { width: 46vw; } .eq-ways__row { gap: 12px; } .eq-ways figure { --s: 24vw; } .eq-ways figcaption { font-size: 14px; }
   .eq-tour .eq-pin { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 20px; padding-bottom: 20px; } .drawer .eq-tour button { padding: 5px 0; } .eq-tour b { font-size: 25px; } .eq-tour .eq-panel { place-items: start center; padding-top: 22px; } .eq-phone { width: min(62%, 30vh); }
   .eq-wrong figure { width: min(42vw, 25vh); } .eq-wrong .eq-panel { place-items: center; align-content: center; padding-top: 0; } .eq-wrong figcaption { font-size: 14px; margin-top: 8px; }
@@ -98,7 +98,7 @@
 }
 /* reduced motion: nothing is pinned, every line is simply there */
 .is-still :is(.eq-story, .eq-tour, .eq-swap) { height: auto; } .is-still .eq-pin { position: relative; height: auto; min-height: 80vh; }
-.is-still .eq-lines { position: relative; inset: auto; padding-top: 90px; } .is-still .eq-lines > div { position: static; opacity: 1; transform: none; margin-bottom: 64px; } .is-still .eq-coins { position: relative; height: 100vh; margin-top: -30vh; }
+.is-still .eq-lines { position: relative; inset: auto; padding-top: 90px; } .is-still .eq-lines > div { position: static; opacity: 1; transform: none; margin-bottom: 64px; } .is-still .eq-coins { position: relative; height: 100vh; }
 .is-still .eq-glow { padding: 32px 0; }
 /* the small label above each section */
 .eq .eq-tag { font-size: 13px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--faint); }
@@ -120,7 +120,7 @@
 /* four steps of colour: ink for what to read first, grey for the explanation, quiet for captions, faint for labels */
 .eq .eq-top .eq-lead { color: var(--grey); } .eq
 .eq figcaption, .eq .eq-hint, .eq .eq-stats li > p, .eq .eq-stats dl div:not(.now), .eq .eq-more small { color: var(--quiet); }
-.eq .eq-stats h3, .eq .eq-more span, .eq .eq-views__cap { color: var(--grey); } .eq .eq-coins span { color: var(--quiet); }
+.eq .eq-stats h3, .eq .eq-more span, .eq .eq-views__cap { color: var(--grey); } .eq
 .eq .eq-tour:not(.eq-asks) li:not(.on) b { color: #b4b6bc; } .drawer--light .drawer__nav button:not([aria-current]) { color: #7b7e85; }
 .eq .eq-goal em { font-style: normal; color: var(--faint); }
 
@@ -128,11 +128,11 @@
 @media (min-width: 761px) { .eq .eq-swap__say > div { height: clamp(210px, 20vw, 340px); } }
 
 /* weight: only headlines and numbers are bold. Everything that explains or names something is regular */
-.eq :is(.eq-top .eq-lead, .eq-ways > p, figcaption, .eq-coins span, .eq-hint, .eq-views__cap, .eq-stats h3, .eq-stats dd, .eq-more span) { font-weight: 400; }
+.eq :is(.eq-top .eq-lead, .eq-ways > p, figcaption, .eq-hint, .eq-views__cap, .eq-stats h3, .eq-stats dd, .eq-more span) { font-weight: 400; }
 .eq :is(.eq-top .eq-lead, .eq-lines p, .eq-ways > p, .eq-swap__say h2 + p, .eq-views h2 + p, .eq-why > p:last-child, .eq-more > p:not(.eq-tag), .eq-result h2 + p) { font-size: clamp(17px, 1.6vw, 26px); line-height: 1.42; letter-spacing: -.015em; color: var(--grey); }
 .eq :is(.eq-tour em, .eq-views__cap) { font-size: clamp(16px, 1.4vw, 22px); letter-spacing: -.015em; }
 .eq .eq-asks em { color: #aeb0b7; }
-/* the first line sits in the middle, with the coins adrift all round it */
-.eq:not(.is-still) .eq-lines > div:first-child { top: calc(47vh - clamp(96px, 17vh, 170px)); translate: 0 -50%; }
-.eq .eq-lines > div:first-child h2 { max-width: none; font-size: clamp(34px, 4.5vw, 92px); }
-@media (max-width: 760px) { .eq:not(.is-still) .eq-lines > div:first-child { top: calc(48vh - 92px); } .eq .eq-lines > div:first-child p { max-width: 17em; } }
+/* the first and third lines sit in the middle: the coins are adrift all round one, and circle the other */
+.eq:not(.is-still) .eq-lines > div:nth-child(odd) { top: calc(47vh - clamp(96px, 17vh, 170px)); translate: 0 -50%; }
+.eq .eq-lines > div:first-child h2 { max-width: none; font-size: clamp(34px, 4.5vw, 92px); } .eq .eq-lines > div:nth-child(3) h2 { font-size: clamp(28px, 4.7vw, 92px); }
+@media (max-width: 760px) { .eq:not(.is-still) .eq-lines > div:nth-child(odd) { top: calc(48vh - 92px); } .eq .eq-lines > div:nth-child(3) p { max-width: 13em; } .eq .eq-lines > div:first-child p { max-width: 17em; } }
