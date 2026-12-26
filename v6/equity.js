@@ -57,7 +57,7 @@ const ASKS = [
   ['Am I relying on one sector?', 'Where your money sits, and a nudge when it’s out of balance.', 5880],
 ];
 const lines = [
-  ['There’s a lot you can own on INDmoney.', 'The more you have, the easier it is to lose track.'],
+  ['There’s a lot you can own, on INDmoney or anywhere else.', 'The more you have, the easier it is to lose track.'],
   ['I forgot about my own EPF.', 'It’s a retirement fund, and part of my salary was going into it. I had lost sight of it until I could track it on INDmoney.'],
   ['Wealth tracking puts it all in one place.', 'INDmoney now tracks ₹5,00,000&nbsp;Cr, for about 2.9M people a month.'],
   ['This is the story of one tracker: equity.', 'The Indian stocks you own, whichever broker you bought them with.'],
