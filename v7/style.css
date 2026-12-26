@@ -1,0 +1,42 @@
+/* ═════════════════════════ V7 · window seat ═════════════════════════
+   The hero is the view through a cabin window. Scrolling pulls back from it, then moves along the cabin past the
+   projects and out through the last window (main.js, ride.js). Loaded after ../v6/style.css.
+   Back to front: the hero's sky, the hero, clouds, phones, the cabin (three.js, see-through at the glass), words. */
+
+.ride { overflow: visible; color: #fff; }
+.ride__photo, .ride .hero { position: absolute; inset: 0; will-change: transform; }
+
+/* the hero's own sky, without the ground. It's bigger than the screen, so it still fills the glass from further
+   back, and only shows through the first window */
+.ride__photo { z-index: 0; inset: -14vh -14vw; 
+  background: linear-gradient(180deg, #7fb0e8 0%, #b0cef1 36%, #d6e5f7 68%, #eaf1fb 100%), url("assets/sky.jpg") 72% 60% / cover no-repeat; background-blend-mode: multiply; }
+.ride .hero { z-index: 1; height: auto; min-height: 0; overflow: visible; background: none; transform-origin: 50% 50%; }
+.ride .hero::after, .ride .hero__role { display: none; }
+
+.ride .stage__hat { left: 460px; top: -118px; }      /* the ride's own canvases start at the left edge; the hat doesn't */
+
+.ride__sky { z-index: 2; }
+.ride__phone { z-index: 3; }
+.ride__cabin { z-index: 4; top: 0; width: 100%; height: 100%; }
+.pane { z-index: 5; }
+.pane__hit { border-radius: 48% / 38%; }
+
+/* the words sit on the wall beside the window */
+.pane__cap { left: calc(var(--u) * -.45); top: calc(var(--u) * .1); width: min(calc(var(--u) * .34), calc(50vw - var(--u) * .45 - 28px)); translate: -100% 0; text-align: left; opacity: var(--near, 0); }
+.pane__cap h3 { font-size: clamp(24px, 4.4vh, 52px); letter-spacing: -.055em; }
+.pane__cap p { margin-top: 12px; font-size: clamp(14px, 1.9vh, 20px); line-height: 1.35; color: rgba(255, 244, 234, .78); }
+.pane__cap b { color: #fff; }
+.pane__acts { justify-content: flex-start; flex-wrap: wrap; margin-top: 20px !important; }
+.pane__acts button.pill { color: #fff; border-color: rgba(255, 255, 255, .5); }
+.pane__soon { color: rgba(255, 244, 234, .6); }
+.is-tall .pane__cap { left: 0; top: calc(var(--u) * .57); width: min(86vw, 420px); translate: -50% 0; text-align: center; }
+.is-tall .pane__acts { justify-content: center; }
+
+.top a:not(.pill) { transition: color 300ms ease; }
+.is-seated .top a:not(.pill) { color: #fff; }
+
+/* without WebGL there's no wall: keep the words readable on the sky */
+.is-flat .pane__cap { color: var(--ink); } .is-flat .pane__cap p { color: #20305a; } .is-flat .pane__cap b { color: var(--red); }
+.is-flat .pane__acts button.pill { color: var(--red); border-color: var(--red); }
+
+@media (max-width: 760px) { .ride .hero__ride { bottom: 15%; } }
