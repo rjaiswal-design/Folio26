@@ -32,19 +32,20 @@ const POSES = [
   [.95, 4, 1], [.955, 4, 1], [1, 4, 0],                                                        // an empty seat; out through the glass
 ].map(([p, ...pose]) => [p && late(p), ...pose]);
 const SEATS = 5;
-export const RIDE = { screens: SCREENS, first: late(.475) };
+export const RIDE = { screens: SCREENS, first: late(.475), intro: late(.165) };
 
 // a value along the scroll: smooth through its points, never past them (Fritsch–Carlson)
 const track = (P) => {
   const n = P.length, D = P.slice(1).map((p, i) => (p[1] - P[i][1]) / (p[0] - P[i][0])), M = P.map((_, i) => (i === 0 || i === n - 1 ? 0 : D[i - 1] * D[i] <= 0 ? 0 : 2 / (1 / D[i - 1] + 1 / D[i])));
   return (x) => { if (x <= P[0][0]) return P[0][1]; if (x >= P[n - 1][0]) return P[n - 1][1]; let i = 0; while (x > P[i + 1][0]) i++; const h = P[i + 1][0] - P[i][0], t = (x - P[i][0]) / h, t2 = t * t, t3 = t2 * t; return (2 * t3 - 3 * t2 + 1) * P[i][1] + (t3 - 2 * t2 + t) * h * M[i] + (3 * t2 - 2 * t3) * P[i + 1][1] + (t3 - t2) * h * M[i + 1]; };
 };
-// fold 2, in screen heights: where the hero, "worked with", the bank of blue (three screens tall) and the text are
+// fold 2, in screen heights: where the hero, "worked with", and the text are
 const HERO = track([[0, 0], [at(1.2), -1.35]]), WITH = track([[at(.12), .66], [at(.78), 0], [at(1.45), -.05], [at(2.2), -.80]]);
-const BLUE = track([[at(.2), 1.5], [at(1.2), .98], [late(.10), .70], [late(.165), -.06], [late(.285), -.30], [late(.385), -3.1]]);
-const TEXT = track([[late(.085), .62], [late(.16), 0], [late(.28), -.05], [late(.355), -1.15]]), LIT = [late(.135), late(.272)];
+// the clouds hold still behind it all; what changes is how much blue lies over them
+const TINT = track([[0, .62], [at(1.45), .62], [late(.155), 1], [late(.285), 1], [late(.385), 0]]);
+const TEXT = track([[late(.075), .80], [late(.16), 0], [late(.28), 0], [late(.355), -.85]]), LIT = [late(.16), late(.274)];
 
-export function ride({ reduce, fine, sound }) {
+export function ride({ reduce, fine, sound, next }) {
   const sec = document.querySelector('.ride'), phones = [...sec.querySelectorAll('.ride__phone')];
   const hero = sec.querySelector('.hero'), photo = sec.querySelector('.ride__photo');
   const blue = sec.querySelector('.story__blue'), text = sec.querySelector('.story'), worked = sec.querySelector('.with--fold'), letters = [];
@@ -63,6 +64,23 @@ export function ride({ reduce, fine, sound }) {
       n.textContent.split(/( )/).forEach((t) => { if (t === ' ') { all.append(' '); word = null; } else if (t) { if (!word) all.append(word = span('story__word')); put(t, word); } });
     });
     text.replaceChildren(span('sr-only', say), all);
+  }
+  // the loader: about a second for each name. When it's done, and nobody is scrolling, it moves on by itself, once;
+  // it's ready again from the top of the page
+  const names = [...worked.querySelectorAll('.with__wheel b')], TURN = 1.05, FULL = TURN * names.length;
+  const load = { t: 0, ready: true, idle: 0, far: 0, was: -1 };
+  const showNames = (turned, go) => {
+    names.forEach((el, i) => { const y = i - turned, d = Math.abs(y); el.style.transform = `translateY(${(y * 100).toFixed(2)}%)`; el.style.opacity = (d < 1 ? 1 - .68 * d : .32 - .12 * (d - 1)).toFixed(3); });
+    worked.style.setProperty('--go', go.toFixed(4));
+  };
+  if (reduce) { showNames(1, .5); names.forEach((el) => { el.style.opacity = 1; }); } else showNames(0, 0);
+  function loader(dt, moved, up) {
+    const s = P * SCREENS; load.idle = moved ? 0 : load.idle + dt; load.far = Math.max(load.far, s);
+    if (s < .1) { load.t = 0; load.ready = true; load.far = 0; }
+    if (s > 1.6 || s < load.far - .2) load.ready = false;
+    if (up < .3 && up > -.4) load.t = Math.min(FULL + .3, load.t + dt);
+    if (load.t !== load.was) { load.was = load.t; let turned = 0; for (let i = 1; i < names.length; i++) turned += 1 - (1 - clamp((load.t - i * TURN) / .6)) ** 4; showNames(turned, smooth(clamp(load.t / FULL))); }
+    if (load.ready && load.t >= FULL + .3 && load.idle > .2 && s > .4) { load.ready = false; next?.(); }
   }
   const view = sheetView({ reduce });
   let W = 1, H = 1, F = 1, S = 1, gl = null, P = 0;             // F: focal length in px; S: px per unit at the wall, seated
@@ -183,7 +201,7 @@ export function ride({ reduce, fine, sound }) {
     if (view.covers()) { last = 0; return; }
     const dt = last ? Math.min(.05, (t - last) / 1000) : 1 / 60; last = t; if (!reduce) clock += dt;
     ptr.x += (ptr.tx - ptr.x) * .06; ptr.y += (ptr.ty - ptr.y) * .06;
-    speed = mix(speed, clamp(Math.abs(P - p0) / dt * 3.2), .06); p0 = P;
+    speed = mix(speed, clamp(Math.abs(P - p0) / dt * 3.2), .06); const moved = Math.abs(P - p0) > 2e-6; p0 = P;
     aim(P);
     if (dive.w && dive.at <= performance.now()) dive.t = mix(dive.from, dive.to, ease(clamp((performance.now() - dive.at) / 900)));
     const q = dive.t, back = cam.back * (1 - q), sway = back * back;
@@ -195,21 +213,19 @@ export function ride({ reduce, fine, sound }) {
     const K = (z) => F / (ez - z), X = (x, z) => W / 2 + (x - ex) * K(z), Y = (y, z) => H / 2 + (ey - y) * K(z);
 
     // folds 1 and 2: everything goes up past the camera as it sinks
-    const hy = HERO(P), by = BLUE(P), ty = TEXT(P), early = hy > -1.34;
+    const hy = HERO(P), ty = TEXT(P), early = hy > -1.34;
     hero.style.visibility = photo.style.visibility = early ? 'visible' : 'hidden';
     if (early) { hero.style.transform = `translateY(${px(hy * H * 1.06)}px)`; photo.style.transform = `translateY(${px(hy * H)}px)`; }
-    const wet = by < 1.45 && by > -3.05; blue.style.visibility = wet ? 'visible' : 'hidden'; if (wet) blue.style.transform = `translateY(${px(by * H)}px)`;
-    const wy = WITH(P), names = wy < .655 && wy > -.79; worked.style.visibility = names ? 'visible' : 'hidden'; if (names) worked.style.transform = `translateY(${px(wy * H)}px)`;
-    const reading = ty < .61 && ty > -1.14; text.style.visibility = reading ? 'visible' : 'hidden';
+    blue.style.opacity = TINT(P).toFixed(3);
+    const wy = WITH(P), shown = wy < .655 && wy > -.79; worked.style.visibility = shown ? 'visible' : 'hidden'; if (shown) worked.style.transform = `translateY(${px(wy * H)}px)`;
+    if (!reduce) loader(dt, moved, wy);
+    const reading = ty < .79 && ty > -.84; text.style.visibility = reading ? 'visible' : 'hidden';
     if (reading) {
-      text.style.transform = `translateY(${px(ty * H)}px)`;
+      text.style.transform = `translateY(calc(-50% + ${px(ty * H)}px))`;
       const head = clamp((P - LIT[0]) / (LIT[1] - LIT[0])) * (letters.length + 12);
       letters.forEach((l, i) => { const o = +mix(.16, 1, clamp((head - i) / 12)).toFixed(2); if (o !== l.o) l.s.style.opacity = l.o = o; });
       for (const m of marks) { const on = +smooth(clamp((head - m.from - 5) / (m.to - m.from + 5))).toFixed(3); if (on !== m.on) { m.on = on; m.plate.style.clipPath = `inset(0 ${((1 - on) * 100).toFixed(1)}% 0 0 round .16em)`; } }
     }
-    // the clouds go up slower than the blue in front of them; while it hides them they start again from below
-    const drift = by > -.85 ? mix(-.36, .30, clamp((by + .06) / 1.56)) : .34 * clamp((by + 3.1) / 2.25);
-
     for (const w of wins) {
       for (let i = 0; i < 4; i++) shade(w, dt / 4);
       ratchet(w);
@@ -238,7 +254,7 @@ export function ride({ reduce, fine, sound }) {
     document.documentElement.classList.toggle('is-up', P >= late(.985));
     const box = sec.getBoundingClientRect();
     document.documentElement.classList.toggle('is-seated', back > .32 && box.top < 60 && box.bottom > 60);
-    gl?.render({ dt, clock, ex, ey, ez, ptr, back, q, drift, see: P > .004 });
+    gl?.render({ dt, clock, ex, ey, ez, ptr, back, q });
   }
   new IntersectionObserver(([e]) => {
     if (e.isIntersecting && !on) { on = true; last = 0; requestAnimationFrame(tick); } else if (!e.isIntersecting) { on = false; document.documentElement.classList.remove('is-seated', 'is-under'); }
@@ -396,13 +412,9 @@ async function scene({ sec, wins, fit, size }) {
     },
     // draw everything once while the page is still loading in, so nothing has to be prepared mid-scroll
     warm() { seats.forEach((o) => { o.g.visible = true; o.g.traverse((m) => { m.frustumCulled = false; }); }); eye.position.set(0, 0, 2); cab.render(world, eye); seats.forEach((o) => o.g.traverse((m) => { m.frustumCulled = true; })); air.draw(); },
-    render({ dt, clock, ex, ey, ez, ptr, back, q, drift, see }) {
-      out.domElement.style.visibility = see ? '' : 'hidden';
-      if (see) {
-        out.domElement.style.transform = `translateY(${(drift * H).toFixed(1)}px)`;
-        slow = mix(slow, dt, .05); if (slow > .026 && scale > .22) { scale -= .07; slow = .012; skySize(); }
-        U.T.value = clock * 1.3 + ex * .5; U.look.value.set(ptr.x, -ptr.y); U.bank.value = Math.sin(clock * .23) * .014; air.draw();
-      }
+    render({ dt, clock, ex, ey, ez, ptr, back, q }) {
+      slow = mix(slow, dt, .05); if (slow > .026 && scale > .22) { scale -= .07; slow = .012; skySize(); }
+      U.T.value = clock * 1.3 + ex * .5; U.look.value.set(ptr.x, -ptr.y); U.bank.value = Math.sin(clock * .23) * .014; air.draw();
       const hide = back < .004 || q > .99; cab.domElement.style.visibility = hide ? 'hidden' : '';
       if (hide) return;
       pane.uniforms.on.value = smooth(clamp(back * 4)); pane.uniforms.slide.value = ptr.x * .03;
