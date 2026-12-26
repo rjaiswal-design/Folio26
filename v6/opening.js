@@ -1,4 +1,4 @@
-// The first thing on the page: the headline dissolves in, then the line under it, then one phone, seen from the side.
+// The first thing on the page: the headline dissolves in while one phone comes up under it, seen from the side.
 // It turns to show its screen, and the other two come out from behind it.
 const OUT = 'cubic-bezier(.23, 1, .32, 1)', TURN = 'cubic-bezier(.6, 0, .16, 1)';
 // the phone's outline in % of the picture's width: left and right edge, height, corner, thickness. Then its buttons: from, to
@@ -42,10 +42,10 @@ export function opening(head, wait) {
   const ready = Promise.all([face, ...others].map((i) => i.decode().catch(() => {})));
   Promise.race([ready, new Promise((r) => setTimeout(r, 2500))]).then(() => {
     if (gone) return; fan.style.opacity = '';
-    const parts = box(phone), delay = Math.max(0, wait + 1050 - (performance.now() - t0)), at = (deg) => `perspective(560cqw) rotateY(${deg}deg)`;
-    fan.animate([{ opacity: 0, translate: '0 60px' }, { opacity: 1, translate: '0 0' }], { duration: 800, delay, easing: OUT, fill: 'backwards' });
+    const parts = box(phone), delay = Math.max(0, wait + 80 - (performance.now() - t0)), at = (deg) => `perspective(560cqw) rotateY(${deg}deg)`;
+    fan.animate([{ opacity: 0, translate: '0 160px' }, { opacity: 1, translate: '0 0' }], { duration: 1200, delay, easing: OUT, fill: 'backwards' });
     // side on, drifting a little so you can tell it's solid, then round to the front
-    const turn = phone.animate([{ transform: at(101), easing: 'cubic-bezier(.2, .6, .5, 1)' }, { transform: at(86), offset: .42, easing: TURN }, { transform: at(0) }], { duration: 2300, delay, fill: 'both' });
+    const turn = phone.animate([{ transform: at(96), easing: 'cubic-bezier(.2, .6, .5, 1)' }, { transform: at(86), offset: .42, easing: TURN }, { transform: at(0) }], { duration: 2300, delay, fill: 'both' });
     face.animate([{ filter: 'brightness(.3)' }, { filter: 'brightness(.3)', offset: .45 }, { filter: 'brightness(1)', offset: .85 }, { filter: 'brightness(1)' }], { duration: 2300, delay, fill: 'backwards' });
     others.forEach((o) => {
       o.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 80, delay: delay + 1800, fill: 'backwards' });
