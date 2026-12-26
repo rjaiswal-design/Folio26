@@ -4,7 +4,8 @@
 //   2.3  the intro lights up letter by letter
 //   3.3  the words dim, and one at a time each company's icon puffs up and lets a card out, onto a pile
 //   4.5  the cards flap out one after another into a row
-//   5.2  the row runs sideways with the scroll. It can be dragged, swiped and stepped through, too
+//   5.2  the row runs sideways with the scroll, past the last card to "Let's talk", where the page ends. It can be dragged,
+//        swiped and stepped through, too
 //
 //   The scroll only starts the pile and the row; they then play at their own pace, so stopping never leaves a card
 //   halfway. Scrolling back plays them backwards.
@@ -17,8 +18,8 @@ const mix = (a, b, t) => a + (b - a) * t;
 const smooth = (t) => t * t * (3 - 2 * t);
 const glide = (t) => t * t * t * (t * (t * 6 - 15) + 10);
 
-const SCREENS = 7.2, at = (s) => s / SCREENS;
-const PILE = 3.3, NEXT = .24, FAN = 4.1, DEAL = 4.5, ROW = 5.2, PAN = 1.6;      // when each part starts, and how long the row takes to go by
+const SCREENS = 8, at = (s) => s / SCREENS;
+const PILE = 3.3, NEXT = .24, FAN = 4.1, DEAL = 4.5, ROW = 5.2, PAN = 2.7;      // when each part starts, and how long the row takes to go by
 export const RIDE = { screens: SCREENS, first: at(ROW), intro: at(2.36) };
 // how the pile lies, from the top: a turn, and a nudge as a share of a card. BORN: the order on the pile, bottom first.
 // NIFT has no icon in the sentence: it's under the first card, and shows when the pile fans
@@ -35,7 +36,7 @@ const TINT = track([[0, .62], [at(1.45), .62], [at(2.2), 1], [at(DEAL), 1], [at(
 const TEXT = track([[at(1.39), .80], [at(2.28), 0], [1, 0]]), LIT = [at(2.28), at(3.35)];
 
 export function deck({ reduce, fine, sound, next, seek }) {
-  const sec = document.querySelector('.ride'), hero = sec.querySelector('.hero'), box = sec.querySelector('.deck'), head = sec.querySelector('.deck__head');
+  const sec = document.querySelector('.ride'), hero = sec.querySelector('.hero'), box = sec.querySelector('.deck'), head = sec.querySelector('.deck__head'), end = sec.querySelector('.foot');
   const blue = sec.querySelector('.story__blue'), text = sec.querySelector('.story'), worked = sec.querySelector('.with--fold'), letters = [];
   const marks = []; let puffy = null;
   {   // each letter on its own, kept together in words; screen readers get the sentence. A company (<b>) also gets
@@ -76,7 +77,7 @@ export function deck({ reduce, fine, sound, next, seek }) {
   }));
   // the three icons in the sentence
   import('../v8/puffs.js').then(({ puffs }) => { puffy = puffs(marks.map((m) => m.puff), { one: true }); marks.forEach((m, i) => puffy.draw(i, 0, { x: 0, y: 0 })); }).catch(() => marks.forEach((m) => m.puff.remove()));
-  const view = sheetView({ reduce, aside: '.card, .deck__head' });
+  const view = sheetView({ reduce, aside: '.card, .deck__head, .foot' });
 
   // the middle of each icon, with the text at rest: where the cards come out
   let from = null;
@@ -102,24 +103,24 @@ export function deck({ reduce, fine, sound, next, seek }) {
     W = sec.clientWidth; H = sec.clientHeight; from = null;
     const small = W < 761, pad = small ? 22 : W * .067;
     // the cards take most of the height between the bar + arrows and the words + button (sizes as in style.css)
-    const arrows = 40 + clamp(H * .02, 12, 22), top = small ? 126 : clamp(W * .022, 16, 42) + 36 + arrows;
+    const top = small ? 126 : clamp(W * .022, 16, 42) + 76 + clamp(H * .02, 12, 22);
     const foot = small ? 180 : clamp(H * .02, 12, 20) + clamp(W * .02, 19, 36) + clamp(W * .0115, 13.5, 19) * 1.95 + clamp(H * .036, 18, 40) + clamp(W * .0092, 12, 17) * 2.7 + 16;
     const shape = small ? .7 : .8;
     row.h = Math.min((H - top - foot) * (small ? .92 : .86), (small ? W * .8 : W * .34) / shape); row.w = row.h * shape; row.gap = small ? 14 : W * .02;
     const all = cards.length * row.w + (cards.length - 1) * row.gap;
-    row.run = Math.max(0, all + pad * 2 - W); row.x = (row.run ? pad : (W - all) / 2) + row.w / 2;
-    row.y = top + (H - top - foot) / 2 - (row.run ? 0 : arrows / 2); if (small) row.y = Math.max(top + row.h / 2, H * .43);
+    const more = all + pad * 2 > W; row.x = (more ? pad : (W - all) / 2) + row.w / 2;
+    row.run = more ? all + pad * 2 : W;      // the end is a whole screen, right after the cards
+    row.y = top + (H - top - foot) / 2; if (small) row.y = Math.max(top + row.h / 2, H * .43);
     box.style.setProperty('--cw', `${row.w}px`);      // the words are sized to the card
     for (const c of cards) { c.el.style.width = `${row.w}px`; c.turn.style.height = `${row.h}px`; }
-    Object.assign(head.style, { left: `${row.x - row.w / 2}px`, right: `${row.run ? pad : row.x - row.w / 2}px`, top: `${row.y - row.h / 2}px` });
-    box.classList.toggle('is-still', !row.run);
+    Object.assign(head.style, { left: `${row.x - row.w / 2}px`, right: `${more ? pad : row.x - row.w / 2}px`, top: `${row.y - row.h / 2}px` });
     gl?.resize();
   }
 
   /* ───────── the row: drag, swipe, sideways wheel, arrows. All of them just move the scroll ───────── */
-  const settled = () => play.deal >= (reduce ? 1 : DEALT) && P * SCREENS > ROW - .15 && P < .995;
+  const settled = () => play.deal >= (reduce ? 1 : DEALT) && P * SCREENS > ROW - .15;
   const pOf = (pan) => at(ROW + PAN * clamp(pan)), step = () => (row.w + row.gap) / Math.max(1, row.run);
-  const stops = () => [...cards.map((c, i) => i * step()).filter((v) => v < .97), 1];      // each card at the left edge, then the end
+  const stops = () => { const last = 1 - W / row.run; return [...cards.map((c, i) => i * step()).filter((v) => v < last - .02), last, 1]; };      // each card at the left edge, the last ones, then "Let's talk"
   const stop = (pan) => stops().reduce((a, b) => (Math.abs(b - pan) < Math.abs(a - pan) ? b : a));
   const nav = [...head.querySelectorAll('button')];
   nav.forEach((b) => b.addEventListener('click', () => { const all = stops(); seek(pOf(+b.dataset.step > 0 ? all.find((v) => v > row.pan + .02) ?? 1 : all.findLast((v) => v < row.pan - .02) ?? 0)); }));
@@ -137,6 +138,7 @@ export function deck({ reduce, fine, sound, next, seek }) {
     seek(pOf(stop(d.pan - (d.lx - d.x) / row.run - d.v * 260 / row.run)), { duration: .7 });
   };
   box.addEventListener('pointerup', drop); box.addEventListener('pointercancel', drop);
+  end.addEventListener('click', (e) => { if (performance.now() - dragged < 250) { e.preventDefault(); e.stopPropagation(); } }, true);      // a drag that ends on a link isn't a click
   box.addEventListener('dragstart', (e) => e.preventDefault());
   box.addEventListener('wheel', (e) => { if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || !row.run || !settled()) return; e.preventDefault(); e.stopPropagation(); seek(pOf(row.pan + e.deltaX / row.run), { immediate: true }); }, { passive: false });
 
@@ -213,6 +215,7 @@ export function deck({ reduce, fine, sound, next, seek }) {
       });
       if (reduce) box.style.opacity = smooth(clamp((s - DEAL) / .5)).toFixed(3);
       const title = smooth(clamp((play.deal - DEALT + .35) / .35)); head.style.opacity = title.toFixed(3); head.style.visibility = title > .02 ? 'inherit' : 'hidden';
+      const x = row.run * (1 - row.pan); end.style.visibility = x < W ? 'inherit' : 'hidden'; end.style.transform = `translateX(${px(x)}px)`;
       nav[0].disabled = row.pan < .01; nav[1].disabled = row.pan > .99;
     }
     box.classList.toggle('is-ready', settled());
@@ -220,10 +223,9 @@ export function deck({ reduce, fine, sound, next, seek }) {
     bar();
     gl?.render(dt, clock, ptr);
   }
-  // white bar and the button while the clouds are up; red once the page has climbed to the pale sky
+  // the button, until the end of the row comes in
   function bar() {
-    const up = sec.getBoundingClientRect().top > H * .55, root = document.documentElement.classList;
-    root.toggle('is-under', P > at(.58) && !up); root.toggle('is-up', up);
+    document.documentElement.classList.toggle('is-under', P > at(.58) && row.run * (1 - row.pan) > W * .6);
   }
   new IntersectionObserver(([e]) => {
     if (e.isIntersecting && !on) { on = true; last = 0; requestAnimationFrame(tick); } else if (!e.isIntersecting) { on = false; bar(); }

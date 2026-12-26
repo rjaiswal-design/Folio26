@@ -1,12 +1,10 @@
 /* ═════════════════════════ V9 · the deck ═════════════════════════
    V8 up to the intro (../v8/style.css, loaded before this), then the work as a deck of cards (deck.js). */
 .ride__sky { top: 0; }
-/* the top of the clouds settles into one blue, which carries on above them, so there's no edge as the page climbs away */
 .ride { background: linear-gradient(180deg, #3b7bc2 0%, #3b7bc2 14%, #7fb0de 45%, #6f93c8 100%); }
-.ride::before { content: ""; position: absolute; left: 0; right: 0; bottom: calc(100% - 1px); height: 75vh; pointer-events: none; background: linear-gradient(0deg, #3b7bc2 0%, rgba(59, 123, 194, .86) 22%, rgba(59, 123, 194, .45) 58%, rgba(59, 123, 194, 0) 100%); }
 .ride__sky, .story__blue { -webkit-mask: linear-gradient(180deg, transparent 0, #000 16vh); mask: linear-gradient(180deg, transparent 0, #000 16vh); }
 .deck { position: absolute; inset: 0; z-index: 7; visibility: hidden; pointer-events: none; touch-action: pan-y; }
-.deck.is-ready { pointer-events: auto; cursor: grab; } .deck.is-still { cursor: default; } .deck.is-held { cursor: grabbing; } .deck.is-held * { pointer-events: none; }
+.deck.is-ready { pointer-events: auto; cursor: grab; } .deck.is-held { cursor: grabbing; } .deck.is-held * { pointer-events: none; }
 
 .card { position: absolute; left: 0; top: 0; will-change: transform; color: #fff; }
 .card__turn { position: relative; transform-style: preserve-3d; will-change: transform; }
@@ -33,16 +31,15 @@
 .card__words a:focus-visible, .deck__nav button:focus-visible { outline: 2px solid #fff; outline-offset: 4px; border-radius: 6px; }
 
 .deck__head { position: absolute; display: flex; justify-content: flex-end; align-items: center; translate: 0 calc(-100% - clamp(12px, 2vh, 22px)); opacity: 0; color: #fff; }
-.deck__nav { display: flex; gap: 6px; } .is-still .deck__nav { display: none; }
+.deck__nav { display: flex; gap: 6px; }
 .deck__nav button { all: unset; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #fff; color: #1f3f77; font: 500 17px/1 var(--sans); cursor: pointer; transition: opacity 200ms, transform 200ms var(--ease-out); }
 .deck__nav button:active { transform: scale(.94); } .deck__nav button:disabled { opacity: .35; cursor: default; }
 @media (max-width: 760px) { .deck__nav button { width: 44px; height: 44px; } }
 
-/* ── the footer: the same blue, the same type. The words light up with the scroll (main.js) ── */
-.sky__high { background: linear-gradient(180deg, #2c68ad 0%, #3b7bc2 60%, #5b93d2 100%); } .is-up .top { color: #fff; }
-.foot { z-index: 1; color: #fff; font: 500 var(--ui)/1 var(--sans); font-stretch: 125%; letter-spacing: -.02em; }
+/* ── "Let's talk": the last screen of the row (deck.js) ── */
+.foot { position: absolute; inset: 0; min-height: 0; visibility: hidden; will-change: transform; color: #fff; font: 500 var(--ui)/1 var(--sans); font-stretch: 125%; letter-spacing: -.02em; }
 .foot__body { padding: 14vh var(--pad) 6vh; } .foot__hi { color: #fff; font-size: clamp(20px, 2.6vw, 46px); line-height: 1; letter-spacing: -.06em; }
-.foot__title { margin: 0 0 clamp(24px, 5vh, 56px); font: 500 min(17.5vw, 38vh)/1.12 var(--sans); font-stretch: 125%; letter-spacing: -.075em; white-space: nowrap; -webkit-text-stroke: 0; } .foot__title span span { display: inline-block; }
+.foot__title { margin: 0 0 clamp(24px, 5vh, 56px); font: 500 min(17.5vw, 38vh)/1.12 var(--sans); font-stretch: 125%; letter-spacing: -.075em; white-space: nowrap; -webkit-text-stroke: 0; }
 .foot__links a { display: block; padding: .95em 1.5em; border-radius: 99px; background: #fff; color: #14181f; text-decoration: none; font-size: clamp(14px, 1.05vw, 19px); letter-spacing: -.03em; transition: transform 200ms var(--ease-out); } .foot__links a:active { transform: scale(.97); }
 @media (hover: hover) and (pointer: fine) { .foot__links a:hover { transform: translateY(-3px); } }
 .foot__links a:focus-visible, .foot__base a:focus-visible { outline: 2px solid #fff; outline-offset: 4px; border-radius: 99px; }

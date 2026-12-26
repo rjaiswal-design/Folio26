@@ -1,5 +1,5 @@
-// V9 · as V8 (../v8/main.js): one fixed column (.world) moved against the scroll, read bottom-up. Its lowest section holds
-// still while the scroll plays the hero, the loader, the intro and the deck of cards (deck.js); then it climbs to the footer.
+// V9 · as V8 (../v8/main.js), but the page never climbs: one screen holds still while the scroll plays the hero, the loader,
+// the intro and the row of cards, which ends on "Let's talk" (deck.js).
 import Lenis from 'lenis';
 import { deck, RIDE } from './deck.js';
 import { captainsHat } from '../v6/hat.js';
@@ -11,72 +11,31 @@ const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
 const world = document.querySelector('.world');
 const spacer = document.querySelector('.spacer');
-const sky = document.querySelector('.sky');
 const hero = document.querySelector('.hero');
 const stage = hero.querySelector('.stage');
 const face = stage.querySelector('.stage__face');
 
-/* ───────── depths ───────── */
-const depth = (sel, d, root = document) => root.querySelectorAll(sel).forEach((el) => { el.dataset.depth = d; });
-depth('.band i:nth-child(1)', -0.25);
-depth('.band i:nth-child(2)', 0.35);
-depth('.band i:nth-child(3)', 1.4);    // the near cloud: sweeps past in front
-depth('.work__head', 0.12);
-depth('.foot__body', -0.2);
-
-/* The footer's words come with the scroll, a letter at a time, and are all there at the end of the page */
-const words = document.querySelector('.foot__title'), rest = document.querySelectorAll('.foot__links, .foot__base'), hi = document.querySelector('.foot__hi'), ends = [];
-if (!reduce) {
-  const say = words.textContent, all = document.createElement('span'); all.setAttribute('aria-hidden', 'true'); words.setAttribute('aria-label', say);
-  for (const c of say) { const s = document.createElement('span'); s.textContent = c === ' ' ? '\u00a0' : c; all.append(s); ends.push(s); }
-  words.replaceChildren(all);
-}
-let said = -1;
-function ending() {
-  const p = clamp(1 - (H + PIN - vh - scrollY) / vh / .4 + .06);      // over the last 40% of a screen
-  if (p === said) return; said = p;
-  ends.forEach((s, i) => { const u = clamp((p / .85 * (ends.length + 3) - i) / 4), e = 1 - (1 - u) ** 3; s.style.opacity = e.toFixed(3); s.style.transform = `translateY(${((1 - e) * .28).toFixed(3)}em)`; });
-  hi.style.opacity = clamp(p / .2).toFixed(3);
-  rest.forEach((el) => { el.style.opacity = clamp((p - .7) / .3).toFixed(3); });
-}
-
-/* The climb starts after the cards: for PIN pixels of scroll the world holds still at PIN_AT, and that
-   scroll drives the ride instead (0 → 1). Everything above it comes PIN later. */
+/* The world holds still, and the scroll drives the ride (0 → 1). The page ends where the row of cards does. */
 const plane = document.querySelector('.ride');
-let PIN = 0, PIN_AT = 0;
-const lift = (y) => (y < PIN_AT ? y : y < PIN_AT + PIN ? PIN_AT : y - PIN);   // scroll → how far the world has moved
-
-let H = 1, vh = innerHeight, layers = [];
+let PIN = 0, vh = innerHeight;
 function measure() {
   vh = innerHeight;
   // fit the hero composition (as in V2)
   stage.style.setProperty('--s', Math.min(hero.clientWidth / 1920, hero.clientHeight / 1080).toFixed(4));
-  H = world.offsetHeight;
-  PIN = reduce ? vh * 5 : vh * RIDE.screens;
-  PIN_AT = H - vh - plane.offsetTop;
-  spacer.style.height = `${H + PIN}px`;
-  // each layer's resting centre within the world (measured without its own shift)
-  layers = [...document.querySelectorAll('[data-depth]')].map((el) => {
-    el.style.translate = '';
-    const r = el.getBoundingClientRect(), w = world.getBoundingClientRect();
-    return { el, d: +el.dataset.depth, c: r.top - w.top + r.height / 2, x: el.style.translate };
-  });
+  PIN = vh * RIDE.screens;
+  spacer.style.height = `${vh + PIN}px`;
+  world.style.transform = `translateY(${vh - world.offsetHeight}px)`;
 }
 
-/* ───────── scroll: reversed ───────── */
+/* ───────── scroll ───────── */
 const lenis = reduce ? null : new Lenis({ lerp: 0.085, syncTouch: false });
 if (lenis) window.lenis = lenis;
-const yFor = (el) => {   // the scroll that brings an element's top to the top of the screen
-  const w = world.getBoundingClientRect(), r = el.getBoundingClientRect();
-  const y = clamp(H - vh - (r.top - w.top), 0, H - vh);
-  if (el === plane) return PIN_AT + PIN * RIDE.first;            // "Work" goes straight to the cards
-  return y > PIN_AT ? y + PIN : y;
-};
+const yFor = (el) => PIN * (el === plane ? RIDE.first : el === hero ? 0 : 1);      // the cards, the top, and "Let's talk" at the end
 document.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => {
   const el = document.querySelector(a.getAttribute('href'));
   if (!el) return;
   e.preventDefault();
-  const y = el === hero ? 0 : yFor(el);
+  const y = yFor(el);
   if (lenis) lenis.scrollTo(y, { duration: 1.6 }); else scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' });
 }));
 
@@ -87,18 +46,8 @@ if (fine && !reduce) addEventListener('pointermove', (e) => {
 
 function frame(t) {
   lenis?.raf(t);
-  const y = lift(scrollY);
-  flight.progress(clamp((scrollY - PIN_AT) / PIN));
-  const wy = -(H - vh) + y;                       // the world's offset: its bottom at the bottom at y = 0
-  world.style.transform = `translate3d(0, ${wy.toFixed(2)}px, 0)`;
-  sky.style.setProperty('--alt', clamp(y / Math.max(1, H - vh)).toFixed(4));
+  flight.progress(clamp(scrollY / PIN));
   if (!reduce) {
-    ending();
-    for (const L of layers) {
-      const off = (L.c + wy - vh / 2) * L.d;       // distance from the screen's centre, scaled by depth
-      if (Math.abs(L.c + wy - vh / 2) > vh * 2.5) continue;
-      L.el.style.translate = `0 ${off.toFixed(2)}px`;
-    }
     ptr.x += (ptr.tx - ptr.x) * 0.06; ptr.y += (ptr.ty - ptr.y) * 0.06;
     face.style.transform = hat.style.transform = `translate3d(${(ptr.x * 18).toFixed(2)}px, ${(ptr.y * 12).toFixed(2)}px, 0)`;
   }
@@ -106,8 +55,8 @@ function frame(t) {
 }
 
 const sound = cabinSound(document.querySelector('.top__sound'));
-const seek = (p, o = {}) => { const y = PIN_AT + PIN * p; if (lenis) lenis.scrollTo(y, { duration: .9, ...o }); else scrollTo(0, y); };
-const flight = deck({ reduce, seek, fine, sound, next: () => lenis?.scrollTo(PIN_AT + PIN * RIDE.intro, { duration: 1.9, easing: (t) => (t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2) }) });
+const seek = (p, o = {}) => { const y = PIN * p; if (lenis) lenis.scrollTo(y, { duration: .9, ...o }); else scrollTo(0, y); };
+const flight = deck({ reduce, seek, fine, sound, next: () => lenis?.scrollTo(PIN * RIDE.intro, { duration: 1.9, easing: (t) => (t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2) }) });
 const hat = document.querySelector('.stage__hat');
 captainsHat(hat, { reduce, ptr });
 // "let me take you on a ride": the engines come up and it takes you to the cards
