@@ -35,3 +35,7 @@
 /* the jump (opening.js): while they're still in the plane, they're in front of it */
 .ride .hero.is-aboard { z-index: 9; }
 .opening__veil[data-kind="jump"] { background: #0d0e10; } [data-wait="jump"] .world::after { background: #0d0e10; }
+
+/* the name in cloud (name.js) */
+.stage__cloud { position: absolute; pointer-events: none; } .has-cloud .stage__name { visibility: hidden; }
+.hero.is-opening .stage__cloud { opacity: 0; }

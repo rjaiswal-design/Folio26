@@ -3,6 +3,7 @@
 import Lenis from 'lenis';
 import { deck, RIDE } from './deck.js';
 import { opening } from './opening.js';
+import { cloudName } from './name.js';
 import { captainsHat } from '../v6/hat.js';
 import { cabinSound } from '../v6/sound.js';
 
@@ -48,6 +49,7 @@ if (fine && !reduce) addEventListener('pointermove', (e) => {
 function frame(t) {
   lenis?.raf(t);
   flight.progress(clamp(scrollY / PIN));
+  if (cloud) { if (hero.classList.contains('is-opening') && gathered) { gathered = false; cloud.away(); } cloud.draw(last ? Math.min(.05, (t - last) / 1000) : 1 / 60, hero.style.visibility !== 'hidden'); } last = t;
   if (!reduce) {
     ptr.x += (ptr.tx - ptr.x) * 0.06; ptr.y += (ptr.ty - ptr.y) * 0.06;
     face.style.transform = hat.style.transform = `translate3d(${(ptr.x * 18).toFixed(2)}px, ${(ptr.y * 12).toFixed(2)}px, 0)`;
@@ -60,8 +62,10 @@ const seek = (p, o = {}) => { const y = PIN * p; if (lenis) lenis.scrollTo(y, { 
 const hat = document.querySelector('.stage__hat'), switcher = document.querySelector('.openings');
 // when the portrait is in place (opening.js), the name and the rest come in
 const inn = (el, frames, delay, duration) => el.animate(frames, { duration, delay, easing: 'cubic-bezier(.23, 1, .32, 1)', fill: 'backwards' });
+let cloud = null, gathered = false, last = 0;      // the name in cloud (name.js); the plain text steps in if it can't be drawn
 const landed = () => {
-  stage.querySelectorAll('.stage__name').forEach((el, i) => inn(el, [{ opacity: 0, filter: 'blur(14px)', transform: `translateX(${i ? -120 : 120}px)` }, { opacity: 1, filter: 'blur(0)', transform: 'none' }], 0, 1100));
+  gathered = true; cloud?.gather();
+  if (!cloud) stage.querySelectorAll('.stage__name').forEach((el, i) => inn(el, [{ opacity: 0, filter: 'blur(14px)', transform: `translateX(${i ? -120 : 120}px)` }, { opacity: 1, filter: 'blur(0)', transform: 'none' }], 0, 1100));
   inn(stage.querySelector('.stage__hi'), [{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], 350, 900);
   inn(hero.querySelector('.with'), [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], 550, 900);
 };
@@ -78,7 +82,8 @@ document.querySelector('.with__ride').addEventListener('click', () => {
 
 measure();
 scrollTo(0, 0);
-addEventListener('resize', () => { measure(); });
+addEventListener('resize', () => { measure(); cloud?.resize(); });
+cloudName(stage, { reduce, fine }).then((c) => { cloud = c; if (reduce || gathered) c.gather(); }).catch((e) => console.warn('V10: the name stays as text', e));
 document.fonts?.ready.then(measure);
 addEventListener('load', measure);
 start?.start(); delete document.documentElement.dataset.wait;
