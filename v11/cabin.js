@@ -6,7 +6,6 @@ const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const mix = (a, b, t) => a + (b - a) * t;
 const LENS = 1.6, GLASS = -.15, OUT = -.27, UP = .665, TOP = .29, PITCH = 2.2;      // as in V7; PITCH: from window to window
 
-const EDGE = .055;      // how much of the screen the window's rim keeps once we've leaned in
 export async function cabin(sec) {
   const THREE = await import('three');
   const { RoundedBoxGeometry } = await import('three/addons/geometries/RoundedBoxGeometry.js');
@@ -128,31 +127,25 @@ export async function cabin(sec) {
   { const body = shell(); for (const s of seats) s.g.add(new THREE.Mesh(body, s.mat)); }
   sec.append(canvas);
 
-  let W = 1, H = 1, F = 1, near = 1, far = 1, rim = 0, seen = '';
+  let W = 1, H = 1, F = 1, near = 1, far = 1, seen = '';
   return {
     canvas,
     resize(w, h) {
       [W, H] = [w, h]; F = H * LENS; cab.setPixelRatio(Math.min(devicePixelRatio, 2)); cab.setSize(W, H, false); eye.aspect = W / H; eye.updateProjectionMatrix();
-      far = (W / H < 1.35 ? Math.max(.86 / (W / H), 1.75) : 1.20) * LENS;      // back in the seat: the whole window, and some wall
+      far = (W / H < 1.35 ? Math.max(.86 / (W / H), 1.5) : 1.2) * LENS;      // back in the seat: the whole window, and some wall
       // at the glass: as far back as it can be with nothing but sky in the corners
       const clear = (d) => { const k = (d - GLASS) / F, x = W / 2 * k + .006, y = H / 2 * k + .006; return y < TOP - .02 && inside(x, y, ring(0)) < 0; };
       near = .8; while (near > .02 && !clear(near)) near -= .002;
-      // where the rim takes up EDGE of the screen: found by trying
-      const share = (back) => { const d = GLASS + (near - GLASS) * ((far - GLASS) / (near - GLASS)) ** back, k = (d - GLASS) / F; let n = 0; for (let i = 0; i < 60; i++) for (let j = 0; j < 60; j++) if (inside(((i + .5) / 60 - .5) * W * k, ((j + .5) / 60 - .5) * H * k, ring(.03)) > 0) n++; return n / 3600; };
-      let lo = 0, hi = 1; for (let i = 0; i < 16; i++) { const m = (lo + hi) / 2; if (share(m) < EDGE) lo = m; else hi = m; } rim = (lo + hi) / 2; seen = '';
+      seen = '';
     },
-    rim: () => rim, depth: (back) => far - (GLASS + (near - GLASS) * ((far - GLASS) / (near - GLASS)) ** back),      // how far forward that is from the seat
-    scale: (back) => ((far - GLASS) / (near - GLASS)) ** (1 - back),
-    bezel: () => ring(1).a * F / far,      // half as wide as the whole window is on the screen, from the seat
-    glass: () => ring(0).a * 2 * F / (far - GLASS),      // how wide the pane is on the screen, from the seat
     // back: 1 in the seat, 0 at the glass. shade: 0 down, 1 up. It returns where the things outside are
-    draw({ back, shade, x = 0, y = 0, slide = 0, lift = 0 }) {
+    draw({ back, shade, x = 0, y = 0, slide = 0 }) {
       const g0 = near - GLASS, g1 = far - GLASS, ez = GLASS + g0 * (g1 / g0) ** back, k = F / (ez - OUT);
       canvas.style.visibility = back > .002 ? 'visible' : 'hidden';
-      const now = [ez, shade, x, y, slide, lift].map((v) => v.toFixed(4)).join(); if (back > .002 && now !== seen) { seen = now;      // it holds still most of the time, so it's only drawn when something moved
-        const on = clamp((back - rim) / (1 - rim) * 1.6); pane.uniforms.on.value = on * on * (3 - 2 * on); pane.uniforms.slide.value = slide;
+      const now = [ez, shade, x, y, slide].map((v) => v.toFixed(4)).join(); if (back > .002 && now !== seen) { seen = now;      // it holds still most of the time, so it's only drawn when something moved
+        const on = clamp(back * 1.6); pane.uniforms.on.value = on * on * (3 - 2 * on); pane.uniforms.slide.value = slide;
         for (const s of seats) { const p = s.n ? 0 : shade, e = TOP - UP * (1 - p); s.sh.position.y = e; s.mat.uniforms.open.value = Math.min(1, p); s.sm.uniforms.y0.value = e; s.sm.uniforms.open.value = Math.min(1, p); }
-        eye.position.set(x, y, ez); eye.projectionMatrix.elements[9] = -lift; cab.render(world, eye);
+        eye.position.set(x, y, ez); cab.render(world, eye);
       }
       return canvas;
     },

@@ -1,55 +1,45 @@
-/* V11 · the seat by the window, and the field we land in. The cards and the intro are V9's (../v9/style.css) */
-.ride { background: #15171a; overflow: clip; }
-.outside, .cabin { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
-.outside { z-index: 1; } .fog { position: absolute; inset: 0; z-index: 2; background: #e9f0f6; visibility: hidden; pointer-events: none; } .cabin { z-index: 3; will-change: transform; } .ride .hero { z-index: 4; will-change: auto; }
+/* V11 · the window seat, V7's name out of it, and the field we land in. The cards and the intro are V9's (../v9/style.css) */
+.ride { overflow: clip; }
+.cabin { position: absolute; left: 0; top: 0; z-index: 4; width: 100%; height: 100%; pointer-events: none; }
 [data-wait] .world::after { background: #101113; }
 
-/* the name, on the wall either side of the window. They grow from the middle of the screen, as the wall does */
-.me { position: absolute; inset: 0; margin: 0; display: flex; align-items: center; pointer-events: none; color: #fff; transform-origin: 50% 50%; will-change: scale, opacity;
-  font: 500 var(--me, 4.2vw)/1 var(--sans); font-stretch: 125%; letter-spacing: -.075em; }
-.me span, .me small { opacity: 0; transition: opacity 900ms ease-out, translate 1100ms cubic-bezier(.23, 1, .32, 1); }
-.me small { position: absolute; margin-top: -3.5em; font-size: .4em; letter-spacing: -.06em; }
-.me--first { justify-content: flex-start; padding-left: var(--pad); } .me--last { justify-content: flex-end; padding-right: var(--pad); }
-.me--first > * { translate: 40px 0; } .me--last > * { translate: -40px 0; }
-.is-in .me > * { opacity: 1; translate: none; } .is-in .me--last span { transition-delay: 90ms; }
-.hero > .with { bottom: max(4.2%, 30px); transform-origin: 50% -42vh; } .with__ride { opacity: 0; transition: opacity 900ms ease-out 350ms, transform 160ms; } .is-in .with__ride { opacity: 1; }
-.hero.is-off .with__ride { pointer-events: none; }
-@media (max-aspect-ratio: 27/20) {
-  .me { font-size: min(15.5vw, 8.2vh); align-items: flex-end; justify-content: flex-start; } .me--first { padding: 0 0 calc(112px + 1.02em) var(--pad); } .me--last { padding: 0 0 112px var(--pad); }
-  .me small { margin: 0; translate: 0 -2.85em; } .is-in .me small { translate: 0 -2.85em; } .me--last > * { translate: 40px 0; } .hero > .with { bottom: 70px; justify-content: flex-start; }
-}
+/* a paler sky behind the name, so its red reads as it did in V7 */
+.air { position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0; background: linear-gradient(180deg, rgba(214, 230, 248, .62), rgba(232, 240, 251, .60)); }
 
-/* the bar is dark over the pale sky at the end */
-.top { transition: color 400ms ease; } .is-warm .top, .is-warm .top :is(a, button) { color: #3a2c1c; }
+/* all there is on the first frame, besides the window */
+.peek { all: unset; position: absolute; z-index: 5; left: 50%; bottom: max(2.2%, 14px); translate: -50% 0; padding: 8px 16px; cursor: pointer; color: #fff; font: 500 22px/1 var(--sans); opacity: 0; visibility: hidden; transition: opacity 300ms ease, visibility 0s 300ms; }
+.peek.is-in { opacity: .85; visibility: visible; transition: opacity 600ms ease; } .peek:focus-visible { outline: 2px solid #fff; border-radius: 99px; }
 
-/* ── the field ── */
-.ground { z-index: 9; display: block; pointer-events: none; overflow: hidden; will-change: auto; }
-.ground a { pointer-events: auto; }
-.ground:not(.is-there) a { visibility: hidden; }
+/* V7's hero, in V7's type (V8 had made it white) */
+.stage__hi { left: 189px; top: 415px; font: 400 50px/normal var(--sans); font-stretch: 100%; letter-spacing: -3.5px; color: var(--red); }
+.stage__name { top: 444px; font: 400 236.375px/normal var(--script); letter-spacing: -2.3638px; color: var(--red); }
+.stage__name--first { left: 135px; } .stage__name--last { left: 1055px; right: auto; }
+.stage__egg { left: 540px; top: 318px; width: 860px; height: auto; will-change: transform; }
+.hero__ride { white-space: nowrap; }
+/* it comes in once we're out of the window */
+.stage__hi, .stage__name, .stage__ring, .hero__ride { opacity: 0; transition: opacity 260ms ease, translate 260ms ease; } .stage__egg { opacity: 0; translate: 300px 60px; transition: opacity 260ms ease, translate 400ms ease-in; }
+.stage__name--first { translate: 70px 0; } .stage__name--last { translate: -70px 0; } .hero__ride { translate: 0 16px; }
+.is-out :is(.stage__hi, .stage__name, .stage__ring, .hero__ride) { opacity: 1; translate: none; transition: opacity 600ms ease-out 220ms, translate 1000ms cubic-bezier(.23, 1, .32, 1) 220ms; }
+.is-out .stage__egg { opacity: 1; translate: none; transition: opacity 250ms ease-out, translate 1100ms cubic-bezier(.23, 1, .32, 1); }
+.is-out .hero__ride { transition-delay: 480ms; } .hero:not(.is-out) .hero__ride { pointer-events: none; }
+.is-red .top, .is-red .top :is(a, button) { color: var(--red); } .is-warm .top, .is-warm .top :is(a, button) { color: #3a2c1c; }
 
-/* the lettering writes itself in: the swash is drawn, the letters come up one by one, then the comet */
-.ground__title { position: absolute; left: 50%; top: clamp(74px, 13vh, 150px); width: min(64vw, 92vh, 1240px); margin: 0; translate: -47% 0; line-height: 0; }
-.ground__word { display: block; width: 100%; overflow: visible; fill: #fff; }
-.ground__pen { fill: none; stroke: #fff; stroke-width: 34; stroke-dasharray: 1 1.1; stroke-dashoffset: 1.05; transition: stroke-dashoffset 260ms ease-in; }
-.ground__l, .ground__hi { opacity: 0; transform: translateY(26px); transition: opacity 200ms ease-in, transform 200ms ease-in; }
-.ground__hi { stroke: #fff; stroke-width: .9; }
-.ground__star { opacity: 0; transform: scale(0) rotate(-90deg); transform-origin: 966px 39px; transition: opacity 160ms ease-in, transform 160ms ease-in; }
-.is-there .ground__pen { stroke-dashoffset: 0; transition: stroke-dashoffset 1100ms cubic-bezier(.6, 0, .2, 1) 200ms; }
-.is-there .ground__pen--late { transition-duration: 700ms; transition-delay: 850ms; }
-.is-there .ground__l, .is-there .ground__hi { opacity: 1; transform: none; transition: opacity 500ms ease-out, transform 800ms cubic-bezier(.23, 1, .32, 1); transition-delay: calc(var(--i, 18) * 55ms); }
-.is-there .ground__star { opacity: 1; transform: none; transition: opacity 200ms ease-out 1350ms, transform 700ms cubic-bezier(.34, 1.56, .64, 1) 1350ms; }
-
-.ground__apps { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
-.ground__apps li { position: absolute; left: 0; top: 0; width: var(--size, 80px); height: var(--size, 80px); will-change: transform; }
-.ground__apps a { display: block; width: 100%; height: 100%; border-radius: 24%; opacity: 0; transform: scale(.3); filter: drop-shadow(0 10px 16px rgba(16, 52, 92, .28)); transition: opacity 180ms ease-in, transform 180ms ease-in; }
-.ground__apps svg { display: block; width: 100%; height: 100%; }
-.is-there .ground__apps a { opacity: 1; transform: none; transition: opacity 250ms ease-out, transform 650ms cubic-bezier(.34, 1.56, .64, 1); }
-.is-there .ground__apps li:nth-child(1) a { transition-delay: 500ms; } .is-there .ground__apps li:nth-child(2) a { transition-delay: 620ms; } .is-there .ground__apps li:nth-child(3) a { transition-delay: 740ms; }
-@media (hover: hover) and (pointer: fine) { .is-there .ground__apps a:hover { transform: scale(1.12); transition-delay: 0ms; transition-duration: 250ms; } }
-.is-there .ground__apps a:active { transform: scale(.94); transition-delay: 0ms; transition-duration: 120ms; }
-.ground__apps a:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
-.ground .foot__base { opacity: 0; transition: opacity 200ms; text-shadow: 0 1px 10px rgba(10, 50, 60, .55); } .ground.is-there .foot__base { opacity: 1; transition: opacity 700ms ease-out 900ms; }
+/* ── the landing ── */
+.field { position: absolute; inset: 0; z-index: 6; overflow: hidden; visibility: hidden; pointer-events: none; }
+.field__sky { position: absolute; inset: 0; opacity: 0; background: #f2e0b4; }
+.field__land { position: absolute; top: 0; left: -130%; width: 260%; height: 101.5%; will-change: transform; background: url("assets/grass.webp") calc(var(--x) - var(--w)) 0 / calc(var(--w) * 2) 100% repeat-x; -webkit-mask: linear-gradient(transparent, #000 7%); mask: linear-gradient(transparent, #000 7%); }
+.field__land img { position: absolute; left: var(--x); top: 0; width: var(--w); height: 100%; }
+.ground { position: absolute; inset: 0; z-index: 9; display: block; padding: 0; pointer-events: none; overflow: hidden; background: none; } .ground:not(.is-there) a { visibility: hidden; } .ground a { pointer-events: auto; }
+.ground__title { position: absolute; left: 0; right: 0; top: 17%; margin: 0; text-align: center; color: #fff; white-space: nowrap; font: 500 min(13vw, 25vh)/1.1 var(--sans); font-stretch: 125%; letter-spacing: -.075em; }
+.ground__apps { position: absolute; left: 0; right: 0; top: calc(17% + min(13vw, 25vh) * 1.1 + 3vh); display: flex; justify-content: center; gap: 16px; margin: 0; padding: 0; list-style: none; }
+.ground__apps li { width: clamp(46px, 4vw, 64px); aspect-ratio: 1; } .ground__apps a { display: block; transition: transform 200ms ease; } .ground__apps svg { display: block; width: 100%; height: 100%; }
+@media (hover: hover) and (pointer: fine) { .ground__apps a:hover { transform: translateY(-4px); } } .ground__apps a:active { transform: scale(.95); } .ground__apps a:focus-visible { outline: 3px solid #fff; outline-offset: 4px; border-radius: 24%; }
 .ground .foot__base { position: absolute; left: 0; right: 0; bottom: 0; }
-@media (max-width: 760px) { .ground__title { top: 112px; width: 90vw; translate: -49.500% 0; } @media (prefers-reduced-motion: reduce) { .ground *, .ground.is-there * { transition: none !important; } }
-@media (prefers-reduced-motion: reduce) { .me *, .with__ride { transition: none !important; } }
-@media (max-width: 760px) { .ground .foot__base { flex-direction: row; justify-content: space-between; gap: 8px; padding: 0 var(--pad) 66px; font-size: 9.6px; white-space: nowrap; } .ground__title { top: 118px; } }
+.ground > * { opacity: 0; transition: opacity 180ms ease; } .ground.is-there > * { opacity: 1; transition: opacity 500ms ease-out; } .ground.is-there > .ground__apps { transition-delay: 120ms; } .ground.is-there > .foot__base { transition-delay: 220ms; }
+
+@media (max-width: 760px) {
+  .ride .hero__ride { bottom: 31%; } .peek { bottom: 11%; }
+  .ground__title { font-size: 19vw; } .ground__apps { top: calc(17% + 19vw * 1.1 + 3vh); }
+  .ground .foot__base { flex-direction: row; justify-content: space-between; gap: 8px; padding: 0 var(--pad) 66px; font-size: 9.6px; white-space: nowrap; }
+}
+@media (prefers-reduced-motion: reduce) { .hero *, .ground > * { transition: none !important; } }

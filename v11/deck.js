@@ -1,27 +1,29 @@
-// V11 · the story the scroll plays, in screens of scroll (s):
+// V11 · the story the scroll plays. First the window, in screens of scroll from the top (r):
 //
-//   0    in the seat by the window. Outside, Saksham goes by on a fried egg (outside.js). The name is on the wall
-//   0–1  leaning in, until only the window's rim is left round the edge of the screen (cabin.js); it stays, and the clouds keep going by
-//   .95  the loader, which moves on by itself; 2.3 the intro lights up letter by letter
+//   0    in the seat: only the window, with sky in it
+//   0–1  leaning in and out through it (cabin.js), until nothing of it is left
+//   .85  out there is Saksham: V7's name, and the egg. They come in by themselves
+//
+//   then the rest, in screens of scroll after that (s = r - OUT):
+//   .3   the loader, which moves on by itself; 2.3 the intro lights up letter by letter
 //   3.3  the words dim, and one at a time each company's icon puffs up and lets a card out, onto a pile
 //   4.5  the cards flap out into a row, which runs sideways with the scroll (or drag, swipe, arrows)
-//   6.5  we go down: through the cloud, over a field, wheels on the grass, slower and slower, and out through the window to
-//        somebody at a desk, and "Let's talk"
+//   6.5  one more scroll and we land: forwards and down at once, onto the field, in LAND seconds
 //
-//   The scroll only starts the pile and the row; they then play at their own pace, so stopping never leaves a card
-//   halfway. Scrolling back plays them backwards.
+//   The scroll only starts the pile, the row and the landing; they then play at their own pace, so stopping never leaves
+//   anything halfway. Scrolling back plays them backwards.
 import { sheetView } from '../v7/sheet.js';
-import { outside, EYE } from './outside.js';
+import { clouds } from '../v9/clouds.js';
 import { cabin } from './cabin.js';
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const mix = (a, b, t) => a + (b - a) * t;
-const smooth = (t) => t * t * (3 - 2 * t), soft = smooth, ease = (t) => (t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2), span = (t, a, b) => clamp((t - a) / (b - a));
+const smooth = (t) => t * t * (3 - 2 * t), ease = (t) => (t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2), span = (t, a, b) => clamp((t - a) / (b - a));
 const glide = (t) => t * t * t * (t * (t * 6 - 15) + 10);
 
-const SCREENS = 11.6, at = (s) => s / SCREENS;
-const PILE = 3.3, NEXT = .24, FAN = 4.1, DEAL = 4.5, ROW = 5.2, PAN = 1.3, DROP = ROW + PAN;      // when each part starts, and how long the row takes to go by
-export const RIDE = { screens: SCREENS, first: at(ROW), intro: at(2.36) };
+const OUT = 1.7, SCREENS = OUT + 6.5 + .5, at = (s) => (s + OUT) / SCREENS;
+const PILE = 3.3, NEXT = .24, FAN = 4.1, DEAL = 4.5, ROW = 5.2, PAN = 1.3, DROP = ROW + PAN, LAND = 1.5;      // when each part starts, and how long the row takes to go by
+export const RIDE = { screens: SCREENS, first: at(ROW), intro: at(2.36), hello: 1.25 / SCREENS };
 // how the pile lies, from the top: a turn, and a nudge as a share of a card. BORN: the order on the pile, bottom first.
 // NIFT has no icon in the sentence: it's under the first card, and shows when the pile fans
 const LIE = [[4, .02, 0], [-6, -.07, .02], [11, .10, .01], [-13, -.13, .03]], BORN = [1, 2, 3, 0], SMALL = .6;
@@ -32,14 +34,14 @@ const track = (P) => {
   return (x) => { if (x <= P[0][0]) return P[0][1]; if (x >= P[n - 1][0]) return P[n - 1][1]; let i = 0; while (x > P[i + 1][0]) i++; const h = P[i + 1][0] - P[i][0], t = (x - P[i][0]) / h, t2 = t * t, t3 = t2 * t; return (2 * t3 - 3 * t2 + 1) * P[i][1] + (t3 - 2 * t2 + t) * h * M[i] + (3 * t2 - 2 * t3) * P[i + 1][1] + (t3 - t2) * h * M[i + 1]; };
 };
 // in screen heights: where the hero, "worked with" and the text are, and how much blue lies over the clouds
-const WITH = track([[at(.5), .66], [at(1.02), 0], [at(1.5), -.05], [at(2.2), -.80]]);
-const TINT = track([[0, 0], [at(.3), 0], [at(1.1), .42], [at(2.2), .74], [at(DEAL), .74], [at(DEAL + 1), .45], [at(DROP), .45], [at(DROP + .45), 0], [1, 0]]);
+const HERO = track([[at(.12), 0], [at(1.2), -1.35]]), WITH = track([[at(.3), .66], [at(.95), 0], [at(1.45), -.05], [at(2.2), -.80]]);
+const TINT = track([[at(.2), 0], [at(1), .5], [at(1.45), .62], [at(2.2), 1], [at(DEAL), 1], [at(DEAL + 1), .8], [1, .8]]);
 const TEXT = track([[at(1.39), .80], [at(2.28), 0], [1, 0]]), LIT = [at(2.28), at(3.35)];
 
 const px = (v) => v.toFixed(2);
 export function deck({ reduce, fine, sound, next, seek }) {
   const sec = document.querySelector('.ride'), hero = sec.querySelector('.hero'), box = sec.querySelector('.deck'), head = sec.querySelector('.deck__head'), end = sec.querySelector('.foot');
-  const blue = sec.querySelector('.story__blue'), text = sec.querySelector('.story'), worked = sec.querySelector('.with--fold'), letters = [];
+  const blue = sec.querySelector('.story__blue'), text = sec.querySelector('.story'), worked = sec.querySelector('.with--fold'), letters = [], egg = hero.querySelector('.stage__egg'), field = sec.querySelector('.field'), land = field.querySelector('.field__land'), dusk = field.querySelector('.field__sky');
   const marks = []; let puffy = null;
   {   // each letter on its own, kept together in words; screen readers get the sentence. A company (<b>) also gets
       // its puffy icon in front of it (puffs.js)
@@ -66,7 +68,7 @@ export function deck({ reduce, fine, sound, next, seek }) {
   };
   if (reduce) { showNames(1, .5); names.forEach((el) => { el.style.opacity = 1; }); } else showNames(0, 0);
   function loader(dt, moved, up) {
-    const s = P * SCREENS; load.idle = moved ? 0 : load.idle + dt; load.far = Math.max(load.far, s);
+    const s = S(); load.idle = moved ? 0 : load.idle + dt; load.far = Math.max(load.far, s);
     if (s < .1) { load.t = 0; load.ready = true; load.far = 0; }
     if (s > 1.6 || s < load.far - .2) load.ready = false;
     if (up < .3 && up > -.4) load.t = Math.min(FULL + .3, load.t + dt);
@@ -99,7 +101,7 @@ export function deck({ reduce, fine, sound, next, seek }) {
     play.deal = go(play.deal, s > DEAL && play.fan > .5, 1, DEALT);
   }
 
-  let tall = false, LIFT = 0, W = 1, H = 1, P = 0, world = null, seat = null;
+  let W = 1, H = 1, P = 0, seat = null, air = null; const S = () => P * SCREENS - OUT;
   const row = { w: 1, h: 1, gap: 1, x: 0, y: 0, run: 0, pan: 0 };
   function layout() {
     W = sec.clientWidth; H = sec.clientHeight; from = null;
@@ -116,13 +118,13 @@ export function deck({ reduce, fine, sound, next, seek }) {
     box.style.setProperty('--cw', `${row.w}px`);      // the words are sized to the card
     for (const c of cards) { c.el.style.width = `${row.w}px`; c.turn.style.height = `${row.h}px`; }
     Object.assign(head.style, { left: `${row.x - row.w / 2}px`, right: `${more ? pad : row.x - row.w / 2}px`, top: `${row.y - row.h / 2}px` });
-    world?.resize(W, H); seat?.resize(W, H);
-    // the name fits between the window and the edge of the screen; upright screens have it underneath, and the window higher up
-    tall = W / H < 1.35; LIFT = tall ? clamp(.79 - (seat?.bezel() ?? 0) * 2.62 / H, .05, .3) : .055; if (seat) hero.style.setProperty('--me', `${px(clamp((W / 2 - seat.bezel() - parseFloat(getComputedStyle(hero.querySelector('.me')).paddingLeft) - 26) / 4.9, 24, H * .13))}px`);
+    seat?.resize(W, H); air?.resize(W, H);
+    // the field is as tall as the screen, with the desk in the middle of it, and grass on either side
+    const w = H * 1122 / 1610, x = W / 2 - w * .515; land.style.setProperty('--w', `${px(w)}px`); land.style.setProperty('--x', `${px(x + W * 1.3)}px`);
   }
 
   /* ───────── the row: drag, swipe, sideways wheel, arrows. All of them just move the scroll ───────── */
-  const settled = () => play.deal >= (reduce ? 1 : DEALT) && P * SCREENS > ROW - .15 && P * SCREENS < DROP + .15;
+  const settled = () => play.deal >= (reduce ? 1 : DEALT) && S() > ROW - .15 && S() < DROP + .15;
   const pOf = (pan) => at(ROW + PAN * clamp(pan)), step = () => (row.w + row.gap) / Math.max(1, row.run);
   const stops = () => { return [...cards.map((c, i) => i * step()).filter((v) => v < .98), 1]; };      // each card at the left edge, then the last ones
   const stop = (pan) => stops().reduce((a, b) => (Math.abs(b - pan) < Math.abs(a - pan) ? b : a));
@@ -168,7 +170,7 @@ export function deck({ reduce, fine, sound, next, seek }) {
     const dt = last ? Math.min(.05, (t - last) / 1000) : 1 / 60; last = t; if (!reduce) clock += dt;
     ptr.x += (ptr.tx - ptr.x) * .06; ptr.y += (ptr.ty - ptr.y) * .06;
     speed = mix(speed, clamp(Math.abs(P - p0) / dt * 3.2), .06); const moved = Math.abs(P - p0) > 2e-6; p0 = P;
-    const s = P * SCREENS; beat ^= 1; advance(dt, s);      // once the cards are out, half the icons are redrawn each frame
+    const s = S(); beat ^= 1; advance(dt, s);      // once the cards are out, half the icons are redrawn each frame
 
     const ty = TEXT(P);
     blue.style.opacity = TINT(P).toFixed(3);
@@ -221,52 +223,56 @@ export function deck({ reduce, fine, sound, next, seek }) {
     box.classList.toggle('is-ready', settled());
     sound.follow(.55, speed, 0);
     bar();
-    flight(dt, s, !!world && !!seat);
+    flight(dt, s);
   }
-  /* ───────── the plane: the seat, leaning in, the flight, and the landing ───────── */
-  const veil = document.createElement('div'); veil.className = 'fog'; sec.append(veil);
-  const apps = [...end.querySelectorAll('.ground__apps li')], me = [...hero.querySelectorAll('.me, .with')];
-  // each app: across and up from the top of the computer, in metres of the field, how big, and its tilt
-  const APPS = [[-1.55, .50, .52, -12], [.35, .78, .60, 8], [1.75, .22, .46, 13]];
-  let there = false, up = 0, jolt = 0, wasDown = false, wasRun = 0, lean = 0;
-  function flight(dt, s, ready) {
-    if (ready) up = Math.min(9, up + dt * (s > .05 ? 3 : 1)); const shade = reduce ? 1 : ease(span(up, .45, 1.75));
-    if (up > 1.3 && !hero.classList.contains('is-in')) hero.classList.add('is-in');
-    const u = clamp((s - DROP) / (SCREENS - DROP)), rise = smooth(clamp(u / .11)), into = ease(span(s, .02, 1.0)), out = ease(span(u, .80, .955));
-    // the names are on the wall either side of the window, so they go by as we lean in
-    const rim = seat?.rim() ?? .3, back = mix(mix(1, rim, into), 0, out), k = seat ? seat.scale(back) : 1; hero.style.visibility = into < .6 ? 'visible' : 'hidden';
-    for (const el of me) { el.style.scale = into && into < .6 ? k.toFixed(4) : ''; el.style.opacity = into ? (1 - smooth(span(into, .02, .30))).toFixed(3) : ''; }
-    hero.classList.toggle('is-off', into > .15);
-    // the cards stay up there while we go down
-    if (!reduce) { box.style.translate = u ? `0 ${px(-rise * rise * H * 1.25)}px` : ''; if (u > .12) box.style.visibility = 'hidden'; } else if (u > .03) box.style.visibility = 'hidden';
-    const fog = smooth(span(u, .05, .13)) * (1 - smooth(span(u, .16, .27))); veil.style.opacity = fog.toFixed(3); veil.style.visibility = fog > .002 ? 'visible' : 'hidden';
-    const down = u > .145, L = span(u, .145, .87), air = span(L, 0, .56), height = EYE + 2.3 * (1 - out) + 46 * (1 - air) ** 1.8, run = 900 * (1 - L) ** 2.35, speed = reduce ? 0 : 34 * (1 - span(L, .1, .74)) ** 1.2;
-    // the wheels: a thump, then the rumble of rolling, and it settles
-    if (down && wasDown && !reduce && air === 1 && L < .7 && !flight.hit) { flight.hit = true; jolt = 1; } if (air < .97) flight.hit = false; jolt *= Math.exp(-dt * 3.2);
-    const roll = reduce ? 0 : (air === 1 ? Math.min(1, Math.abs(run - wasRun) / Math.max(dt, .004) / 60 + speed / 34) * (1 - out) : 0), bump = Math.sin(clock * 27) * jolt * .10 + (Math.sin(clock * 41) + Math.sin(clock * 29.3)) * .010 * roll; wasDown = down; wasRun = run;
-    let at = null; const calm = reduce ? 0 : 1 - out;
-    if (seat) {
-      const c = seat.draw({ back, lift: LIFT * (1 - into), shade: shade * (1 + .12 * smooth(span(into, .1, .9))), x: ptr.x * .03 * (1 - into) * calm, y: -ptr.y * .02 * (1 - into) * calm, slide: ptr.x * .03 * calm }), w = clamp((into - .5) * 2) * calm;
-      c.style.transform = calm ? `translate(${px((Math.sin(clock * .73) * 3 + ptr.x * -5) * w)}px, ${px((Math.sin(clock * 1.07) * 3 + ptr.y * -4) * w + bump * H * .35)}px) scale(${(1 + .014 * w).toFixed(4)})` : 'none'; const dim = 1 - .34 * w * (1 - span(u, .06, .14)); c.style.filter = w > 0 ? `brightness(${dim.toFixed(2)})${into > .9 && out < .02 ? ' blur(2px)' : ''}` : '';
-    }
-    lean = seat ? seat.depth(back) : 0;
-    if (world) at = world.draw({ dt: reduce ? 0 : dt, lift: LIFT * (1 - into), clock, ptr, near: lean * (down ? .6 : 1), away: reduce ? (s > .8 ? 1 : 0) : span(s, .42, 1.25), sink: 95 * span(u, 0, .16) ** 1.5, landed: down ? soft(span(L, .2, .55)) : -1, height, run, speed, rush: speedy(dt), out, bump });
-    document.documentElement.classList.toggle('is-warm', u > .09);
-    const now = !!at && u > .925; if (now !== there) { there = now; end.classList.toggle('is-there', there); } end.style.visibility = at && u > .7 ? 'visible' : 'hidden';
-    if (at && u > .7) apps.forEach((li, i) => { const [x, y, z, r] = APPS[i], b = clock * (.8 + i * .13) + i * 2; const size = clamp(z * at.k, 44, 92), edge = size * .6 + 14; li.style.setProperty('--size', `${px(size)}px`); const m = Math.min(Math.max(at.k, 58), (W / 2 - 52) / 1.62); li.style.transform = `translate(${px(clamp(at.x + x * m + ptr.x * (5 + i * 4), edge, W - edge))}px, ${px(at.y - y * m - 26 + Math.sin(b) * 5)}px) translate(-50%, -50%) rotate(${(r + Math.sin(b * .8) * 4).toFixed(2)}deg)`; });
+  /* ───────── the window, what's outside it, and the landing ───────── */
+  const peek = sec.querySelector('.peek'), sky = document.createElement('div'); sky.className = 'air'; sec.prepend(sky);
+  let up = 0, landing = 0, there = false;
+  function flight(dt, s) {
+    const r = s + OUT, root = document.documentElement.classList;
+    if (seat) up = Math.min(9, up + dt * (r > .05 ? 3 : 1)); const shade = reduce ? 1 : ease(span(up, .35, 1.5)), lean = ease(span(r, .02, 1));
+    if (seat) seat.draw({ back: 1 - lean, shade: shade * (1 + .12 * smooth(span(lean, .1, .7))), x: ptr.x * .03 * (1 - lean), y: -ptr.y * .02 * (1 - lean), slide: ptr.x * .03 });
+    peek.classList.toggle('is-in', up > 1.6 && r < .06);
+    // Saksham, only once we're out
+    const out = r > .84, hy = HERO(P), early = r > .5 && hy > -1.34; hero.classList.toggle('is-out', out); hero.style.visibility = early ? 'visible' : 'hidden'; if (early) hero.style.transform = `translateY(${px(hy * H * 1.06)}px)`;
+    if (early) egg.style.transform = `translate(${px(ptr.x * 16)}px, ${px(ptr.y * 10 + (reduce ? 0 : Math.sin(clock * .9) * 9))}px) rotate(${(reduce ? 0 : Math.sin(clock * .6) * .8).toFixed(2)}deg)`;
+    sky.style.opacity = (smooth(span(r, .55, 1)) * (1 - smooth(span(s, .15, 1)))).toFixed(3); if (landing < 1) air?.render(dt, clock, ptr);
+    root.toggle('is-red', out && s < .62); root.toggle('is-warm', landing > .3);
+
+    // the landing: forwards the whole way, down for the first part of it, so it touches down and then rolls out
+    landing = clamp(landing + (s > DROP + .1 ? dt : -dt) / (reduce ? .001 : LAND));
+    const t = landing, along = 1 - (1 - t) ** 3, fell = smooth(span(t, 0, .72)), touch = t > .72 && !reduce ? Math.sin((t - .72) / .28 * Math.PI * 2) * Math.exp(-(t - .72) * 14) * H * .012 : 0;
+    field.style.visibility = t ? 'visible' : 'hidden';
+    if (t) { land.style.transform = `translate3d(${px((1 - along) * W * 1.05)}px, ${px((1 - fell) * H + touch)}px, 0)`; dusk.style.opacity = smooth(span(t, .12, .6)).toFixed(3); }
+    box.style.translate = t ? `${px(-along * W * .8)}px ${px(-fell * H * 1.2)}px` : ''; if (fell > .97) box.style.visibility = 'hidden';
+    const now = t > .82; if (now !== there) { there = now; end.classList.toggle('is-there', now); } end.style.visibility = t > .5 ? 'visible' : 'hidden';
   }
-  let quick = 0; const speedy = () => { quick = mix(quick, clamp(speed * .5), .08); return quick; };
-  // the button, until we start to fall
+  // the button, until we land
   function bar() {
-    document.documentElement.classList.toggle('is-under', P > at(.58) && P * SCREENS < DROP + .1);
+    document.documentElement.classList.toggle('is-under', P > at(.4) && S() < DROP + .1);
   }
   new IntersectionObserver(([e]) => {
     if (e.isIntersecting && !on) { on = true; last = 0; requestAnimationFrame(tick); } else if (!e.isIntersecting) { on = false; bar(); }
   }, { rootMargin: '30% 0px' }).observe(sec);
 
   layout(); addEventListener('resize', layout); document.fonts?.ready.then(() => { from = null; });
-  // the view first, then the window in front of it; the cover (index.html) lifts when both are there
+  // the cover (index.html) lifts when the window is there
   const lift = () => { delete document.documentElement.dataset.wait; };
-  Promise.all([outside(sec).then(async (o) => { o.resize(W, H); await o.warm(); return o; }), cabin(sec)]).then(([o, c]) => { world = o; seat = c; layout(); last = 0; requestAnimationFrame(() => requestAnimationFrame(lift)); }).catch((e) => { console.warn('V11: no 3D here', e); hero.classList.add('is-in'); lift(); });
+  Promise.all([cabin(sec), running(sec).then((a) => { air = a; layout(); }).catch((e) => console.warn('V11: no clouds', e))]).then(([c]) => { seat = c; layout(); last = 0; requestAnimationFrame(() => requestAnimationFrame(lift)); }).catch((e) => { console.warn('V11: no window', e); up = 9; lift(); });
   return { progress(p) { P = p; } };
+}
+
+/* ───────── the running clouds (V8's) ───────── */
+async function running(sec) {
+  const THREE = await import('three'), canvas = document.createElement('canvas'); canvas.className = 'ride__sky'; canvas.setAttribute('aria-hidden', 'true'); sec.prepend(canvas);
+  const out = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false }), air = clouds(THREE, out), U = air.U;
+  let W = 1, H = 1, scale = .5, slow = .01;
+  const fit = () => { out.setPixelRatio(scale * Math.min(devicePixelRatio, 2)); out.setSize(W, Math.round(H * 1.5), false); };
+  return {
+    resize(w, h) { [W, H] = [w, h]; canvas.style.width = `${W}px`; canvas.style.height = `${H * 1.5}px`; fit(); U.res.value.set(W, H * 1.5); U.mid.value.set(W / 2, H * .72); U.unit.value = H * .8; air.draw(); },
+    render(dt, clock, ptr) {
+      slow = mix(slow, dt, .05); if (slow > .026 && scale > .22) { scale -= .07; slow = .012; fit(); }
+      U.T.value = clock * 1.3; U.look.value.set(ptr.x, -ptr.y); U.bank.value = Math.sin(clock * .23) * .014; air.draw();
+    },
+  };
 }
