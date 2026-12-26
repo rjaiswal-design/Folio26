@@ -101,14 +101,14 @@ export function deck({ reduce, fine, sound, next, seek }) {
   function layout() {
     W = sec.clientWidth; H = sec.clientHeight; from = null;
     const small = W < 761, pad = small ? 22 : W * .067;
-    // the cards take most of the height between the bar + heading and the words + button (sizes as in style.css)
-    const top = small ? 126 : clamp(W * .022, 16, 42) + 36 + clamp(W * .03, 40, 52) + clamp(H * .02, 12, 22);
+    // the cards take most of the height between the bar + arrows and the words + button (sizes as in style.css)
+    const arrows = 40 + clamp(H * .02, 12, 22), top = small ? 126 : clamp(W * .022, 16, 42) + 36 + arrows;
     const foot = small ? 180 : clamp(H * .02, 12, 20) + clamp(W * .02, 19, 36) + clamp(W * .0115, 13.5, 19) * 1.95 + clamp(H * .036, 18, 40) + clamp(W * .0092, 12, 17) * 2.7 + 16;
     const shape = small ? .7 : .8;
     row.h = Math.min((H - top - foot) * (small ? .92 : .86), (small ? W * .8 : W * .34) / shape); row.w = row.h * shape; row.gap = small ? 14 : W * .02;
     const all = cards.length * row.w + (cards.length - 1) * row.gap;
     row.run = Math.max(0, all + pad * 2 - W); row.x = (row.run ? pad : (W - all) / 2) + row.w / 2;
-    row.y = top + (H - top - foot) / 2; if (small) row.y = Math.max(top + row.h / 2, H * .43);
+    row.y = top + (H - top - foot) / 2 - (row.run ? 0 : arrows / 2); if (small) row.y = Math.max(top + row.h / 2, H * .43);
     box.style.setProperty('--cw', `${row.w}px`);      // the words are sized to the card
     for (const c of cards) { c.el.style.width = `${row.w}px`; c.turn.style.height = `${row.h}px`; }
     Object.assign(head.style, { left: `${row.x - row.w / 2}px`, right: `${row.run ? pad : row.x - row.w / 2}px`, top: `${row.y - row.h / 2}px` });

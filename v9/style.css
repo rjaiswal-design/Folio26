@@ -32,8 +32,7 @@
 .card__soon { grid-area: 1 / 2; font: 600 clamp(13px, calc(var(--cw) * .034), 18px)/1.2 var(--sans); white-space: nowrap; font-stretch: 118%; letter-spacing: -.02em; color: #fff; opacity: .7; }
 .card__words a:focus-visible, .deck__nav button:focus-visible { outline: 2px solid #fff; outline-offset: 4px; border-radius: 6px; }
 
-.deck__head { position: absolute; display: flex; justify-content: space-between; align-items: center; translate: 0 calc(-100% - clamp(12px, 2vh, 22px)); opacity: 0; color: #fff; }
-.deck__head h2 { margin: 0; font: 500 clamp(24px, 3vw, 52px)/1 var(--sans); font-stretch: 125%; letter-spacing: -.07em; }
+.deck__head { position: absolute; display: flex; justify-content: flex-end; align-items: center; translate: 0 calc(-100% - clamp(12px, 2vh, 22px)); opacity: 0; color: #fff; }
 .deck__nav { display: flex; gap: 6px; } .is-still .deck__nav { display: none; }
 .deck__nav button { all: unset; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #fff; color: #1f3f77; font: 500 17px/1 var(--sans); cursor: pointer; transition: opacity 200ms, transform 200ms var(--ease-out); }
 .deck__nav button:active { transform: scale(.94); } .deck__nav button:disabled { opacity: .35; cursor: default; }
