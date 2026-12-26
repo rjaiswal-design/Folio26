@@ -40,7 +40,7 @@ const FEET = track([[at(.1), 30000], [at(1), 15000], [at(PILE), 15000], [at(DEAL
 const STOPS = [[0, 'Hello'], [at(1.62), 'About me'], [at(ROW), 'The work'], [1, 'Let’s talk']];
 
 const px = (v) => v.toFixed(2);
-export function deck({ reduce, fine, sound, seek }) {
+export function deck({ reduce, fine, seek }) {
   const sec = document.querySelector('.ride'), hero = sec.querySelector('.hero'), box = sec.querySelector('.deck'), head = sec.querySelector('.deck__head'), end = sec.querySelector('.foot');
   const blue = sec.querySelector('.story__blue'), text = sec.querySelector('.story'), letters = [], egg = hero.querySelector('.stage__egg'), field = sec.querySelector('.field'), land = field.querySelector('.field__land');
   const marks = []; let puffy = null;
@@ -204,7 +204,6 @@ export function deck({ reduce, fine, sound, seek }) {
       nav[0].disabled = row.pan < .01; nav[1].disabled = row.pan > .99;
     }
     box.classList.toggle('is-ready', settled());
-    sound.follow(.55, speed, 0);
     bar();
     flight(dt, s);
   }

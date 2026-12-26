@@ -10,9 +10,7 @@
 .stage__egg { left: 540px; top: 318px; width: 860px; height: auto; will-change: transform; }
 .ride .hero__ride { white-space: nowrap; color: #fff; font-stretch: 125%; letter-spacing: -.06em; }
 /* on the way up there's only the egg. The words slide out from it once it's up there */
-.top { transition: opacity 500ms ease-out; text-shadow: 0 0 10px rgba(16, 62, 140, .55), 0 0 3px rgba(16, 62, 140, .35); }      /* (it has to read over the clouds that go past) */
 .stage__hi, .stage__name, .stage__ring, .hero__ride { transition: opacity 600ms ease-out 120ms, translate 900ms cubic-bezier(.23, 1, .32, 1) 120ms; } .hero__ride { transition-delay: 320ms; }
-:is([data-wait], .is-climbing) .top:not(:focus-within) { opacity: 0; pointer-events: none; transition-duration: 220ms; }
 :is([data-wait], .is-climbing) :is(.stage__hi, .stage__name, .stage__ring, .hero__ride) { opacity: 0; transition-duration: 0s; transition-delay: 0s; } .is-climbing .hero__ride { pointer-events: none; }
 :is([data-wait], .is-climbing) .stage__name--first { translate: 90px 0; } :is([data-wait], .is-climbing) .stage__name--last { translate: -90px 0; } :is([data-wait], .is-climbing) :is(.stage__hi, .hero__ride) { translate: 0 18px; }
 
@@ -95,7 +93,7 @@
 /* the resume: a page on a grey desk, under a ruler */
 .xp--doc { width: min(780px, 100% - 28px); height: min(680px, 76%); margin-left: calc(min(780px, 100% - 28px) / -2); }
 .xp.is-full { left: 0; top: 0; width: 100%; height: 100%; margin: 0; transform: none; border-width: 0 3px 3px; border-radius: 0; } .is-full .xp__bar { border-radius: 0; cursor: default; }
-:root:has(.xp.is-full:not([hidden])) :is(.top, .alt) { visibility: hidden; }
+:root:has(.xp.is-full:not([hidden])) .alt { visibility: hidden; }
 .xp__zoom { display: flex; align-items: center; gap: 2px; } .xp__size { width: 44px; text-align: center; color: #1a1a1a; }
 .xp .xp__tool { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 28px; height: 28px; padding: 0 8px; border: 1px solid transparent; border-radius: 3px; background: none; color: #1a1a1a; text-decoration: none; } .xp__tool svg { width: 16px; height: 16px; } .xp__tool:disabled { opacity: .4; cursor: default; } .xp__tool:active:not(:disabled) { background: #dcd8c4; } .xp__tool:focus-visible { outline: 2px solid #ffb700; }
 @media (hover: hover) and (pointer: fine) { .xp__tool:not(:disabled):hover { border-color: #b8b49c; background: #f7f5ec; } }
@@ -110,4 +108,4 @@
 /* a balloon with something to say (tips.js) */
 .tip { --tail: 24px; white-space: pre-line; position: fixed; z-index: 30; left: 0; top: 0; width: max-content; max-width: min(270px, 100vw - 20px); padding: 8px 12px 9px; border: 1px solid #1a1a1a; border-radius: 7px; background: #ffffe1; color: #111; font: 13px/1.35 Tahoma, "Trebuchet MS", sans-serif; pointer-events: none; visibility: hidden; opacity: 0; scale: .94; transform-origin: 26px 100%; filter: drop-shadow(2px 3px 3px rgba(10, 30, 60, .35)); transition: opacity 120ms ease, scale 160ms cubic-bezier(.23, 1, .32, 1), visibility 0s 120ms; }
 .tip.is-on { visibility: visible; opacity: 1; scale: 1; transition-delay: 0s; } .tip::before, .tip::after { content: ""; position: absolute; left: var(--tail); top: 100%; border: solid transparent; border-width: 12px 12px 0 0; border-top-color: #1a1a1a; } .tip::after { left: calc(var(--tail) + 1px); margin-top: -1px; border-width: 10px 10px 0 0; border-top-color: #ffffe1; }
-@media (prefers-reduced-motion: reduce) { .tip { transition: none; } .top, .hero *, .ground > * { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .tip { transition: none; } .hero *, .ground > * { transition: none !important; } }

@@ -5,7 +5,7 @@ const ease = (t) => (t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
 /* ───────── opened: the phone you flew in to becomes the top of the case study ───────── */
 export function sheetView({ reduce, aside = '.pane, .ride__phone' }) {
   const view = document.querySelector('.view'), sheet = view.querySelector('.view__sheet'), scroller = view.querySelector('.view__scroll');
-  const slot = view.querySelector('.land__slot'), cs = view.querySelector('.cs'), world = document.querySelector('.world'), top = document.querySelector('.top');
+  const slot = view.querySelector('.land__slot'), cs = view.querySelector('.cs'), world = document.querySelector('.world'), top = document.querySelector('.top') ?? document.createElement('div');      // (V12 has no menu)
   const words = document.querySelectorAll(aside);   // what steps aside
   const fly = document.createElement('div'); fly.className = 'view__fly'; fly.setAttribute('aria-hidden', 'true'); view.insertBefore(fly, sheet);
   const OUT = 'cubic-bezier(.23, 1, .32, 1)', DUR = 1050;
