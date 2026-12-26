@@ -43,7 +43,7 @@ function frame(t) {
 
 const sound = cabinSound(document.querySelector('.top__sound'));
 const seek = (p, o = {}) => { const y = PIN * p; if (lenis) lenis.scrollTo(y, { duration: .9, ...o }); else scrollTo(0, y); };
-const flight = deck({ reduce, seek, fine, sound, next: () => lenis?.scrollTo(PIN * RIDE.intro, { duration: 1.9, easing: (t) => (t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2) }) });
+const flight = deck({ reduce, seek, fine, sound, next: () => lenis?.scrollTo(PIN * RIDE.intro, { duration: .95, easing: (t) => (t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2) }) });
 // "hop on": the engines come up and it takes you to the cards
 document.querySelector('.hero__ride').addEventListener('click', () => {
   sound.start();
