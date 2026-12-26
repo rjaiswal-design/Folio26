@@ -2,6 +2,7 @@
 // still while the scroll plays the hero, the loader, the intro and the deck of cards (deck.js); then it climbs to the footer.
 import Lenis from 'lenis';
 import { deck, RIDE } from './deck.js';
+import { foot } from './foot.js';
 import { captainsHat } from '../v6/hat.js';
 import { cabinSound } from '../v6/sound.js';
 
@@ -23,10 +24,6 @@ depth('.band i:nth-child(2)', 0.35);
 depth('.band i:nth-child(3)', 1.4);    // the near cloud: sweeps past in front
 depth('.work__head', 0.12);
 depth('.foot__body', -0.2);
-depth('.foot__clouds .c1', 0.25);     // the bank below the footer drops away as you rise above it
-depth('.foot__clouds .c2', -0.1);
-depth('.foot__clouds .c3', -0.08);
-depth('.foot__clouds .c4', -0.2);
 
 /* The climb starts after the cards: for PIN pixels of scroll the world holds still at PIN_AT, and that
    scroll drives the ride instead (0 → 1). Everything above it comes PIN later. */
@@ -103,6 +100,8 @@ document.querySelector('.with__ride').addEventListener('click', () => {
   const y = yFor(plane);
   if (lenis) lenis.scrollTo(y, { duration: 8, easing: (t) => (t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2) }); else scrollTo(0, y);
 });
+
+foot({ el: document.querySelector('.foot'), reduce });
 
 measure();
 scrollTo(0, 0);
