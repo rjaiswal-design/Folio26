@@ -2,7 +2,7 @@
 // and Saksham's own account. Everything moves with the scroll, so the reader sets the pace.
 const A = '../wealth-tracking/assets/', N = 'equity/';
 // real sizes, so nothing on the page jumps while the screens load
-const SIZE = { 'equity/logo-zerodha': [98, 98], 'equity/logo-groww': [98, 98], 'equity/logo-indmoney': [38, 38], 'equity/analytics-long': [700, 7280], 'equity/family': [756, 1564], 'equity/gold': [606, 1251], 'equity/one-broker': [756, 1564], 'equity/ppf': [606, 1251], 's18-brokers': [1049, 469], 's18-indmoney': [473, 461], 's19-phone-allbrokers': [652, 1348], 's19-phone-indstocks': [652, 1348], 's23-phone2-indstocks': [756, 1564], 's23-phone3-holdings': [756, 1564], 's23-phone4-stock': [756, 1564], 's26-phone1': [677, 1400], 's26-phone2': [677, 1400], 's27-phone1': [677, 1400], 's27-phone2': [677, 1400], 's28-phone1': [677, 1400], 's28-phone2': [677, 1400] };
+const SIZE = { 'equity/logo-zerodha': [98, 98], 'equity/logo-groww': [98, 98], 'equity/logo-indmoney': [38, 38], 'equity/analytics-long': [750, 8704], 'equity/insights': [756, 1564], 'equity/family': [756, 1564], 'equity/gold': [606, 1251], 'equity/one-broker': [756, 1564], 'equity/ppf': [606, 1251], 's18-brokers': [1049, 469], 's18-indmoney': [473, 461], 's19-phone-allbrokers': [652, 1348], 's19-phone-indstocks': [652, 1348], 's23-phone2-indstocks': [756, 1564], 's23-phone3-holdings': [756, 1564], 's23-phone4-stock': [756, 1564], 's26-phone1': [677, 1400], 's26-phone2': [677, 1400], 's27-phone1': [677, 1400], 's27-phone2': [677, 1400], 's28-phone1': [677, 1400], 's28-phone2': [677, 1400] };
 const img = (n, alt, cls = '') => `<img src="${n.startsWith(N) ? `${n}.png` : `${A}${n}@2x.png`}" alt="${alt}" width="${SIZE[n][0]}" height="${SIZE[n][1]}" decoding="async"${cls ? ` class="${cls}"` : ''} />`;
 const ico = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 
@@ -31,15 +31,15 @@ const WRONG = [
 // the main change: brokers used to be rows in a list, now each one is a tab with its own page
 const SWAP = [
   ['Brokers were items in a list.', 'A name and an amount. INDmoney wasn’t even in it, because it had its own tab.'],
-  ['Now each broker is a tab.', 'INDmoney sits right next to Groww, Zerodha and any other broker you use.'],
+  ['Now each broker<br />is a tab.', 'INDmoney sits right next to Groww, Zerodha and any other broker you use.'],
   ['Overall adds them all up.', 'Your whole portfolio in one view, INDmoney included.'],
-  ['And each one gets its own page.', 'Open a broker to see just that portfolio, with its own value, returns and history.'],
+  ['And each one gets<br />its own page.', 'Open a broker to see just that portfolio, with its own value, returns and history.'],
 ];
 // each broker as a row, then as a tab: left, top, width, height in % of the phone
 const BROKERS = [
-  ['INDmoney', 'indmoney', '', [-34, 38, 84.6, 8.6], [29.9, 23.45, 31, 3.85]],
-  ['Groww', 'groww', 'Retry', [7.7, 58.2, 84.6, 8.6], [63.6, 23.45, 25, 3.85]],
-  ['Zerodha', 'zerodha', '₹50,000', [7.7, 48.15, 84.6, 8.6], [91.4, 23.45, 27, 3.85]],
+  ['INDmoney', 'indmoney', '', [-34, 38, 84.6, 8.6], [28.9, 14.85, 28.9, 3.6]],
+  ['Groww', 'groww', 'Retry', [7.7, 58.2, 84.6, 8.6], [59.75, 14.85, 23, 3.6]],
+  ['Zerodha', 'zerodha', '₹50,000', [7.7, 48.15, 84.6, 8.6], [84.7, 14.85, 25, 3.6]],
 ];
 // the views people move between, all sharing the same tabs
 const VIEWS = [
@@ -48,19 +48,20 @@ const VIEWS = [
   ['One stock', 's23-phone4-stock', 'The same view again, for a single stock.'],
   ['Family', 'equity/family', 'Your family’s investments too, with a tab for each person.'],
 ];
-// the questions the analytics answer, and where each answer sits in the long screen (px of 7280)
-const LONG = 7280;
+// the questions the analytics answer, and where each answer sits in the long screen (px of 8704)
+const LONG = 8704;
 const ASKS = [
-  ['What have I made so far?', 'Every gain in one place, with good and bad months at a glance.', 1160],
-  ['Am I beating the market?', 'Your portfolio next to an index, as if you had bought that instead.', 2610],
-  ['How risky is it?', 'Eight measures, each explained in a few plain words.', 3830],
-  ['Am I relying on one sector?', 'Where your money sits, and a nudge when it’s out of balance.', 5880],
+  ['What have I made so far?', 'Every gain in one place, with good and bad months at a glance.', 1150],
+  ['Am I beating the market?', 'Your portfolio next to an index, as if you had bought that instead.', 2700],
+  ['How risky is it?', 'Six measures, each explained in a few plain words.', 4030],
+  ['Am I relying on one sector?', 'Where your money sits, and a nudge when it’s out of balance.', 7250],
 ];
+// line breaks are set by hand: 'lg' only breaks on wide screens, 'sm' only on phones
 const lines = [
-  ['There’s a lot you can own, on INDmoney or anywhere else.', 'The more you have, the easier it is to lose track.'],
-  ['I forgot about my own EPF.', 'It’s a retirement fund, and part of my salary was going into it. I had lost sight of it until I could track it on INDmoney.'],
-  ['Wealth tracking puts it all in one place.', 'INDmoney now tracks ₹5,00,000&nbsp;Cr, for about 2.9M people a month.'],
-  ['This is the story of one tracker: equity.', 'The Indian stocks you own, whichever broker you bought them with.'],
+  ['There’s a lot<br class="sm" /> you can own.', 'On INDmoney or anywhere else. And the more you have, the easier it is to lose track.'],
+  ['I forgot about my<br />own EPF.', 'It’s my retirement fund, and I’d lost sight of it until I tracked it on INDmoney.'],
+  ['Wealth tracking<br class="sm" /> puts it all<br />in one place.', 'INDmoney now tracks ₹5,00,000&nbsp;Cr, for about 2.9M people a month.'],
+  ['Let’s zoom in<br />on one: equity.', 'The Indian stocks you own, whichever broker you bought them with.'],
 ];
 const words = (s) => s.split(' ').map((w) => `<span>${w}</span>`).join(' ');
 // a piece of a screen, cut out and raised above the rest of it
@@ -80,43 +81,42 @@ export const equity = () => `<div class="eq">
     <div class="eq-coins" aria-hidden="true">${COINS.map(([n, c, r, d]) => `<div><i class="eq-coin" style="--c:${c};--r:${r}">${ico(d)}</i><span>${n}</span></div>`).join('')}</div>
   </div></section>
 
-  <section class="eq-ways" data-in><h2>There are two ways to own a stock.</h2>
-    <div class="eq-ways__row"><figure>${img('s18-indmoney', '')}<figcaption>Buy it on INDmoney</figcaption></figure><figure>${img('s18-brokers', '')}<figcaption>Buy it through another broker</figcaption></figure></div>
-    <p>Some people do both.</p></section>
+  <section class="eq-ways" data-in><h2>There are two ways<br />to own a stock.</h2><p>Some people do both.</p>
+    <div class="eq-ways__row"><figure>${img('s18-indmoney', '')}<figcaption>Buy it on INDmoney</figcaption></figure><figure>${img('s18-brokers', '')}<figcaption>Buy it through another broker</figcaption></figure></div></section>
 
   <section class="eq-tour eq-wrong" data-tour="wrong"><div class="eq-pin"><div><p class="eq-tag">The problem</p>${steps(WRONG)}</div>
     <div class="eq-panel" data-tilt>${old('s19-phone-indstocks', 'The old Stocks tab, with only what was bought on INDmoney', 'Stocks tab', 0)}${old('s19-phone-allbrokers', 'The old All Brokers tab, a short list of linked brokers', 'All Brokers tab', 1)}</div></div></section>
 
-  <section class="eq-goal"><p data-words><em>${words('We didn’t just want people to see their money.')}</em><br />${words('We wanted them to understand it.')}</p></section>
+  <section class="eq-goal"><p data-words><em>${words('We didn’t just want people to')}</em><br />${words('see their money.')}<br /><em>${words('We wanted them to')}</em><br />${words('understand it.')}</p></section>
 
   <section class="eq-swap" data-swap><div class="eq-pin">
     <div class="eq-swap__say"><p class="eq-tag">What we changed</p><div>${SWAP.map(([h, t]) => `<div><h2>${h}</h2><p>${t}</p></div>`).join('')}</div>
-      <nav aria-label="Steps">${SWAP.map(([h]) => `<button type="button" aria-label="${h}"><i></i></button>`).join('')}</nav></div>
+      <nav aria-label="Steps">${SWAP.map(([h]) => `<button type="button" aria-label="${h.replace('<br />', ' ')}"><i></i></button>`).join('')}</nav></div>
     <div class="eq-swap__stage" data-tilt><div class="eq-phone">${img('s19-phone-allbrokers', 'Before: brokers in a list')}${img('s23-phone2-indstocks', 'After: brokers as tabs, with Overall selected')}${img('equity/one-broker', 'After: the INDmoney tab, with its own portfolio')}
       ${BROKERS.map(([n, l, v]) => `<div class="eq-row" aria-hidden="true">${img(`equity/logo-${l}`, '')}<b>${n}</b><span>${v}</span></div>`).join('')}
-      <button type="button" class="eq-hit" data-hit="2" style="left:7.7%;width:19.2%" aria-label="Show Overall"></button><button type="button" class="eq-hit" data-hit="3" style="left:29.9%;width:31%" aria-label="Show INDmoney"></button></div>
+      <button type="button" class="eq-hit" data-hit="2" style="left:7.6%;width:19.3%" aria-label="Show Overall"></button><button type="button" class="eq-hit" data-hit="3" style="left:28.9%;width:28.9%" aria-label="Show INDmoney"></button></div>
       <p class="eq-hint">Tap Overall or INDmoney</p></div>
   </div></section>
 
-  <section class="eq-views" data-in data-views><h2>The tabs follow you everywhere.</h2><p>Go from everything you own down to a single stock without learning a new layout.</p>
+  <section class="eq-views" data-in data-views><h2>The tabs follow<br />you everywhere.</h2><p>Go from everything you own down to a single stock without learning a new layout.</p>
     <div class="eq-seg" role="group" aria-label="Choose a screen"><i></i>${VIEWS.map(([n]) => `<button type="button">${n}</button>`).join('')}</div>
     <div class="eq-flow">${VIEWS.map(([n, f, t]) => `<div>${img(f, `${n}: ${t}`)}</div>`).join('')}</div><p class="eq-views__cap" aria-live="polite"></p></section>
 
-  <section class="eq-why" data-in><p class="eq-tag">What we added</p><h2>Then we gave people a reason to come back.</h2><p>A total only tells you what you have. So we put the analytics right below it, to answer what people ask next.</p></section>
+  <section class="eq-why" data-in><p class="eq-tag">What we added</p><h2>Then we gave people<br class="lg" /> a reason to come back.</h2><p>A total only tells you what you have. So we put the analytics right below it, to answer what people ask next.</p></section>
   <section class="eq-tour eq-asks" data-tour="asks"><div class="eq-pin"><div class="eq-slab" data-tilt>${steps(ASKS)}
-    <div class="eq-glow"><div class="eq-phone">${img('equity/one-broker', 'The new Insights tab, scrolling through gains, a comparison with the market, risk and sectors')}<div class="eq-screen">${img('equity/analytics-long', '')}</div></div></div></div></div></section>
+    <div class="eq-glow"><div class="eq-phone">${img('equity/insights', 'The new Insights tab, scrolling through gains, a comparison with the market, risk and sectors')}<div class="eq-screen">${img('equity/analytics-long', '')}</div></div></div></div></div></section>
 
   <section class="eq-result" data-result><div><p class="eq-tag">The impact of the redesign</p><h2><span data-count>268K</span> people <span data-verb>now track</span> their stocks here every month.</h2><p>That’s up from 78K, more than three times as many. Each dot is 1,000 people.</p><div class="eq-seg eq-seg--two" role="group" aria-label="Compare then and now" data-when><i></i><button type="button">Then</button><button type="button">Now</button></div></div>
     <div class="eq-dots" aria-hidden="true">${Array.from({ length: 268 }, (_, i) => `<i${i < 78 ? ' class="was"' : ''}></i>`).join('')}</div></section>
-  <section class="eq-stats"><h2>And the people who came used it more.</h2><ul>${stat('They come back more often.', 'Visits per person, each month', 6.4, 9.8, '', 's23-phone2-indstocks')}${stat('They look closer.', 'People who open one broker to see the detail', 15.7, 18.9, '%', 'equity/one-broker')}${stat('Fewer of them leave.', 'People who stop tracking an account', 1.6, .5, '%', 's23-phone3-holdings')}</ul></section>
+  <section class="eq-stats"><h2>And the people who came<br class="lg" /> used it more.</h2><ul>${stat('They come back more often.', 'Visits per person, each month', 6.4, 9.8, '', 's23-phone2-indstocks')}${stat('They look closer.', 'People who open one broker to see the detail', 15.7, 18.9, '%', 'equity/one-broker')}${stat('Fewer of them leave.', 'People who stop tracking an account', 1.6, .5, '%', 's23-phone3-holdings')}</ul></section>
 
-  <section class="eq-more"><p class="eq-tag">What came next</p><h2>The other trackers got the same design.</h2><p>Here’s how many more people use each one every month.</p><ul>${grew('+115%', 'Savings accounts', '82K → 177K', 's26-phone1', 's26-phone2')}${grew('+208.8%', 'Bonds', '33K → 102K', 's27-phone1', 's27-phone2')}${grew('+3%', 'Deposits', '96K → 99K', 's28-phone1', 's28-phone2')}${grew('+30%', 'New: gold, PPF, PMS and more', '76K → 100K', 'equity/ppf', 'equity/gold')}</ul></section>
+  <section class="eq-more"><p class="eq-tag">What came next</p><h2>The other trackers<br class="lg" /> got the same design.</h2><p>Here’s how many more people use each one every month.</p><ul>${grew('+115%', 'Savings accounts', '82K → 177K', 's26-phone1', 's26-phone2')}${grew('+208.8%', 'Bonds', '33K → 102K', 's27-phone1', 's27-phone2')}${grew('+3%', 'Deposits', '96K → 99K', 's28-phone1', 's28-phone2')}${grew('+30%', 'New: gold, PPF, PMS and more', '76K → 100K', 'equity/ppf', 'equity/gold')}</ul></section>
 </div>`;
 
 const clamp = (v) => Math.min(1, Math.max(0, v)), mix = (a, b, t) => a + (b - a) * t;
 const ease = (t) => (t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2), part = (p, a, b) => clamp((p - a) / (b - a));
 // where the coins drift before they are in order, as fractions of the stage
-const WIDE = [[.31, .74], [.09, .21], [.91, .22], [.07, .54], [.93, .53], [.2, .6], [.5, .66], [.8, .6], [.12, .84], [.88, .84], [.42, .87], [.66, .82]];
+const WIDE = [[.31, .74], [.07, .53], [.93, .55], [.1, .74], [.9, .76], [.21, .61], [.5, .64], [.79, .62], [.17, .89], [.82, .9], [.41, .88], [.65, .82]];
 const TALL = [[.2, .56], [.52, .53], [.82, .57], [.14, .68], [.8, .69], [.34, .75], [.5, .64], [.66, .78], [.17, .82], [.84, .84], [.38, .9], [.62, .92]];
 
 export function mountEquity(root, scroller, reduce) {
