@@ -73,7 +73,15 @@ function study() {
   return g;
 }
 
-export function puffs(canvases) {
+// one colour and white: the tile takes the colour, and so does whatever sits inside the shape (the coffee, the screen)
+const MONO = ['#0fa35e', '#6428dc', '#f26a1b', '#e5342a'], INSIDE = ['8a4b22', '2a1650'];
+function mono(g, i) {
+  const back = g.children[0].material; back.color.set(MONO[i]);
+  g.traverse((m) => { if (!m.isMesh || m.material === back) return; m.material.color.set(INSIDE.includes(m.material.color.getHexString()) ? MONO[i] : '#ffffff'); });
+}
+
+// one: V9 draws each icon in a single colour
+export function puffs(canvases, { one = false } = {}) {
   const gl = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
   gl.setPixelRatio(1); gl.setSize(SIZE, SIZE, false); gl.toneMapping = THREE.NeutralToneMapping; gl.toneMappingExposure = 1.02;
   gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -81,7 +89,7 @@ export function puffs(canvases) {
   scene.environment = new THREE.PMREMGenerator(gl).fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .62;
   const key = new THREE.DirectionalLight('#fff6ea', 2.1); key.position.set(-2.2, 3.4, 4.5); key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.radius = 7; key.shadow.normalBias = .03;
   Object.assign(key.shadow.camera, { left: -1.6, right: 1.6, top: 1.6, bottom: -1.6, near: 1, far: 12 }); scene.add(key);
-  const items = [investing, cafe, telly, study].slice(0, canvases.length).map((make) => make()).map((g, i) => { g.visible = false; scene.add(g); const c = canvases[i]; c.width = c.height = SIZE; return { g, ctx: c.getContext('2d') }; });
+  const items = [investing, cafe, telly, study].slice(0, canvases.length).map((make) => make()).map((g, i) => { if (one) mono(g, i); g.visible = false; scene.add(g); const c = canvases[i]; c.width = c.height = SIZE; return { g, ctx: c.getContext('2d') }; });
   return {
     draw(i, clock, ptr) {
       const { g, ctx } = items[i]; g.visible = true;
