@@ -2,7 +2,7 @@
 // and Saksham's own account. Everything moves with the scroll, so the reader sets the pace.
 const A = '../wealth-tracking/assets/', N = 'equity/';
 // real sizes, so nothing on the page jumps while the screens load
-const SIZE = { 'equity/logo-zerodha': [98, 98], 'equity/logo-groww': [98, 98], 'equity/logo-indmoney': [38, 38], 'equity/analytics-long': [750, 8704], 'equity/insights': [756, 1564], 'equity/family': [756, 1564], 'equity/gold': [606, 1251], 'equity/one-broker': [756, 1564], 'equity/ppf': [606, 1251], 's18-brokers': [1049, 469], 's18-indmoney': [473, 461], 's19-phone-allbrokers': [652, 1348], 's19-phone-indstocks': [652, 1348], 's23-phone2-indstocks': [756, 1564], 's23-phone3-holdings': [756, 1564], 's23-phone4-stock': [756, 1564], 's26-phone1': [677, 1400], 's26-phone2': [677, 1400], 's27-phone1': [677, 1400], 's27-phone2': [677, 1400], 's28-phone1': [677, 1400], 's28-phone2': [677, 1400] };
+const SIZE = { 'equity/logo-zerodha': [98, 98], 'equity/logo-groww': [98, 98], 'equity/logo-indmoney': [38, 38], 'equity/analytics-long': [750, 8704], 'equity/insights': [756, 1564], 'equity/family': [756, 1564], 'equity/gold': [606, 1251], 'equity/one-broker': [756, 1564], 'equity/ppf': [606, 1251], 's19-phone-allbrokers': [652, 1348], 's19-phone-indstocks': [652, 1348], 's23-phone2-indstocks': [756, 1564], 's23-phone3-holdings': [756, 1564], 's23-phone4-stock': [756, 1564], 's26-phone1': [677, 1400], 's26-phone2': [677, 1400], 's27-phone1': [677, 1400], 's27-phone2': [677, 1400], 's28-phone1': [677, 1400], 's28-phone2': [677, 1400] };
 const img = (n, alt, cls = '') => `<img src="${n.startsWith(N) ? `${n}.png` : `${A}${n}@2x.png`}" alt="${alt}" width="${SIZE[n][0]}" height="${SIZE[n][1]}" decoding="async"${cls ? ` class="${cls}"` : ''} />`;
 
 // the coins are 3D renders from tools/coins.html. The first one is the hero of the story
@@ -49,6 +49,8 @@ const lines = [
   ['Wealth tracking<br class="sm" /> puts it all<br />in one place.', 'INDmoney now tracks ₹5,00,000&nbsp;Cr, for about 2.9M people a month.'],
   ['Let’s zoom in<br />on one: equity.', 'The Indian stocks you own, whichever broker you bought them with.'],
 ];
+// a broker's coin, from the same mould as the assets
+const maker = (n) => `<img src="equity/coins/broker-${n}.webp" alt="" width="640" height="640" decoding="async" />`;
 const words = (s) => s.split(' ').map((w) => `<span>${w}</span>`).join(' ');
 // a piece of a screen, cut out and raised above the rest of it
 const lift = (n, r, i) => (r ? `<i class="eq-lift${i === 3 ? ' empty' : ''}" data-at="${i}" aria-hidden="true" style="left:${r[0]}%;top:${r[1]}%;width:${r[2]}%;height:${r[3]}%">${i === 3 ? 'No analytics here' : `<img src="${A}${n}@2x.png" alt="" style="width:${1e4 / r[2]}%;left:${-100 * r[0] / r[2]}%;top:${-100 * r[1] / r[3]}%" />`}</i>` : '');
@@ -68,7 +70,7 @@ export const equity = () => `<div class="eq">
   </div></section>
 
   <section class="eq-ways" data-in><h2>There are two ways<br />to own a stock.</h2><p>Some people do both.</p>
-    <div class="eq-ways__row"><figure>${img('s18-indmoney', '')}<figcaption>Buy it on INDmoney</figcaption></figure><figure>${img('s18-brokers', '')}<figcaption>Buy it through another broker</figcaption></figure></div></section>
+    <div class="eq-ways__row"><figure>${maker('indmoney')}<figcaption>Buy it on INDmoney</figcaption></figure><figure>${['zerodha', 'groww', 'angel'].map(maker).join('')}<figcaption>Buy it through another broker</figcaption></figure></div></section>
 
   <section class="eq-tour eq-wrong" data-tour="wrong"><div class="eq-pin"><div><p class="eq-tag">The problem</p>${steps(WRONG)}</div>
     <div class="eq-panel" data-tilt>${old('s19-phone-indstocks', 'The old Stocks tab, with only what was bought on INDmoney', 'Stocks tab', 0)}${old('s19-phone-allbrokers', 'The old All Brokers tab, a short list of linked brokers', 'All Brokers tab', 1)}</div></div></section>

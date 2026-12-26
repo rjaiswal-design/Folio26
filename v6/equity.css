@@ -27,7 +27,7 @@
 .eq-coin { --s: clamp(64px, 6.9vw, 108px); display: block; position: relative; width: var(--s); height: var(--s); } .eq-coin img { position: absolute; left: 50%; top: 50%; width: 132%; max-width: none; height: auto; translate: -50% -50%; }
 
 .eq-ways { padding: 14vh var(--pad) 10vh; text-align: center; } .eq-ways h2 { max-width: 12em; margin-inline: auto; } .eq-ways > p { font-size: clamp(19px, 1.9vw, 28px); letter-spacing: -.03em; }
-.eq-ways__row { display: flex; justify-content: center; align-items: flex-end; gap: clamp(30px, 8vw, 130px); margin-top: 64px; } .eq-ways figure:first-child { width: clamp(110px, 17vw, 236px); } .eq-ways figure:last-child { width: clamp(200px, 37.7vw, 524px); } .eq-ways figure img { width: 100%; height: auto; } .eq-ways figcaption { margin-top: 14px; }
+.eq-ways__row { display: flex; justify-content: center; align-items: flex-end; gap: clamp(30px, 8vw, 130px); margin-top: 64px; } .eq-ways figure { --s: clamp(118px, 20.5vw, 290px); } .eq .eq-ways figure { white-space: nowrap; } .eq .eq-ways figure img { display: inline-block; vertical-align: top; position: relative; width: var(--s); max-width: none; height: auto; } .eq-ways figure img:nth-of-type(1) { z-index: 3; } .eq-ways figure img:nth-of-type(2) { z-index: 2; } .eq-ways figure img + img { margin-left: calc(var(--s) * -.4); } .eq-ways figcaption { margin-top: 4px; }
 .eq-ways figure img { transition: transform 1100ms cubic-bezier(.23, 1, .32, 1), opacity 400ms ease; } .eq:not(.is-still) .eq-ways:not(.in) figure img { opacity: 0; } .eq:not(.is-still) .eq-ways:not(.in) figure:first-child img { transform: translateX(-60%) rotate(-150deg); } .eq:not(.is-still) .eq-ways:not(.in) figure:last-child img { transform: translateX(34%) rotate(24deg); }
 
 .eq-goal { padding: 26vh var(--pad); } .eq-goal p { max-width: 13em; margin-inline: auto; text-align: center; font-weight: 500; font-size: clamp(38px, 5.6vw, 88px); letter-spacing: -.055em; line-height: 1.03; text-wrap: balance; }
@@ -88,7 +88,7 @@
 
 @media (max-width: 760px) {
   .eq-lines { inset-block-start: 92px; } .eq-coin { --s: 54px; } .eq-coins span { font-size: 12px; top: calc(100% + 10px); }
-  .eq-fan { width: 46vw; } .eq-ways__row { gap: 18px; } .eq-ways figure:first-child { width: 27vw; } .eq-ways figure:last-child { width: 58vw; } .eq-ways figcaption { font-size: 14px; }
+  .eq-fan { width: 46vw; } .eq-ways__row { gap: 12px; } .eq-ways figure { --s: 24vw; } .eq-ways figcaption { font-size: 14px; }
   .eq-tour .eq-pin { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 20px; padding-bottom: 20px; } .drawer .eq-tour button { padding: 5px 0; } .eq-tour b { font-size: 25px; } .eq-tour .eq-panel { place-items: start center; padding-top: 22px; } .eq-phone { width: min(62%, 30vh); }
   .eq-wrong figure { width: min(42vw, 25vh); } .eq-wrong .eq-panel { place-items: center; align-content: center; padding-top: 0; } .eq-wrong figcaption { font-size: 14px; margin-top: 8px; }
   .eq-swap .eq-pin { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 0; padding: 84px 20px 14px; } .eq-swap__say > div { height: 186px; margin-top: 10px; } .eq-swap__say h2 { font-size: 34px; } .eq-swap__say h2 + p { margin-top: 12px; font-size: 16px; } .drawer .eq-swap nav button { padding: 10px 0; } .eq-swap nav button::before { inset-block-start: 10px; } .eq-swap .eq-phone { width: min(62vw, 27vh); } .eq-hint { margin-top: 10px; font-size: 14px; }

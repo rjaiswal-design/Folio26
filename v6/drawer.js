@@ -1,6 +1,7 @@
 // V6 · the drawer: a case study rises from the bottom edge and becomes the whole page. It has its own address
 // (#case-zepto), so Back closes it and a link can open it; the bar at the top can also be dragged down.
 import { CASES } from './cases.js';
+import { fontSwitch } from './fonts.js';
 
 export function drawer({ reduce, sound }) {
   const el = document.querySelector('.drawer'), sheet = el.querySelector('.drawer__sheet'), scroller = el.querySelector('.drawer__scroll');
@@ -9,6 +10,7 @@ export function drawer({ reduce, sound }) {
   const mocks = [...document.querySelectorAll('.ride__phone')];
   let cur = null, settled = false, from = null, pushed = false, timer = 0, unmount = null;
   history.scrollRestoration = 'manual';
+  fontSwitch(bar);
 
   nav.innerHTML = CASES.map((c) => `<button type="button" data-go="${c.id}">${c.short}</button>`).join('');
 

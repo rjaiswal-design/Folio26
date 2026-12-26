@@ -19,24 +19,39 @@ const COINS = {
   gold: { a: '#ffd77a', b: '#b06f0a', metal: 1, rough: .2, tilt: [-26, -31, -6], draw: (x) => { x.f('M8.900 4.600h6.200l2 6H6.900z'); x.f('M4.700 12.600h5.600l1.400 6.400H2.800z'); x.f('M13.700 12.600h5.600l1.900 6.400h-8.900z'); } },
   loans: { a: '#dfe4ec', b: '#5c6576', metal: 1, rough: .2, tilt: [-24, 31, 7], draw: (x) => { x.s('M17.800 5.800L6.200 18.200', 2.500); x.s('M7.700 5.100a2.500 2.500 0 1 1-.01 0z', 2.100); x.s('M16.300 13.900a2.500 2.500 0 1 1-.01 0z', 2.100); } },
   pms: { a: '#ffae78', b: '#7a45ff', tilt: [-24, -27, -7], draw: (x) => { x.s('M8.700 7.600V6a1.700 1.700 0 0 1 1.700-1.700h3.200A1.700 1.700 0 0 1 15.300 6v1.600', 1.900); x.f('M5.300 7.500h13.400a1.900 1.900 0 0 1 1.900 1.900v2.700H3.400V9.400a1.900 1.900 0 0 1 1.900-1.900z'); x.f('M3.400 13.500h6.900v1.700h3.400v-1.700h6.900v4.200a1.900 1.900 0 0 1-1.900 1.900H5.300a1.900 1.900 0 0 1-1.900-1.900z'); } },
+  // the brokers: their logos in full colour. Drawn round 0,0, where 175 is the edge of the face
+  'broker-indmoney': { a: '#222429', b: '#060708', metal: .8, rough: .28, vivid: 1, high: .07, tilt: [-24, -28, 6], logo: (x) => { const w = '#ffffff';
+    x.s('M-88 -44L-96 24M-56 -44L-63 24M-56 -44L-5 24L8 -100M-27 -73L8 -103L36 -75', 20, w); x.s('M30 -46L23 22H48C74 22 88 2 89 -16C90 -36 76 -46 54 -46z', 20, w);
+    x.s('M-104 55l-3 27M-105 67c1-8 6-12 12-12 8 0 11 5 10 12l-2 15M-83 67c1-8 6-12 12-12 8 0 11 5 10 12l-2 15', 9.5, w); x.s('M-33 54.500a14 14 0 1 0 .01 0z', 9.5, w); x.s('M-7 55l-3 27M-8 67c1-8 7-12 13-12 8 0 11 5 10 12l-2 15', 9.5, w); x.s('M27.500 68h26c0-9-5-13.500-12.500-13.500-8 0-14 6-14 14s5 13.500 13 13.500c5 0 9-2 11.500-5', 9.5, w); x.s('M64 55l10 25M90 55l-17 37c-3 7-7 9-13 7', 9.5, w); } },
+  'broker-zerodha': { a: '#ffffff', b: '#c9ced9', metal: .3, vivid: 1.45, high: .08, tilt: [-24, -28, 6], logo: (x) => { x.f('M-88 -72C-25 -99 77 -45 77 90H-88z', '#2f7de0'); x.f('M10 -90H90V2C72 -36 45 -72 10 -90z', '#2f7de0'); } },
+  'broker-groww': { a: '#5f78ff', b: '#1f2fd8', metal: .6, vivid: 1.5, high: .08, tilt: [-24, -28, 6], logo: (x) => { const line = (o) => `M-200 ${58 + o}L-72 ${-2 + o}L29 ${24 + o}L200 ${-146 + o}V220H-200z`; x.clip(149); ['#1fffd0', '#08efbd', '#00d9a8', '#00c293'].forEach((c, i) => x.f(line(i * 32), c)); } },
+  'broker-angel': { a: '#ffffff', b: '#c9ced9', metal: .3, vivid: 1.45, high: .08, tilt: [-24, -28, 6], logo: (x) => { x.f('M4 -96L97 84H58L-18 -70z', '#12ad4b'); [-21, -3, 9, 25].forEach((e, n) => { for (let i = 0; i <= n; i++) { const cx = e - i * 33, y = -38 + n * 31; x.f(`M${cx - 14} ${y}h28l-14 25z`, '#ff7a10'); } }); } },
 };
 // exact distance to the symbol's outline, so its edges can be bevelled in the shader
 function edt(g) { const f = new Float64Array(N), v = new Int32Array(N), z = new Float64Array(N + 1), d = new Float64Array(N);
   const one = (get, set) => { for (let i = 0; i < N; i++) f[i] = get(i); let k = 0; v[0] = 0; z[0] = -1e20; z[1] = 1e20; for (let q = 1; q < N; q++) { let s; do { const r = v[k]; s = (f[q] + q * q - f[r] - r * r) / (2 * q - 2 * r); } while (s <= z[k] && --k > -1); k++; v[k] = q; z[k] = s; z[k + 1] = 1e20; } k = 0; for (let q = 0; q < N; q++) { while (z[k + 1] < q) k++; d[q] = (q - v[k]) ** 2 + f[v[k]]; } for (let i = 0; i < N; i++) set(i, d[i]); };
   for (let x = 0; x < N; x++) one((i) => g[i * N + x], (i, w) => (g[i * N + x] = w)); for (let y = 0; y < N; y++) one((i) => g[y * N + i], (i, w) => (g[y * N + i] = w)); return g; }
-function field(draw) {
+function bitmap(q, colour) {
+  const c = new OffscreenCanvas(N, N), g = c.getContext('2d', { willReadFrequently: true }), k = .82 * N / 2 / 175; g.translate(N / 2, N / 2); g.scale(k, k); g.lineCap = g.lineJoin = 'round';
+  // the colour is painted a little past each edge, so the raised sides take it too
+  const grow = colour ? 14 : 0, todo = []; const x = { clip: (r) => { g.beginPath(); g.arc(0, 0, r + grow, 0, 7); g.clip(); }, s: (d, w, col) => todo.push([d, w, col, 0]), f: (d, col) => todo.push([d, 3, col, 1]) };
+  q.logo(x); for (const e of grow ? [grow, 0] : [0]) for (const [d, w, col, f] of todo) { g.strokeStyle = g.fillStyle = col; g.lineWidth = w + e; g.stroke(P(d)); if (f) g.fill(P(d)); }
+  return g.getImageData(0, 0, N, N); }
+function field(q) { const draw = q.draw;
+  let px; if (q.logo) { px = bitmap(q).data; for (let i = 0; i < N * N; i++) px[i * 4] = px[i * 4 + 3]; } else {
   const c = new OffscreenCanvas(N, N), g = c.getContext('2d', { willReadFrequently: true }); g.fillStyle = '#000'; g.fillRect(0, 0, N, N); g.translate(N / 2, N / 2); g.scale(N / 34, N / 34); g.translate(-12, -12); g.lineCap = g.lineJoin = 'round';
   const pen = (col) => (d, w) => { g.strokeStyle = col; g.lineWidth = w; g.stroke(P(d)); }, ink = (col) => (d) => { g.fillStyle = g.strokeStyle = col; g.fill(P(d)); };
   draw({ s: pen('#fff'), c: pen('#000'), f: (d) => { ink('#fff')(d); g.lineWidth = .5; g.stroke(P(d)); }, cf: ink('#000') });
-  const px = g.getImageData(0, 0, N, N).data, inn = new Float64Array(N * N), out = new Float64Array(N * N);
+  px = g.getImageData(0, 0, N, N).data; }
+  const inn = new Float64Array(N * N), out = new Float64Array(N * N);
   for (let i = 0; i < N * N; i++) { const a = px[i * 4] / 255; out[i] = a >= 1 ? 0 : a <= 0 ? 1e20 : Math.max(0, .5 - a) ** 2; inn[i] = a <= 0 ? 0 : a >= 1 ? 1e20 : Math.max(0, a - .5) ** 2; }
   edt(out); edt(inn); const s = new Float32Array(N * N); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = y * N + x; s[(N - 1 - y) * N + x] = (Math.sqrt(out[i]) - Math.sqrt(inn[i])) * 2 / N; }
   return s; // in units where the texture spans -1..1
 }
 const FS = `#version 300 es
 precision highp float; precision highp sampler2D; out vec4 o;
-uniform sampler2D sdf, prev; uniform mat3 R; uniform vec3 cA, cB; uniform float metal, rough, seed; uniform vec2 res;
-const float H = .14, DE = .06, IH = .1, RB = .032;
+uniform sampler2D sdf, prev, ink; uniform float logo, IH; uniform mat3 R; uniform vec3 cA, cB; uniform float metal, rough, seed; uniform vec2 res;
+const float H = .14, DE = .06, RB = .032;
 uint st; float rnd(){ st = st*747796405u+2891336453u; uint w=((st>>((st>>28u)+4u))^st)*277803737u; w=(w>>22u)^w; return float(w)/4294967296.; }
 float smin(float a,float b,float k){ float h=max(k-abs(a-b),0.)/k; return min(a,b)-h*h*k*.25; }
 float smax(float a,float b,float k){ return -smin(-a,-b,k); }
@@ -67,9 +82,9 @@ void main(){
       float g=smoothstep(-.95,.95,dot(p.xy,normalize(vec2(-.55,1.)))); vec3 alb=mix(cB,cA,g);
       // the flat faces are turned on a lathe: fine rings that fan the light out
       bool top=r<.76&&p.z>H-DE+.025; if(n.z>.97&&!top){ float j=(rnd()+rnd()+rnd()-1.5)*.36; n=normalize(n+vec3(p.xy/max(r,.05),0.)*j); }
-      float rg=top?rough*.62:rough; if(top) alb=mix(alb,cA,.35); float nv=max(dot(n,v),0.),fr=pow(1.-nv,5.); vec3 d;
+      float rg=top?rough*.62:rough,mt=metal; if(top) alb=mix(alb,cA,.35); if(logo>.5&&r<.84&&p.z>H-DE+.014){ vec4 c=texture(ink,p.xy*.5+.5); if(c.a>.5&&texture(sdf,p.xy*.5+.5).r<.03){ alb=pow(c.rgb,vec3(2.2)); alb*=mix(.8,.95,min(alb.r,min(alb.g,alb.b))); mt=.22; } } float nv=max(dot(n,v),0.),fr=pow(1.-nv,5.); vec3 d;
       if(rnd()<.04+.38*fr){ d=ggx(n,v,.012); }
-      else if(rnd()<metal){ d=ggx(n,v,rg*rg*1.6); T*=mix(alb,vec3(1.),fr*.6); }
+      else if(rnd()<mt){ d=ggx(n,v,rg*rg*1.6); T*=mix(alb,vec3(1.),fr*.6); }
       else { float f=6.2831853*rnd(),z=2.*rnd()-1.; d=normalize(n+vec3(sqrt(1.-z*z)*vec2(cos(f),sin(f)),z)*.999); T*=alb; }
       if(dot(d,n)<=0.) break; ro=p+n*.002; rd=d;
     }
@@ -84,11 +99,12 @@ const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.c
 const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr); gl.useProgram(pr); const U = (n) => gl.getUniformLocation(pr, n);
 const tex = (w, i, f, t, d, flt) => { const o = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, o); gl.texImage2D(gl.TEXTURE_2D, 0, i, w, w, 0, f, t, d); for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, flt); for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE); return o; };
 window.render = async (name, passes = 160) => {
-  const q = COINS[name], s = tex(N, gl.R32F, gl.RED, gl.FLOAT, field(q.draw), gl.LINEAR), pair = [0, 1].map(() => { const t = tex(SIZE, gl.RGBA32F, gl.RGBA, gl.FLOAT, null, gl.NEAREST), f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); return { t, f }; });
-  const m = rot(q.tilt); gl.uniformMatrix3fv(U('R'), false, [m.m11, m.m12, m.m13, m.m21, m.m22, m.m23, m.m31, m.m32, m.m33]); gl.uniform3fv(U('cA'), lin(q.a)); gl.uniform3fv(U('cB'), lin(q.b)); gl.uniform1f(U('metal'), q.metal ?? .78); gl.uniform1f(U('rough'), q.rough ?? .3); gl.uniform2f(U('res'), SIZE, SIZE); gl.uniform1i(U('sdf'), 0); gl.uniform1i(U('prev'), 1); gl.viewport(0, 0, SIZE, SIZE);
+  const q = COINS[name], s = tex(N, gl.R32F, gl.RED, gl.FLOAT, field(q), gl.LINEAR), pair = [0, 1].map(() => { const t = tex(SIZE, gl.RGBA32F, gl.RGBA, gl.FLOAT, null, gl.NEAREST), f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); return { t, f }; });
+  if (q.logo) { const im = bitmap(q, true).data, up = new Uint8Array(im.length); for (let y = 0; y < N; y++) up.set(im.subarray(y * N * 4, (y + 1) * N * 4), (N - 1 - y) * N * 4); gl.activeTexture(gl.TEXTURE2); tex(N, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, up, gl.LINEAR); gl.activeTexture(gl.TEXTURE0); }
+  gl.uniform1i(U('ink'), 2); gl.uniform1f(U('logo'), q.logo ? 1 : 0); gl.uniform1f(U('IH'), q.high ?? .1); const m = rot(q.tilt); gl.uniformMatrix3fv(U('R'), false, [m.m11, m.m12, m.m13, m.m21, m.m22, m.m23, m.m31, m.m32, m.m33]); gl.uniform3fv(U('cA'), lin(q.a)); gl.uniform3fv(U('cB'), lin(q.b)); gl.uniform1f(U('metal'), q.metal ?? .78); gl.uniform1f(U('rough'), q.rough ?? .3); gl.uniform2f(U('res'), SIZE, SIZE); gl.uniform1i(U('sdf'), 0); gl.uniform1i(U('prev'), 1); gl.viewport(0, 0, SIZE, SIZE);
   for (let i = 0; i < passes; i++) { gl.uniform1f(U('seed'), i + 1); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, s); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, pair[i & 1].t); gl.bindFramebuffer(gl.FRAMEBUFFER, pair[1 - (i & 1)].f); gl.drawArrays(gl.TRIANGLES, 0, 3); if (i % 8 === 7) { gl.finish(); await new Promise((r) => { const c = new MessageChannel(); c.port1.onmessage = r; c.port2.postMessage(0); }); } }
   const d = new Float32Array(SIZE * SIZE * 4); gl.readPixels(0, 0, SIZE, SIZE, gl.RGBA, gl.FLOAT, d); gl.deleteTexture(s); pair.forEach((p) => (gl.deleteTexture(p.t), gl.deleteFramebuffer(p.f)));
-  const im = new ImageData(SIZE, SIZE); for (let y = 0; y < SIZE; y++) for (let x = 0; x < SIZE; x++) { const i = ((SIZE - 1 - y) * SIZE + x) * 4, j = (y * SIZE + x) * 4, a = d[i + 3] / passes; im.data[j + 3] = a * 255; if (a) { const v = [0, 1, 2].map((c) => (1 - Math.exp(-1.45 * d[i + c] / passes / a)) ** (1 / 2.2)), l = v[0] * .3 + v[1] * .59 + v[2] * .11, k = q.metal ? 1.12 : 1.38; v.forEach((n, c) => (im.data[j + c] = 255 * (l + (n - l) * k) * 1.02)); } }
+  const im = new ImageData(SIZE, SIZE); for (let y = 0; y < SIZE; y++) for (let x = 0; x < SIZE; x++) { const i = ((SIZE - 1 - y) * SIZE + x) * 4, j = (y * SIZE + x) * 4, a = d[i + 3] / passes; im.data[j + 3] = a * 255; if (a) { const v = [0, 1, 2].map((c) => (1 - Math.exp(-1.45 * d[i + c] / passes / a)) ** (1 / 2.2)), l = v[0] * .3 + v[1] * .59 + v[2] * .11, k = q.vivid ?? (q.metal === 1 ? 1.12 : 1.38); v.forEach((n, c) => (im.data[j + c] = 255 * (l + (n - l) * k) * 1.02)); } }
   const coin = new OffscreenCanvas(SIZE, SIZE); coin.getContext('2d').putImageData(im, 0, 0);
   const c = document.getElementById(name) || document.body.appendChild(Object.assign(document.createElement('canvas'), { width: SIZE, height: SIZE, id: name })), g = c.getContext('2d'); c.style.width = '213px'; g.clearRect(0, 0, SIZE, SIZE);
   // a soft shadow in the coin's own colour
