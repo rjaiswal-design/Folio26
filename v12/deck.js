@@ -5,24 +5,24 @@
 //   .3   15,000 ft: the intro comes up, and from 1.2 lights up letter by letter
 //   2.2  the words dim, and one at a time each company's icon puffs up and lets a card out, onto a pile
 //   3.4  10,000 ft: the pile slides apart into a row, which runs sideways with the scroll (or drag, swipe, arrows)
-//   5.4  one more scroll and we drop to the ground in LAND seconds, straight down: the work goes up, and the field comes up under it
+//   4.7  one more scroll and we drop to the ground in LAND seconds, straight down: the work goes up, and the field comes up under it
 //
 //   The scroll only starts the pile, the row and the landing; they then play at their own pace, so stopping never leaves
 //   anything halfway. Scrolling back plays them backwards.
 import { sheetView } from '../v7/sheet.js';
 import { clouds } from './clouds.js';
+import { photos } from './photos.js';
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const mix = (a, b, t) => a + (b - a) * t;
 const smooth = (t) => t * t * (3 - 2 * t), ease = (t) => (t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2), span = (t, a, b) => clamp((t - a) / (b - a));
 const settle = (t) => 1 - (1 - t ** 1.6) ** 4;      // leaves gently, and takes most of its time arriving
 
-const SCREENS = 5.9, at = (s) => s / SCREENS, CLIMB = 2.2;
-const PILE = 2.2, NEXT = .24, FAN = 3, DEAL = 3.4, ROW = 4.1, PAN = 1.3, DROP = ROW + PAN, LAND = 1.9;      // when each part starts, and how long the row takes to go by
+const SCREENS = 5.2, at = (s) => s / SCREENS, CLIMB = 2.2;
+const PILE = 2.2, NEXT = .24, FAN = 3, DEAL = 3.4, ROW = 4.1, PAN = .6, DROP = ROW + PAN, LAND = 1.9;      // when each part starts, and how long the row takes to go by
 export const RIDE = { screens: SCREENS, first: at(ROW), about: at(2.15) };
 // how the pile lies, from the top: a turn, and a nudge as a share of a card. BORN: the order on the pile, bottom first.
-// NIFT has no icon in the sentence: it's under the first card, and shows when the pile fans
-const LIE = [[4, .02, 0], [-6, -.07, .02], [11, .10, .01], [-13, -.13, .03]], BORN = [1, 2, 3, 0], SMALL = .6;
+const LIE = [[4, .02, 0], [-6, -.07, .02], [11, .10, .01], [-13, -.13, .03]], BORN = [0, 1, 2], SMALL = .6;
 
 // a value along the scroll: smooth through its points, never past them (Fritsch–Carlson)
 const track = (P) => {
@@ -72,7 +72,7 @@ export function deck({ reduce, fine, sound, seek }) {
     from = marks.map(({ puff }) => { const r = puff.getBoundingClientRect(); return { x: r.left + r.width / 2 - a.left, y: r.top + r.height / 2 - a.top - lift }; });
   }
   // what plays by itself, in seconds or 0–1: each card leaving its icon, the pile fanning, the row being dealt
-  const play = { out: marks.map(() => (reduce ? 1 : 0)), fan: reduce ? 1 : 0, deal: reduce ? 9 : 0 }, FLY = .85, OPEN = 1.5, GAP = .05, DEALT = OPEN + GAP * 3;
+  const play = { out: marks.map(() => (reduce ? 1 : 0)), fan: reduce ? 1 : 0, deal: reduce ? 9 : 0 }, FLY = .85, OPEN = 1.5, GAP = .05, DEALT = OPEN + GAP * 2;
   function advance(dt, s) {
     if (reduce) return;
     if (s < 1.5) { play.out.fill(0); play.fan = play.deal = 0; return; }
@@ -83,7 +83,7 @@ export function deck({ reduce, fine, sound, seek }) {
     play.deal = clamp(play.deal + (s > DEAL && play.fan > .5 ? dt : -dt * 1.5), 0, DEALT);      // (never hurried: it's the part you watch)
   }
 
-  let W = 1, H = 1, P = 0, air = null; const S = () => P * SCREENS;
+  let W = 1, H = 1, P = 0, air = null, grass = null; const S = () => P * SCREENS;
   const row = { w: 1, h: 1, gap: 1, x: 0, y: 0, run: 0, pan: 0 };
   function layout() {
     W = sec.clientWidth; H = sec.clientHeight; from = null;
@@ -92,17 +92,17 @@ export function deck({ reduce, fine, sound, seek }) {
     const top = small ? 126 : clamp(W * .022, 16, 42) + 76 + clamp(H * .02, 12, 22);
     const foot = small ? 180 : clamp(H * .02, 12, 20) + clamp(W * .02, 19, 36) + clamp(W * .0115, 13.5, 19) * 1.95 + clamp(H * .036, 18, 40) + clamp(W * .0092, 12, 17) * 2.7 + 16;
     const shape = small ? .7 : .8;
-    row.h = Math.min((H - top - foot) * (small ? .92 : .86), (small ? W * .8 : W * .34) / shape); row.w = row.h * shape; row.gap = small ? 14 : W * .02;
+    row.gap = small ? 14 : W * .02; const three = W < 960 ? W : (W * .8 - row.gap * 2) / 3;      // all three side by side, clear of the altitude line
+    row.h = Math.min((H - top - foot) * (small ? .92 : .86), (small ? W * .8 : Math.min(three, W * .34)) / shape); row.w = row.h * shape;
     const all = cards.length * row.w + (cards.length - 1) * row.gap;
-    const more = all + pad * 2 > W; row.x = (more ? pad : (W - all) / 2) + row.w / 2;
+    const more = all + pad * 2 > W + 2; head.querySelector('.deck__nav').hidden = !more; row.x = (more ? pad : (W - all) / 2) + row.w / 2;
     row.run = more ? all + pad * 2 - W : 0;
     row.y = top + (H - top - foot) / 2; if (small) row.y = Math.max(top + row.h / 2, H * .43);
     box.style.setProperty('--cw', `${row.w}px`);      // the words are sized to the card
     for (const c of cards) { c.el.style.width = `${row.w}px`; c.turn.style.height = `${row.h}px`; }
     Object.assign(head.style, { left: `${row.x - row.w / 2}px`, right: `${more ? pad : row.x - row.w / 2}px`, top: `${row.y - row.h / 2}px` });
     air?.resize(W, H);
-    // the field is as tall as the screen, with the desk in the middle of it, and grass on either side
-    const w = H * 1122 / 1610, x = W / 2 - w * .515; land.style.setProperty('--w', `${px(w)}px`); land.style.setProperty('--x', `${px(x + W * 1.3)}px`);
+    grass?.resize(W, H);
   }
 
   /* ───────── the row: drag, swipe, sideways wheel, arrows. All of them just move the scroll ───────── */
@@ -208,12 +208,13 @@ export function deck({ reduce, fine, sound, seek }) {
   /* ───────── up, and down: the climb, how high we are, and the landing ───────── */
   const alt = sec.querySelector('.alt'), now = alt.querySelector('.alt__now'), num = now.querySelector('b'), what = now.querySelector('span'), sky = () => sec.querySelector('.ride__sky');
   alt.querySelectorAll('button').forEach((b, i) => b.addEventListener('click', () => seek(STOPS[i][0], { duration: 1.6 })));
+  const album = photos(sec, end.querySelector('.desk__open'));
   let climbed = reduce ? 1 : 0, ready = false, landing = 0, there = false, shown = '', called = '';
   function flight(dt, s) {
     const root = document.documentElement.classList;
     // up to 30,000 ft, by itself; a scroll hurries it along
     if (ready && climbed < 1) climbed = Math.min(1, climbed + dt * (s > .01 ? 2.4 : 1) / CLIMB);
-    if (climbed === 1 && makePuffs.done !== true) { makePuffs.done = true; makePuffs(); }
+    if (climbed === 1 && makePuffs.done !== true) { makePuffs.done = true; makePuffs(); setTimeout(() => import('./field.js').then(({ hill }) => hill(land, { small: W < 761, reduce })).then((g) => { grass = g; layout(); }).catch((e) => { console.warn('V12: no hill', e); field.classList.add('is-plain'); }), reduce ? 0 : 700); }
     landing = clamp(landing + (s > DROP + .1 ? dt : dt * (s < DROP - 1 ? -4 : -1.3)) / (reduce ? .001 : LAND));
     const up = 1 - (1 - climbed) ** 3, fell = 1 - (1 - landing ** 1.7) ** 3, feet = FEET(P) * up * (1 - fell);
 
@@ -228,12 +229,11 @@ export function deck({ reduce, fine, sound, seek }) {
     if (seen) egg.style.transform = `translate(${px(ptr.x * 16)}px, ${px(ptr.y * 10 + (reduce ? 0 : Math.sin(clock * .9) * 9))}px) rotate(${(reduce ? 0 : Math.sin(clock * .6) * .8 - (1 - up) * 9).toFixed(2)}deg)`;
 
     // straight down to the ground: the work and the sky go up, and the field comes up from below, out of the mist
-    if (landing < 1) air?.render(dt, clock, ptr, 1.72 + 1.5 * feet / 30000);
+    if (fell < .7) air?.render(dt, clock, ptr, 1.72 + 1.5 * feet / 30000);
     const el = sky(); if (el) el.style.transform = fell ? `translateY(${px(-fell * H * .45)}px)` : '';
     if (fell) blue.style.opacity = (TINT(P) * (1 - smooth(span(fell, 0, .5)))).toFixed(3);
     box.style.transform = fell ? `translateY(${px(-fell * H * 1.15)}px)` : ''; if (fell > .9) box.style.visibility = 'hidden';
-    field.style.visibility = fell ? 'visible' : 'hidden'; if (fell) { land.style.transform = `translateY(${px((1 - fell) * H * 1.3)}px)`; dusk.style.opacity = smooth(span(fell, .5, .85)).toFixed(3); }
-    root.toggle('is-warm', fell > .55);
+    field.style.visibility = fell ? 'visible' : 'hidden'; if (fell) { land.style.transform = `translateY(${px((1 - fell) * H * 1.12)}px)`; dusk.style.opacity = smooth(span(fell, .45, .8)).toFixed(3); grass?.render(dt, clock, ptr, 1 - fell); } else album.close();
     const down = fell > .93; if (down !== there) { there = down; end.classList.toggle('is-there', down); } end.style.visibility = fell > .8 ? 'visible' : 'hidden';
   }
   // the button, until we land
