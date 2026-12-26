@@ -111,6 +111,28 @@ document.fonts?.ready.then(measure);
 addEventListener('load', measure);
 requestAnimationFrame(frame);
 
+/* ───────── worked with: the names go round, one row at a time ───────── */
+{
+  const box = hero.querySelector('.with'), wheel = box.querySelector('.with__wheel'), names = [...wheel.children], n = names.length;
+  if (reduce) names.forEach((el, i) => { el.style.transform = `translateY(${(i - (n - 1) / 2) * 100}%)`; });      // all of them, standing still
+  else {
+    const rows = [...names, ...names.map((el) => wheel.appendChild(el.cloneNode(true)))], all = rows.length;
+    const place = (at) => rows.forEach((el, i) => {
+      const y = ((i - at + all / 2) % all + all) % all - all / 2, d = Math.abs(y);      // rows from the middle, wrapping round
+      el.style.transform = `translateY(${(y * 100).toFixed(2)}%)`;
+      el.style.opacity = (d < 1 ? 1 - .72 * d : Math.max(0, .28 - .19 * (d - 1))).toFixed(3);
+    });
+    let at = 0; place(0);
+    setInterval(() => {
+      if (document.hidden || hero.style.visibility === 'hidden') return;
+      const from = at++, t0 = performance.now();
+      const turn = (t) => { const k = clamp((t - t0) / 800); place(from + 1 - (1 - k) ** 4); if (k < 1) requestAnimationFrame(turn); };
+      requestAnimationFrame(turn);
+      box.querySelector('svg').animate([{ transform: 'none' }, { transform: 'translateX(.3em)', offset: .35 }, { transform: 'none' }], { duration: 1100, easing: 'cubic-bezier(.4, 0, .2, 1)' });
+    }, 2000);
+  }
+}
+
 // the load-in (as in V2): the sky settles, the face drops in, then the name and ring
 if (!reduce) {
   const ease = 'cubic-bezier(.23, 1, .32, 1)';
@@ -118,6 +140,7 @@ if (!reduce) {
   inn(document.querySelector('.ride__photo'), [{ opacity: 0 }, { opacity: 1 }], 0, 1800);
   inn(face, [{ opacity: 0, scale: .96, marginTop: '-60px' }, { opacity: 1, scale: 1, marginTop: '0px' }], 450, 1300);
   hat.animate([{ opacity: 0, marginTop: '-260px', rotate: '-9deg' }, { opacity: 1, offset: .3 }, { marginTop: '7px', rotate: '1.5deg', offset: .72 }, { opacity: 1, marginTop: '0px', rotate: '0deg' }], { duration: 900, delay: 1350, easing: 'cubic-bezier(.4, 0, .3, 1)', fill: 'backwards' });
+  inn(document.querySelector('.with'), [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], 2200, 900);
   inn(document.querySelector('.hero__ride'), [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], 2000, 900);
   stage.querySelectorAll('.stage__name, .stage__front').forEach((el, i) =>
     inn(el, [{ opacity: 0, filter: 'blur(14px)', transform: 'translateY(30px)' }, { opacity: 1, filter: 'blur(0)', transform: 'none' }], 850 + (i % 2) * 120, 1200));
