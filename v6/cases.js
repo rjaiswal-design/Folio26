@@ -1,39 +1,19 @@
 // V6 · the case studies. Facts and figures come from the CV and the Wealth Tracking deck; anything drawn
 // rather than shipped is captioned as an illustration.
-const A = '../wealth-tracking/assets/';
-const shot = (n, alt) => `<img src="${A}${n}@2x.png" alt="${alt}" loading="lazy" decoding="async" />`;
+import { equity, mountEquity } from './equity.js';
+
 const stats = (...s) => `<dl class="cs-stats">${s.map(([n, t, d]) => `<div><dt>${n}</dt><dd>${t}${d ? `<b>${d}</b>` : ''}</dd></div>`).join('')}</dl>`;
 // a visual with a caption; `mock` borrows one of the live screens from the plane's windows (drawer.js fills it in)
 const fig = (inner, cap, cls = '') => `<figure class="cs-fig"><div class="cs-card ${cls}">${inner}</div><figcaption>${cap}</figcaption></figure>`;
 const mock = (i) => `<div class="cs-mock" data-mock="${i}"></div>`;
 const row = (h, text, visual, flip) => `<section class="cs-row${flip ? ' cs-row--flip' : ''}"><div class="cs-text"><h2>${h}</h2>${text}</div>${visual}</section>`;
 const p = (...t) => t.map((x) => `<p>${x}</p>`).join('');
-// tabs: [label, panel]; the buttons sit under the panels, as segmented controls
-const tabs = (name, list) => `<div class="cs-tabs">${list.map(([, html], i) => `<div class="cs-tabs__panel" role="tabpanel" id="${name}-${i}"${i ? ' hidden' : ''}>${html}</div>`).join('')}
-  <div class="cs-seg" role="tablist">${list.map(([l], i) => `<button type="button" role="tab" aria-controls="${name}-${i}" aria-selected="${!i}">${l}</button>`).join('')}</div></div>`;
-const pair = (a, b, n, t) => `<div class="cs-pair"><div>${shot(a, 'Before')}<span>Before</span></div><div>${shot(b, 'After')}<span>After</span></div></div><p class="cs-pair__stat"><b>${n}</b> ${t}</p>`;
-const gallery = (title, items) => `<div class="cs-shelf"><h3>${title}</h3><div class="cs-shelf__row">${items.map(([n, c]) => `<figure>${shot(n, c)}<figcaption>${c}</figcaption></figure>`).join('')}</div></div>`;
 
 export const CASES = [
   {
-    id: 'indmoney', name: 'INDmoney', short: 'INDmoney', title: ['INDmoney', 'Wealth'], role: 'Senior Product Designer · June 2025 – Present',
-    logo: `<img class="cs-logo" src="${A}s01-ind.svg" alt="" />`,
-    metric: '+243%', label: 'monthly users on equity', blurb: 'Eight ways of tracking money, brought into one view people come back to.',
-    body: () =>
-      row('One view of everything you own', p('When I joined, INDmoney already had tracking products. They were scattered across the app, fairly flat, and the information was often not useful or accurate.', 'We started by bringing every asset into the NetWorth View: one place to see your overall net worth, broken down into assets and liabilities.'),
-        fig(shot('s10-iphone', 'NetWorth View showing total net worth and a breakdown by asset'), 'NetWorth View', 'cs-card--phone'))
-      + row('Two halves of a portfolio, together', p('Some people hold stocks through INDmoney, some through other brokers, and some through both. Those two halves lived in different places, and All Brokers only listed what you held.', 'We rebuilt equity tracking around the whole portfolio, from the overall value down to a single stock.')
-        + stats(['+243%', 'monthly users on equity', '78K → 268K'], ['+53%', 'visits per user', '6.4 → 9.8 a month']),
-        fig(tabs('eq', [['After', shot('s23-phone2-indstocks', 'After: one portfolio value with its history, across brokers')], ['Before', shot('s19-phone-allbrokers', 'Before: a plain list of linked brokers')]]), 'Equity tracking · Tap to compare', 'cs-card--phone cs-card--tabs'), true)
-      + row('The same idea, for every asset', p('Seeing money and understanding it are different things. People should know where their money is, how they invested it, and how it is changing.', 'So the approach that worked for equity went on to savings accounts, bonds and deposits.'),
-        fig(tabs('as', [['Savings', pair('s26-phone1', 's26-phone2', '+115%', 'monthly users, 82K → 177K')], ['Bonds', pair('s27-phone1', 's27-phone2', '+208.8%', 'monthly users, 33K → 102K')], ['Deposits', pair('s28-phone1', 's28-phone2', '+3%', 'monthly users, 96K → 99K')]]), 'Before and after, by asset · Tap to switch', 'cs-card--tabs'))
-      + row('The rest of a financial life', p('New trackers and integrations brought in more of what people own, so they no longer had to piece it together from different places.') + stats(['+30%', 'monthly users on the new trackers', '76K → 100K']),
-        fig(shot('s30-strip', 'Trackers for gold, silver, US stocks, PPF and PMS'), 'New trackers', 'cs-card--wide'), true)
-      + `<p class="cs-say">Today INDmoney tracks <b>₹5,00,000 Cr</b> of portfolios for about <b>2.9M</b> people every month.</p>`
-      + `<section class="cs-inside"><h2>Inside the app</h2>`
-      + gallery('From net worth to a single stock', [['s23-phone1-dashboard', 'Net worth'], ['s23-phone3-holdings', 'Holdings'], ['s23-phone4-stock', 'A single stock']])
-      + gallery('Banks, bonds and deposits', [['s26-phone2', 'Banks'], ['s27-phone2', 'Bonds'], ['s28-phone2', 'Deposits']]) + `</section>`
-      + `<section class="cs-also"><h2>Also at INDmoney</h2><div><article><b>61%</b><h3>InstaCash</h3><p>more in monthly volumes, after new landing pages with a choice of lenders.</p></article><article><b>10K+</b><h3>Tax filing</h3><p>successful filings by day 15, on a platform designed from scratch.</p></article><article><b>452K+</b><h3>INDsocial</h3><p>feed viewers by day 30, on a new social investing platform.</p></article></div></section>`,
+    id: 'indmoney', name: 'INDmoney', short: 'INDmoney',
+    metric: '+243%', label: 'monthly users on equity', blurb: 'Your stocks from different brokers, in one place.',
+    page: equity, mount: mountEquity,
     more: '<a class="cs-link" href="../wealth-tracking/deck.html" target="_blank" rel="noopener">See the full deck ↗</a>',
   },
   {

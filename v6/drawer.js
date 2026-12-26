@@ -7,14 +7,15 @@ export function drawer({ reduce, sound }) {
   const bar = el.querySelector('.drawer__bar'), nav = el.querySelector('.drawer__nav'), cs = el.querySelector('.cs');
   const world = document.querySelector('.world'), top = document.querySelector('.top'), root = document.documentElement;
   const mocks = [...document.querySelectorAll('.ride__phone')];
-  let cur = null, settled = false, from = null, pushed = false, timer = 0;
+  let cur = null, settled = false, from = null, pushed = false, timer = 0, unmount = null;
   history.scrollRestoration = 'manual';
 
   nav.innerHTML = CASES.map((c) => `<button type="button" data-go="${c.id}">${c.short}</button>`).join('');
 
   function fill(c) {
     const next = CASES[(CASES.indexOf(c) + 1) % CASES.length];
-    cs.innerHTML = `<header class="cs-top">${c.logo || ''}<h1>${c.title[0]}<span class="script">${c.title[1]}</span></h1><p>${c.role}</p></header>${c.body()}
+    unmount?.(); unmount = null; el.classList.toggle('drawer--light', !!c.page); cs.classList.toggle('cs--page', !!c.page);
+    cs.innerHTML = `${c.page ? c.page() : `<header class="cs-top"><h1>${c.title[0]}<span class="script">${c.title[1]}</span></h1><p>${c.role}</p></header>${c.body()}`}
       <footer class="cs-end"><h2>Thanks for reading</h2><button type="button" class="cs-next" data-go="${next.id}"><span>${next.name}</span><i aria-hidden="true">→</i></button>
       <div class="cs-end__links">${c.more || ''}<button type="button" class="cs-link" data-close>Back to the plane</button></div></footer>`;
     cs.querySelectorAll('[data-mock]').forEach((m) => {
@@ -23,6 +24,7 @@ export function drawer({ reduce, sound }) {
     nav.querySelectorAll('button').forEach((b) => (b.dataset.go === c.id ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')));
     sheet.setAttribute('aria-label', `${c.name} case study`);
     scroller.scrollTop = 0;
+    unmount = c.mount?.(cs, scroller, reduce) || null;
   }
   const rise = (delay) => { if (!reduce) [...cs.querySelectorAll('.cs-top > *, .cs-row:first-of-type')].forEach((n, i) => n.animate([{ opacity: 0, transform: 'translateY(36px)' }, { opacity: 1, transform: 'none' }], { duration: 700, delay: delay + i * 70, easing: 'cubic-bezier(.23, 1, .32, 1)', fill: 'backwards' })); };
 
@@ -44,7 +46,7 @@ export function drawer({ reduce, sound }) {
     el.classList.remove('is-settled'); void sheet.offsetHeight; el.classList.remove('is-open'); sheet.style.transform = '';
     root.style.overflow = ''; root.classList.remove('is-reading'); world.inert = false; top.inert = false; window.lenis?.start();
     from?.focus({ preventScroll: true });
-    timer = setTimeout(() => { el.hidden = true; cs.replaceChildren(); }, reduce ? 0 : 560);
+    timer = setTimeout(() => { el.hidden = true; unmount?.(); unmount = null; cs.replaceChildren(); }, reduce ? 0 : 560);
   }
   const open = (id, trigger) => { if (!cur) { history.pushState({ drawer: 1 }, '', `#case-${id}`); pushed = true; } show(id, trigger); };
   const close = () => { if (!cur) return; if (pushed) { pushed = false; history.back(); } else history.replaceState(null, '', location.pathname); hide(); };
@@ -54,7 +56,7 @@ export function drawer({ reduce, sound }) {
     if (!cur) return;
     if (e.key === 'Escape') close();
     if (e.key === 'Tab') {   // keep the focus in here
-      const f = [...sheet.querySelectorAll('button, a[href]')].filter((n) => n.offsetParent), a = document.activeElement;
+      const f = [...sheet.querySelectorAll('button, a[href], input')].filter((n) => n.offsetParent), a = document.activeElement;
       if (e.shiftKey && (a === f[0] || a === scroller)) { e.preventDefault(); f.at(-1).focus(); } else if (!e.shiftKey && a === f.at(-1)) { e.preventDefault(); f[0].focus(); }
     }
   });
@@ -63,11 +65,7 @@ export function drawer({ reduce, sound }) {
     const b = e.target.closest('button'); if (!b) return;
     if (b.hasAttribute('data-close')) return close();
     if (b.dataset.go) return show(b.dataset.go);
-    if (b.role === 'tab' || b.getAttribute('role') === 'tab') {
-      const box = b.closest('.cs-tabs');
-      box.querySelectorAll('[role=tab]').forEach((t) => t.setAttribute('aria-selected', t === b));
-      box.querySelectorAll('[role=tabpanel]').forEach((x) => { const on = x.id === b.getAttribute('aria-controls'); x.hidden = !on; if (on && !reduce) x.animate([{ opacity: 0, transform: 'scale(.98)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.23, 1, .32, 1)' }); });
-    } else if (b.closest('[data-invite]')) { const on = b.classList.toggle('is-on'); b.textContent = on ? 'Invited' : 'Invite'; }
+    if (b.closest('[data-invite]')) { const on = b.classList.toggle('is-on'); b.textContent = on ? 'Invited' : 'Invite'; }
     else if (b.closest('[data-player]')) { const off = b.closest('[data-player]').classList.toggle('is-alone'); b.textContent = off ? 'Show products' : 'Hide products'; b.setAttribute('aria-pressed', !off); }
   });
 
