@@ -1,7 +1,7 @@
 // V8 · the ride: V7's cabin (../v7/ride.js), with a way down to it.
 //
 //   fold 1       the hero, over its own sky.
-//   fold 2       the camera sinks: the hero leaves upwards, a sea of cloud goes by, then it's all blue and the text
+//   fold 2       the camera sinks: the hero leaves upwards, "worked with" goes by over a sea of cloud, then it's all blue and the text
 //                lights up letter by letter with the scroll. (story)
 //   fold 3       the blue clears, and the camera pulls back from it: it was the view from a cabin window. The
 //                case studies come in there, one window after another. (POSES)
@@ -21,28 +21,33 @@ const LENS = 1.6;                    // focal length in screen heights
 const GLASS = -.15, OUT = -.27;      // how far behind the wall the pane is, and the things outside it
 const UP = .665, TOP = .29;          // how far a shade travels, and where its edge rests when it's up
 
+// the scroll, in screens. The clouds got one more of their own for "worked with", so what comes after them is timed
+// as before and moved along by it: late(p)
+const SCREENS = 11.5, at = (screens) => screens / SCREENS, late = (p) => (p * (SCREENS - 1) + 1) / SCREENS;
+
 // p, which window it's level with, how far back it is (0 the glass fills the screen, 1 sat in the seat)
 const POSES = [
   [0, 0, 0], [.325, 0, 0], [.445, 0, 1], [.505, 0, 1],                                          // folds 1 and 2; pull back from NIFT's window
   [.585, 1, 1], [.635, 1, 1], [.715, 2, 1], [.765, 2, 1], [.845, 3, 1], [.895, 3, 1],          // Zee5, Zepto, INDmoney
   [.95, 4, 1], [.955, 4, 1], [1, 4, 0],                                                        // an empty seat; out through the glass
-];
+].map(([p, ...pose]) => [p && late(p), ...pose]);
 const SEATS = 5;
-export const RIDE = { screens: 10.5, first: .475 };
+export const RIDE = { screens: SCREENS, first: late(.475) };
 
 // a value along the scroll: smooth through its points, never past them (Fritsch–Carlson)
 const track = (P) => {
   const n = P.length, D = P.slice(1).map((p, i) => (p[1] - P[i][1]) / (p[0] - P[i][0])), M = P.map((_, i) => (i === 0 || i === n - 1 ? 0 : D[i - 1] * D[i] <= 0 ? 0 : 2 / (1 / D[i - 1] + 1 / D[i])));
   return (x) => { if (x <= P[0][0]) return P[0][1]; if (x >= P[n - 1][0]) return P[n - 1][1]; let i = 0; while (x > P[i + 1][0]) i++; const h = P[i + 1][0] - P[i][0], t = (x - P[i][0]) / h, t2 = t * t, t3 = t2 * t; return (2 * t3 - 3 * t2 + 1) * P[i][1] + (t3 - 2 * t2 + t) * h * M[i] + (3 * t2 - 2 * t3) * P[i + 1][1] + (t3 - t2) * h * M[i + 1]; };
 };
-// fold 2, in screen heights: where the hero, the bank of blue (three screens tall) and the text are
-const HERO = track([[0, 0], [.115, -1.35]]), BLUE = track([[.02, 1.5], [.10, .70], [.165, -.06], [.285, -.30], [.385, -3.1]]);
-const TEXT = track([[.085, .62], [.16, 0], [.28, -.05], [.355, -1.15]]), LIT = [.135, .272];
+// fold 2, in screen heights: where the hero, "worked with", the bank of blue (three screens tall) and the text are
+const HERO = track([[0, 0], [at(1.2), -1.35]]), WITH = track([[at(.82), .52], [at(1.3), 0], [at(1.8), -.05], [at(2.5), -.80]]);
+const BLUE = track([[at(.2), 1.5], [at(1.3), .98], [late(.10), .70], [late(.165), -.06], [late(.285), -.30], [late(.385), -3.1]]);
+const TEXT = track([[late(.085), .62], [late(.16), 0], [late(.28), -.05], [late(.355), -1.15]]), LIT = [late(.135), late(.272)];
 
 export function ride({ reduce, fine, sound }) {
   const sec = document.querySelector('.ride'), phones = [...sec.querySelectorAll('.ride__phone')];
   const hero = sec.querySelector('.hero'), photo = sec.querySelector('.ride__photo');
-  const blue = sec.querySelector('.story__blue'), text = sec.querySelector('.story'), letters = [];
+  const blue = sec.querySelector('.story__blue'), text = sec.querySelector('.story'), worked = sec.querySelector('.with--fold'), letters = [];
   const marks = [];
   {   // each letter on its own, kept together in words; screen readers get the sentence. A company (<b>) also gets
       // a white plate with the name on it again, which wipes across as the light gets there
@@ -194,6 +199,7 @@ export function ride({ reduce, fine, sound }) {
     hero.style.visibility = photo.style.visibility = early ? 'visible' : 'hidden';
     if (early) { hero.style.transform = `translateY(${px(hy * H * 1.06)}px)`; photo.style.transform = `translateY(${px(hy * H)}px)`; }
     const wet = by < 1.45 && by > -3.05; blue.style.visibility = wet ? 'visible' : 'hidden'; if (wet) blue.style.transform = `translateY(${px(by * H)}px)`;
+    const wy = WITH(P), names = wy < .515 && wy > -.79; worked.style.visibility = names ? 'visible' : 'hidden'; if (names) worked.style.transform = `translateY(${px(wy * H)}px)`;
     const reading = ty < .61 && ty > -1.14; text.style.visibility = reading ? 'visible' : 'hidden';
     if (reading) {
       text.style.transform = `translateY(${px(ty * H)}px)`;
@@ -214,7 +220,7 @@ export function ride({ reduce, fine, sound }) {
         else if (off < .8 && w.p === 0 && w.goal === null) go(w, .1);
       }
       if (reduce && back > .5 && !w.touched) w.p = 1;
-      const show = off < 1.2 && (back > .12 || dive.w) && P < .953;
+      const show = off < 1.2 && (back > .12 || dive.w) && P < late(.953);
       w.el.style.visibility = w.phone.style.visibility = show ? 'visible' : 'hidden';
       if (!show) continue;
       w.k = K(0) / S;
@@ -228,8 +234,8 @@ export function ride({ reduce, fine, sound }) {
       }
     }
     sound.follow(.55, speed, back * .85);
-    document.documentElement.classList.toggle('is-under', P > .055 && P < .985);
-    document.documentElement.classList.toggle('is-up', P >= .985);
+    document.documentElement.classList.toggle('is-under', P > at(.58) && P < late(.985));
+    document.documentElement.classList.toggle('is-up', P >= late(.985));
     const box = sec.getBoundingClientRect();
     document.documentElement.classList.toggle('is-seated', back > .32 && box.top < 60 && box.bottom > 60);
     gl?.render({ dt, clock, ex, ey, ez, ptr, back, q, drift, see: P > .004 });

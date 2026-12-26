@@ -111,9 +111,9 @@ document.fonts?.ready.then(measure);
 addEventListener('load', measure);
 requestAnimationFrame(frame);
 
-/* ───────── the names go round, one row at a time ───────── */
-{
-  const box = hero.querySelector('.with'), wheel = box.querySelector('.with__wheel'), names = [...wheel.children], n = names.length;
+/* ───────── the names go round, one row at a time (fold 1, and over the clouds) ───────── */
+for (const box of document.querySelectorAll('.with')) {
+  const wheel = box.querySelector('.with__wheel'), names = [...wheel.children], n = names.length;
   if (reduce) names.forEach((el, i) => { el.style.transform = `translateY(${(i - (n - 1) / 2) * 100}%)`; });      // all of them, standing still
   else {
     const rows = [...names, ...names.map((el) => wheel.appendChild(el.cloneNode(true)))], all = rows.length;
@@ -124,7 +124,7 @@ requestAnimationFrame(frame);
     });
     let at = 0; place(0);
     setInterval(() => {
-      if (document.hidden || hero.style.visibility === 'hidden') return;
+      if (document.hidden || getComputedStyle(box).visibility === 'hidden') return;
       const from = at++, t0 = performance.now();
       const turn = (t) => { const k = clamp((t - t0) / 800); place(from + 1 - (1 - k) ** 4); if (k < 1) requestAnimationFrame(turn); };
       requestAnimationFrame(turn);

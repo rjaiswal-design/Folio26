@@ -57,6 +57,9 @@ nav.iter { left: 14px; bottom: 14px; translate: 0 0; } nav.iter small, nav.iter 
 .with__wheel b { position: absolute; left: 0; top: 0; font-weight: 500; will-change: transform, opacity; }
 
 /* ── fold 2 ── */
+.with--fold { z-index: 5; top: 60%; bottom: auto; height: 0; visibility: hidden; will-change: transform; font-size: min(3.7vw, 7.4vh); }
+.with--fold::before { content: ""; position: absolute; z-index: -1; left: calc(var(--pad) * -1); right: calc(var(--pad) * -1); top: -36vh; height: 72vh;      /* the air behind it a little deeper, so white reads on the clouds */
+  background: linear-gradient(180deg, rgba(52, 104, 176, 0), rgba(52, 104, 176, .62) 38%, rgba(52, 104, 176, .62) 62%, rgba(52, 104, 176, 0)); }
 .ride__sky { will-change: transform; }
 .story__blue { position: absolute; z-index: 2; left: 0; right: 0; top: 0; height: 300%; visibility: hidden; pointer-events: none; will-change: transform;
   background: linear-gradient(180deg, rgba(74, 126, 184, 0) 0%, rgba(68, 120, 182, .42) 9%, rgba(52, 106, 178, .86) 17%, #2b64b0 24%, #2560b0 38%, #2f69b5 62%, rgba(62, 120, 188, .92) 78%, rgba(98, 150, 202, .5) 89%, rgba(130, 175, 214, 0) 100%); }
@@ -90,5 +93,6 @@ nav.iter { left: 14px; bottom: 14px; translate: 0 0; } nav.iter small, nav.iter 
   .top { padding-inline: 22px; } .top__mail, .talk { display: none; } .top__nav { gap: 20px; font-size: 13px; }
   .story { left: 22px; right: 18px; bottom: 14%; font-size: min(8.4vw, 5.4vh); letter-spacing: -.065em; }
   .with { left: 22px; right: 22px; bottom: 24%; font-size: 19px; } .with i { margin: 0 .4em; }
+  .with--fold { top: 56%; bottom: auto; font-size: 20px; } .with--fold::before { left: -22px; right: -22px; }
 }
 .is-flat .pane > :not(.pane__hit) { color: var(--ink); }
