@@ -26,7 +26,7 @@ function measure() {
 /* ───────── scroll ───────── */
 const lenis = reduce ? null : new Lenis({ lerp: 0.085, syncTouch: false });
 if (lenis) window.lenis = lenis;
-const yFor = (el) => PIN * (el === plane ? RIDE.first : el === hero ? RIDE.hello : el === world ? 0 : 1);      // the cards, the top, and "Let's talk" at the end
+const yFor = (el) => PIN * (el === plane ? RIDE.first : el === hero || el === world ? 0 : 1);      // the cards, the top, and "Let's talk" at the end
 document.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => {
   const el = document.querySelector(a.getAttribute('href'));
   if (!el) return;
@@ -44,7 +44,6 @@ function frame(t) {
 const sound = cabinSound(document.querySelector('.top__sound'));
 const seek = (p, o = {}) => { const y = PIN * p; if (lenis) lenis.scrollTo(y, { duration: .9, ...o }); else scrollTo(0, y); };
 const flight = deck({ reduce, seek, fine, sound, next: () => lenis?.scrollTo(PIN * RIDE.intro, { duration: 1.9, easing: (t) => (t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2) }) });
-document.querySelector('.peek').addEventListener('click', () => seek(RIDE.hello, { duration: 2 }));
 // "hop on": the engines come up and it takes you to the cards
 document.querySelector('.hero__ride').addEventListener('click', () => {
   sound.start();

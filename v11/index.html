@@ -29,8 +29,8 @@
   <script>document.documentElement.dataset.wait = 'cabin'; setTimeout(function () { delete document.documentElement.dataset.wait; }, 9000);</script>
 </head>
 <body>
-  <!-- V11 · a story: in the seat by the window, nothing else. Go out of it, and there's Saksham, laid out as in V7. Then the work, and
-       the plane lands in a field, in one go. The egg and the field are pictures (assets/); (main.js, deck.js, cabin.js) -->
+  <!-- V11 · a story: from the seat by the window you see Saksham outside, on an egg, and the page flies you out through it as it opens.
+       Then the work, and the plane lands in a field, in one go. The egg and the field are pictures (assets/); (main.js, deck.js, cabin.js) -->
   <div class="sky" aria-hidden="true"><i class="sky__low"></i><i class="sky__high"></i></div>
   <header class="top">
     <nav class="top__nav" aria-label="Primary">
@@ -54,13 +54,11 @@
         <p class="stage__name stage__name--first" aria-hidden="true">Saksham</p>
         <p class="stage__name stage__name--last" aria-hidden="true">Jamwal</p>
         <img class="stage__ring" src="../v2/assets/ring.svg" alt="" width="953.8" height="441.177" />
-        <img class="stage__egg" src="assets/saksham-egg.png" alt="Saksham in a captain’s cap and a navy suit, walking across a flying fried egg with a briefcase" width="1500" height="1040" />
+        <img class="stage__egg" src="assets/egg.webp" alt="Somebody in a suit, with a briefcase, walking across a flying fried egg" width="1500" height="1014" />
       </div>
       <!-- a click goes to the work (main.js) -->
       <button type="button" class="hero__ride">Hop on, I’ll show<br />you my work. <span aria-hidden="true">↓</span></button>
     </div>
-    <!-- the only thing on the first frame besides the window -->
-    <button type="button" class="peek" aria-label="Look out of the window">↓</button>
       <!-- the loader: a plane crosses while each name has its turn, then the page moves on to the text (deck.js) -->
       <div class="with with--fold">
         <p class="sr-only">Worked with INDmoney, Zepto and Zee5</p>

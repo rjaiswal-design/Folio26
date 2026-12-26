@@ -1,10 +1,7 @@
-// V11 · the story the scroll plays. First the window, in screens of scroll from the top (r):
+// V11 · the story. It opens by itself: the seat by the window, with Saksham and the egg already outside it, and in FLY_OUT
+// seconds we're through it (cabin.js). Then the scroll plays the rest, in screens of scroll (s):
 //
-//   0    in the seat: only the window, with sky in it
-//   0–1  leaning in and out through it (cabin.js), until nothing of it is left
-//   .85  out there is Saksham: V7's name, and the egg. They come in by themselves
-//
-//   then the rest, in screens of scroll after that (s = r - OUT):
+//   0    out there: the name, and the egg
 //   .3   the loader, which moves on by itself; 2.3 the intro lights up letter by letter
 //   3.3  the words dim, and one at a time each company's icon puffs up and lets a card out, onto a pile
 //   4.5  the cards flap out into a row, which runs sideways with the scroll (or drag, swipe, arrows)
@@ -21,9 +18,9 @@ const mix = (a, b, t) => a + (b - a) * t;
 const smooth = (t) => t * t * (3 - 2 * t), ease = (t) => (t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2), span = (t, a, b) => clamp((t - a) / (b - a));
 const glide = (t) => t * t * t * (t * (t * 6 - 15) + 10);
 
-const OUT = 1.7, SCREENS = OUT + 6.5 + .5, at = (s) => (s + OUT) / SCREENS;
+const SCREENS = 7, at = (s) => s / SCREENS, HOLD = .3, FLY_OUT = 2.8;      // HOLD: a moment in the seat first
 const PILE = 3.3, NEXT = .24, FAN = 4.1, DEAL = 4.5, ROW = 5.2, PAN = 1.3, DROP = ROW + PAN, LAND = 1.5;      // when each part starts, and how long the row takes to go by
-export const RIDE = { screens: SCREENS, first: at(ROW), intro: at(2.36), hello: 1.25 / SCREENS };
+export const RIDE = { screens: SCREENS, first: at(ROW), intro: at(2.36) };
 // how the pile lies, from the top: a turn, and a nudge as a share of a card. BORN: the order on the pile, bottom first.
 // NIFT has no icon in the sentence: it's under the first card, and shows when the pile fans
 const LIE = [[4, .02, 0], [-6, -.07, .02], [11, .10, .01], [-13, -.13, .03]], BORN = [1, 2, 3, 0], SMALL = .6;
@@ -80,7 +77,8 @@ export function deck({ reduce, fine, sound, next, seek }) {
     hasCase: !!el.dataset.case, ph: 1,
   }));
   // the three icons in the sentence
-  import('../v8/puffs.js').then(({ puffs }) => { puffy = puffs(marks.map((m) => m.puff), { one: true }); marks.forEach((m, i) => puffy.draw(i, 0, { x: 0, y: 0 })); }).catch(() => marks.forEach((m) => m.puff.remove()));
+  // (after the flight, so making them doesn't make it stutter)
+  const makePuffs = () => import('../v8/puffs.js').then(({ puffs }) => { puffy = puffs(marks.map((m) => m.puff), { one: true }); marks.forEach((m, i) => puffy.draw(i, 0, { x: 0, y: 0 })); }).catch(() => marks.forEach((m) => m.puff.remove()));
   const view = sheetView({ reduce, aside: '.card, .deck__head, .foot' });
 
   // the middle of each icon, with the text at rest: where the cards come out
@@ -101,7 +99,7 @@ export function deck({ reduce, fine, sound, next, seek }) {
     play.deal = go(play.deal, s > DEAL && play.fan > .5, 1, DEALT);
   }
 
-  let W = 1, H = 1, P = 0, seat = null, air = null; const S = () => P * SCREENS - OUT;
+  let W = 1, H = 1, P = 0, seat = null, air = null; const S = () => P * SCREENS;
   const row = { w: 1, h: 1, gap: 1, x: 0, y: 0, run: 0, pan: 0 };
   function layout() {
     W = sec.clientWidth; H = sec.clientHeight; from = null;
@@ -226,18 +224,20 @@ export function deck({ reduce, fine, sound, next, seek }) {
     flight(dt, s);
   }
   /* ───────── the window, what's outside it, and the landing ───────── */
-  const peek = sec.querySelector('.peek'), sky = document.createElement('div'); sky.className = 'air'; sec.prepend(sky);
-  let up = 0, landing = 0, there = false;
+  let flown = reduce ? 1 : 0, ready = false, landing = 0, there = false;
   function flight(dt, s) {
-    const r = s + OUT, root = document.documentElement.classList;
-    if (seat) up = Math.min(9, up + dt * (r > .05 ? 3 : 1)); const shade = reduce ? 1 : ease(span(up, .35, 1.5)), lean = ease(span(r, .02, 1));
-    if (seat) seat.draw({ back: 1 - lean, shade: shade * (1 + .12 * smooth(span(lean, .1, .7))), x: ptr.x * .03 * (1 - lean), y: -ptr.y * .02 * (1 - lean), slide: ptr.x * .03 });
-    peek.classList.toggle('is-in', up > 1.6 && r < .06);
-    // Saksham, only once we're out
-    const out = r > .84, hy = HERO(P), early = r > .5 && hy > -1.34; hero.classList.toggle('is-out', out); hero.style.visibility = early ? 'visible' : 'hidden'; if (early) hero.style.transform = `translateY(${px(hy * H * 1.06)}px)`;
-    if (early) egg.style.transform = `translate(${px(ptr.x * 16)}px, ${px(ptr.y * 10 + (reduce ? 0 : Math.sin(clock * .9) * 9))}px) rotate(${(reduce ? 0 : Math.sin(clock * .6) * .8).toFixed(2)}deg)`;
-    sky.style.opacity = (smooth(span(r, .55, 1)) * (1 - smooth(span(s, .15, 1)))).toFixed(3); if (landing < 1) air?.render(dt, clock, ptr);
-    root.toggle('is-red', out && s < .62); root.toggle('is-warm', landing > .3);
+    const root = document.documentElement.classList;
+    // out through the window, by itself; a scroll hurries it along
+    if (seat && ready && flown < 1) flown = Math.min(1, flown + dt * (s > .01 ? 2.4 : 1) / (HOLD + FLY_OUT));
+    if (flown === 1 && makePuffs.done !== true) { makePuffs.done = true; makePuffs(); }
+    const back = 1 - ease(span(flown, HOLD / (HOLD + FLY_OUT), 1));
+    if (seat) seat.draw({ back, shade: 1, x: ptr.x * .03 * back, y: -ptr.y * .02 * back, slide: ptr.x * .03 });
+    // Saksham is out there from the start: small enough to see whole through the glass, and growing as we get to it
+    const hy = HERO(P), seen = hy > -1.34, k = seat ? seat.fit(sec.clientWidth) ** back : 1;
+    hero.style.visibility = seen ? 'visible' : 'hidden'; if (seen) hero.style.transform = `translateY(${px(hy * H * 1.06)}px) scale(${k.toFixed(4)})`;
+    if (seen) egg.style.transform = `translate(${px(ptr.x * 16)}px, ${px(ptr.y * 10 + (reduce ? 0 : Math.sin(clock * .9) * 9))}px) rotate(${(reduce ? 0 : Math.sin(clock * .6) * .8).toFixed(2)}deg)`;
+    if (landing < 1) air?.render(dt, clock, ptr);
+    root.toggle('is-warm', landing > .3);
 
     // the landing: forwards the whole way, down for the first part of it, so it touches down and then rolls out
     landing = clamp(landing + (s > DROP + .1 ? dt : -dt) / (reduce ? .001 : LAND));
@@ -257,8 +257,11 @@ export function deck({ reduce, fine, sound, next, seek }) {
 
   layout(); addEventListener('resize', layout); document.fonts?.ready.then(() => { from = null; });
   // the cover (index.html) lifts when the window is there
-  const lift = () => { delete document.documentElement.dataset.wait; };
-  Promise.all([cabin(sec), running(sec).then((a) => { air = a; layout(); }).catch((e) => console.warn('V11: no clouds', e))]).then(([c]) => { seat = c; layout(); last = 0; requestAnimationFrame(() => requestAnimationFrame(lift)); }).catch((e) => { console.warn('V11: no window', e); up = 9; lift(); });
+  const lift = () => { delete document.documentElement.dataset.wait;
+    // stay in the seat until the first frames, which are slow while everything warms up, are over (1.5 s at most)
+    const t0 = performance.now(); let was = t0, calm = 0;
+    const look = (t) => { calm = t - was < 24 ? calm + 1 : 0; was = t; if (calm > 9 || t - t0 > 1500) ready = true; else requestAnimationFrame(look); }; requestAnimationFrame(look); };
+  Promise.all([cabin(sec), egg.decode().catch(() => {}), running(sec).then((a) => { air = a; layout(); }).catch((e) => console.warn('V11: no clouds', e))]).then(([c]) => { seat = c; layout(); last = 0; requestAnimationFrame(() => requestAnimationFrame(lift)); }).catch((e) => { console.warn('V11: no window', e); flown = 1; lift(); });
   return { progress(p) { P = p; } };
 }
 

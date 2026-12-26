@@ -1,5 +1,5 @@
 // V11 · the seat by the window: one window from V7 (../v7/ride.js, with its shape in ../v7/window.js and its baked light),
-// with a shade that goes up. The canvas is see-through where the glass is, so the page's own sky and portrait show there.
+// with a shade that goes up. The canvas is see-through where the glass is, so the page's own sky, name and egg show there.
 import { ring, rise, inside, BAKE } from '../v7/window.js';
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -130,6 +130,8 @@ export async function cabin(sec) {
   let W = 1, H = 1, F = 1, near = 1, far = 1, seen = '';
   return {
     canvas,
+    // how small something as wide as the screen has to be to fit in the glass from the seat
+    fit: (w) => Math.min(1, .47 * F / (far - GLASS) / w),
     resize(w, h) {
       [W, H] = [w, h]; F = H * LENS; cab.setPixelRatio(Math.min(devicePixelRatio, 2)); cab.setSize(W, H, false); eye.aspect = W / H; eye.updateProjectionMatrix();
       far = (W / H < 1.35 ? Math.max(.86 / (W / H), 1.5) : 1.2) * LENS;      // back in the seat: the whole window, and some wall
