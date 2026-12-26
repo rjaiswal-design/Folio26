@@ -42,14 +42,16 @@ nav.iter { left: 14px; bottom: 14px; translate: 0 0; } nav.iter small, nav.iter 
 .stage__name { top: 520px; font: 500 117px/1 var(--sans); font-stretch: 125%; letter-spacing: -.075em; color: #fff; }
 .stage__name--first { left: 129px; } .stage__name--last { left: auto; right: 129px; }
 .stage__hi { left: 136px; top: 462px; letter-spacing: -.06em; font-size: 42px; font-weight: 500; color: #fff; }
-.hero__ride { font: 500 clamp(20px, 2.15vw, 42px)/1 var(--sans); font-stretch: 125%; letter-spacing: -.065em; color: #fff; }
 .ride__photo { background-image: linear-gradient(180deg, #3f86cc 0%, #5f9fdb 36%, #86b7e6 68%, #a9cdef 100%), url("../v7/assets/sky.jpg"); -webkit-mask: linear-gradient(#000 80%, transparent); mask: linear-gradient(#000 80%, transparent); inset: -14vh -14vw -38vh; }
 
-/* worked with ── (a plane) ── the names, turning */
+/* let me take you on a ride ── (a plane) ── the names, turning */
 .with { position: absolute; z-index: 4; left: var(--pad); right: var(--pad); bottom: max(8.5%, 62px); display: flex; align-items: center; pointer-events: none; color: #fff;
   font: 500 clamp(20px, 2.15vw, 42px)/1.35 var(--sans); font-stretch: 125%; letter-spacing: -.065em; white-space: nowrap; }
 .with i { flex: 1; height: 1px; margin: 0 1.1em; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .75)); }
 .with svg + i { background: linear-gradient(90deg, rgba(255, 255, 255, .75), transparent); }
+.with__ride { flex: none; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-stretch: inherit; letter-spacing: inherit; line-height: 1; text-align: left; cursor: pointer; pointer-events: auto; }
+.with__ride:active { transform: scale(.98); }
+.with__ride:focus-visible { outline: 2px solid #fff; outline-offset: 6px; border-radius: 4px; }
 .with svg { flex: none; width: 1.15em; height: 1.15em; }
 .with__wheel { position: relative; width: 5.65em; height: 1.35em; }
 .with__wheel b { position: absolute; left: 0; top: 0; font-weight: 500; will-change: transform, opacity; }
@@ -87,7 +89,6 @@ nav.iter { left: 14px; bottom: 14px; translate: 0 0; } nav.iter small, nav.iter 
 @media (max-width: 760px) {
   .top { padding-inline: 22px; } .top__mail, .talk { display: none; } .top__nav { gap: 20px; font-size: 13px; }
   .story { left: 22px; right: 18px; bottom: 14%; font-size: min(8.4vw, 5.4vh); letter-spacing: -.065em; }
-  .hero__ride { font-size: 24px; }
-  .with { left: 22px; right: 22px; bottom: 29%; font-size: 20px; } .with i { margin: 0 .5em; }
+  .with { left: 22px; right: 22px; bottom: 24%; font-size: 19px; } .with i { margin: 0 .4em; }
 }
 .is-flat .pane > :not(.pane__hit) { color: var(--ink); }
