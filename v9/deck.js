@@ -11,7 +11,6 @@
 //   The clouds (../v8/clouds.js) hold still behind it all.
 import { sheetView } from '../v7/sheet.js';
 import { clouds } from '../v8/clouds.js';
-import { flyby } from './flyby.js';
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const mix = (a, b, t) => a + (b - a) * t;
@@ -37,7 +36,7 @@ const TEXT = track([[at(1.39), .80], [at(2.28), 0], [1, 0]]), LIT = [at(2.28), a
 
 export function deck({ reduce, fine, sound, next, seek }) {
   const sec = document.querySelector('.ride'), hero = sec.querySelector('.hero'), box = sec.querySelector('.deck'), head = sec.querySelector('.deck__head');
-  const blue = sec.querySelector('.story__blue'), text = sec.querySelector('.story'), worked = sec.querySelector('.flyby'), letters = [];
+  const blue = sec.querySelector('.story__blue'), text = sec.querySelector('.story'), worked = sec.querySelector('.with--fold'), letters = [];
   const marks = []; let puffy = null;
   {   // each letter on its own, kept together in words; screen readers get the sentence. A company (<b>) also gets
       // its puffy icon in front of it (puffs.js)
@@ -54,7 +53,23 @@ export function deck({ reduce, fine, sound, next, seek }) {
     });
     text.replaceChildren(span('sr-only', say), all);
   }
-  const loader = flyby({ el: worked, reduce, next });
+  // the loader: about a second for each name. When it's done, and nobody is scrolling, it moves on by itself, once;
+  // it's ready again from the top of the page
+  const names = [...worked.querySelectorAll('.with__wheel b')], TURN = 1.05, FULL = TURN * names.length;
+  const load = { t: 0, ready: true, idle: 0, far: 0, was: -1 };
+  const showNames = (turned, go) => {
+    names.forEach((el, i) => { const y = i - turned, d = Math.abs(y); el.style.transform = `translateY(${(y * 100).toFixed(2)}%)`; el.style.opacity = (d < 1 ? 1 - .68 * d : .32 - .12 * (d - 1)).toFixed(3); });
+    worked.style.setProperty('--go', go.toFixed(4));
+  };
+  if (reduce) { showNames(1, .5); names.forEach((el) => { el.style.opacity = 1; }); } else showNames(0, 0);
+  function loader(dt, moved, up) {
+    const s = P * SCREENS; load.idle = moved ? 0 : load.idle + dt; load.far = Math.max(load.far, s);
+    if (s < .1) { load.t = 0; load.ready = true; load.far = 0; }
+    if (s > 1.6 || s < load.far - .2) load.ready = false;
+    if (up < .3 && up > -.4) load.t = Math.min(FULL + .3, load.t + dt);
+    if (load.t !== load.was) { load.was = load.t; let turned = 0; for (let i = 1; i < names.length; i++) turned += 1 - (1 - clamp((load.t - i * TURN) / .6)) ** 4; showNames(turned, smooth(clamp(load.t / FULL))); }
+    if (load.ready && load.t >= FULL + .3 && load.idle > .2 && s > .4) { load.ready = false; next?.(); }
+  }
   const cards = [...box.querySelectorAll('.card')].map((el, i, all) => ({
     i, late: BORN[i], deep: all.length - 1 - BORN[i], el, turn: el.querySelector('.card__turn'), words: el.querySelector('.card__words'), phone: el.querySelector('.card__phone'),
     hasCase: !!el.dataset.case, ph: 1,
@@ -98,7 +113,7 @@ export function deck({ reduce, fine, sound, next, seek }) {
     for (const c of cards) { c.el.style.width = `${row.w}px`; c.turn.style.height = `${row.h}px`; }
     Object.assign(head.style, { left: `${row.x - row.w / 2}px`, right: `${row.run ? pad : row.x - row.w / 2}px`, top: `${row.y - row.h / 2}px` });
     box.classList.toggle('is-still', !row.run);
-    loader.layout(); gl?.resize();
+    gl?.resize();
   }
 
   /* ───────── the row: drag, swipe, sideways wheel, arrows. All of them just move the scroll ───────── */
@@ -155,7 +170,7 @@ export function deck({ reduce, fine, sound, next, seek }) {
     hero.style.visibility = early ? 'visible' : 'hidden'; if (early) hero.style.transform = `translateY(${px(hy * H * 1.06)}px)`;
     blue.style.opacity = TINT(P).toFixed(3);
     const wy = WITH(P), shown = wy < .655 && wy > -.79; worked.style.visibility = shown ? 'visible' : 'hidden'; if (shown) worked.style.transform = `translateY(${px(wy * H)}px)`;
-    loader.step(dt, moved, wy, s);
+    if (!reduce) loader(dt, moved, wy);
     const reading = ty < .79 && play.deal < .5; text.style.visibility = reading ? 'visible' : 'hidden';
     if (reading) {
       text.style.transform = `translateY(calc(-50% + ${px(ty * H)}px))`;
@@ -214,7 +229,7 @@ export function deck({ reduce, fine, sound, next, seek }) {
     if (e.isIntersecting && !on) { on = true; last = 0; requestAnimationFrame(tick); } else if (!e.isIntersecting) { on = false; bar(); }
   }, { rootMargin: '30% 0px' }).observe(sec);
 
-  layout(); addEventListener('resize', layout); document.fonts?.ready.then(() => { from = null; loader.layout(); });
+  layout(); addEventListener('resize', layout); document.fonts?.ready.then(() => { from = null; });
   sky(sec, () => [W, H]).then((g) => { gl = g; layout(); }).catch((e) => console.warn('V9: no WebGL', e));
   return { progress(p) { P = p; } };
 }

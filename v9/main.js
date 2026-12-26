@@ -2,7 +2,6 @@
 // still while the scroll plays the hero, the loader, the intro and the deck of cards (deck.js); then it climbs to the footer.
 import Lenis from 'lenis';
 import { deck, RIDE } from './deck.js';
-import { foot } from './foot.js';
 import { captainsHat } from '../v6/hat.js';
 import { cabinSound } from '../v6/sound.js';
 
@@ -24,6 +23,22 @@ depth('.band i:nth-child(2)', 0.35);
 depth('.band i:nth-child(3)', 1.4);    // the near cloud: sweeps past in front
 depth('.work__head', 0.12);
 depth('.foot__body', -0.2);
+
+/* The footer's words come with the scroll, a letter at a time, and are all there at the end of the page */
+const words = document.querySelector('.foot__title'), rest = document.querySelectorAll('.foot__links, .foot__base'), hi = document.querySelector('.foot__hi'), ends = [];
+if (!reduce) {
+  const say = words.textContent, all = document.createElement('span'); all.setAttribute('aria-hidden', 'true'); words.setAttribute('aria-label', say);
+  for (const c of say) { const s = document.createElement('span'); s.textContent = c === ' ' ? '\u00a0' : c; all.append(s); ends.push(s); }
+  words.replaceChildren(all);
+}
+let said = -1;
+function ending() {
+  const p = clamp(1 - (H + PIN - vh - scrollY) / vh / .4 + .06);      // over the last 40% of a screen
+  if (p === said) return; said = p;
+  ends.forEach((s, i) => { const u = clamp((p / .85 * (ends.length + 3) - i) / 4), e = 1 - (1 - u) ** 3; s.style.opacity = e.toFixed(3); s.style.transform = `translateY(${((1 - e) * .28).toFixed(3)}em)`; });
+  hi.style.opacity = clamp(p / .2).toFixed(3);
+  rest.forEach((el) => { el.style.opacity = clamp((p - .7) / .3).toFixed(3); });
+}
 
 /* The climb starts after the cards: for PIN pixels of scroll the world holds still at PIN_AT, and that
    scroll drives the ride instead (0 → 1). Everything above it comes PIN later. */
@@ -78,6 +93,7 @@ function frame(t) {
   world.style.transform = `translate3d(0, ${wy.toFixed(2)}px, 0)`;
   sky.style.setProperty('--alt', clamp(y / Math.max(1, H - vh)).toFixed(4));
   if (!reduce) {
+    ending();
     for (const L of layers) {
       const off = (L.c + wy - vh / 2) * L.d;       // distance from the screen's centre, scaled by depth
       if (Math.abs(L.c + wy - vh / 2) > vh * 2.5) continue;
@@ -100,8 +116,6 @@ document.querySelector('.with__ride').addEventListener('click', () => {
   const y = yFor(plane);
   if (lenis) lenis.scrollTo(y, { duration: 8, easing: (t) => (t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2) }); else scrollTo(0, y);
 });
-
-foot({ el: document.querySelector('.foot'), reduce });
 
 measure();
 scrollTo(0, 0);
