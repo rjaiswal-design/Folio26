@@ -2,10 +2,10 @@
 // we're through it (cabin.js), and the words come in. Then the scroll plays the rest, in screens of scroll (s):
 //
 //   0    out there: the name, and the egg
-//   .3   the loader, which moves on by itself; 2.3 the intro lights up letter by letter
-//   3.3  the words dim, and one at a time each company's icon puffs up and lets a card out, onto a pile
-//   4.5  the pile slides apart into a row, which runs sideways with the scroll (or drag, swipe, arrows)
-//   6.5  one more scroll and we land, in LAND seconds: back into the seat, the ground comes up in the window, we touch down, and
+//   .3   the intro comes up, and from 1.2 lights up letter by letter
+//   2.2  the words dim, and one at a time each company's icon puffs up and lets a card out, onto a pile
+//   3.4  the pile slides apart into a row, which runs sideways with the scroll (or drag, swipe, arrows)
+//   5.4  one more scroll and we land, in LAND seconds: back into the seat, the ground comes up in the window, we touch down, and
 //        then out through the window onto the field
 //
 //   The scroll only starts the pile, the row and the landing; they then play at their own pace, so stopping never leaves
@@ -19,9 +19,9 @@ const mix = (a, b, t) => a + (b - a) * t;
 const smooth = (t) => t * t * (3 - 2 * t), ease = (t) => (t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2), span = (t, a, b) => clamp((t - a) / (b - a));
 const settle = (t) => 1 - (1 - t ** 1.6) ** 4;      // leaves gently, and takes most of its time arriving
 
-const SCREENS = 7, at = (s) => s / SCREENS, HOLD = .3, FLY_OUT = 2.8;      // HOLD: a moment in the seat first
-const PILE = 3.3, NEXT = .24, FAN = 4.1, DEAL = 4.5, ROW = 5.2, PAN = 1.3, DROP = ROW + PAN, LAND = 4.2;      // when each part starts, and how long the row takes to go by
-export const RIDE = { screens: SCREENS, first: at(ROW), intro: at(2.36) };
+const SCREENS = 5.9, at = (s) => s / SCREENS, HOLD = .3, FLY_OUT = 2.8;      // HOLD: a moment in the seat first
+const PILE = 2.2, NEXT = .24, FAN = 3, DEAL = 3.4, ROW = 4.1, PAN = 1.3, DROP = ROW + PAN, LAND = 4.2;      // when each part starts, and how long the row takes to go by
+export const RIDE = { screens: SCREENS, first: at(ROW) };
 // how the pile lies, from the top: a turn, and a nudge as a share of a card. BORN: the order on the pile, bottom first.
 // NIFT has no icon in the sentence: it's under the first card, and shows when the pile fans
 const LIE = [[4, .02, 0], [-6, -.07, .02], [11, .10, .01], [-13, -.13, .03]], BORN = [1, 2, 3, 0], SMALL = .6;
@@ -31,15 +31,15 @@ const track = (P) => {
   const n = P.length, D = P.slice(1).map((p, i) => (p[1] - P[i][1]) / (p[0] - P[i][0])), M = P.map((_, i) => (i === 0 || i === n - 1 ? 0 : D[i - 1] * D[i] <= 0 ? 0 : 2 / (1 / D[i - 1] + 1 / D[i])));
   return (x) => { if (x <= P[0][0]) return P[0][1]; if (x >= P[n - 1][0]) return P[n - 1][1]; let i = 0; while (x > P[i + 1][0]) i++; const h = P[i + 1][0] - P[i][0], t = (x - P[i][0]) / h, t2 = t * t, t3 = t2 * t; return (2 * t3 - 3 * t2 + 1) * P[i][1] + (t3 - 2 * t2 + t) * h * M[i] + (3 * t2 - 2 * t3) * P[i + 1][1] + (t3 - t2) * h * M[i + 1]; };
 };
-// in screen heights: where the hero, "worked with" and the text are, and how much blue lies over the clouds
-const HERO = track([[at(.12), 0], [at(1.2), -1.35]]), WITH = track([[at(.3), .66], [at(.95), 0], [at(1.45), -.05], [at(2.2), -.80]]);
-const TINT = track([[at(.2), 0], [at(1), .5], [at(1.45), .62], [at(2.2), 1], [at(DEAL), 1], [at(DEAL + 1), .8], [1, .8]]);
-const TEXT = track([[at(1.39), .80], [at(2.28), 0], [1, 0]]), LIT = [at(2.28), at(3.35)];
+// in screen heights: where the hero and the text are, and how much blue lies over the clouds
+const HERO = track([[at(.12), 0], [at(1.2), -1.35]]);
+const TINT = track([[at(.2), 0], [at(1.1), 1], [at(DEAL), 1], [at(DEAL + 1), .8], [1, .8]]);
+const TEXT = track([[at(.29), .80], [at(1.18), 0], [1, 0]]), LIT = [at(1.18), at(2.25)];
 
 const px = (v) => v.toFixed(2);
-export function deck({ reduce, fine, sound, next, seek }) {
+export function deck({ reduce, fine, sound, seek }) {
   const sec = document.querySelector('.ride'), hero = sec.querySelector('.hero'), box = sec.querySelector('.deck'), head = sec.querySelector('.deck__head'), end = sec.querySelector('.foot');
-  const blue = sec.querySelector('.story__blue'), text = sec.querySelector('.story'), worked = sec.querySelector('.with--fold'), letters = [], egg = hero.querySelector('.stage__egg'), field = sec.querySelector('.field'), land = field.querySelector('.field__land'), dusk = field.querySelector('.field__sky');
+  const blue = sec.querySelector('.story__blue'), text = sec.querySelector('.story'), letters = [], egg = hero.querySelector('.stage__egg'), field = sec.querySelector('.field'), land = field.querySelector('.field__land'), dusk = field.querySelector('.field__sky');
   const marks = []; let puffy = null;
   {   // each letter on its own, kept together in words; screen readers get the sentence. A company (<b>) also gets
       // its puffy icon in front of it (puffs.js)
@@ -55,23 +55,6 @@ export function deck({ reduce, fine, sound, next, seek }) {
       n.textContent.split(/( )/).forEach((t) => { if (t === ' ') { all.append(' '); word = null; } else if (t) { if (!word) all.append(word = span('story__word')); put(t, word); } });
     });
     text.replaceChildren(span('sr-only', say), all);
-  }
-  // the loader: about half a second for each name. When it's done, and nobody is scrolling, it moves on by itself, once;
-  // it's ready again from the top of the page
-  const names = [...worked.querySelectorAll('.with__wheel b')], TURN = .52, FULL = TURN * names.length;
-  const load = { t: 0, ready: true, idle: 0, far: 0, was: -1 };
-  const showNames = (turned, go) => {
-    names.forEach((el, i) => { const y = i - turned, d = Math.abs(y); el.style.transform = `translateY(${(y * 100).toFixed(2)}%)`; el.style.opacity = (d < 1 ? 1 - .68 * d : .32 - .12 * (d - 1)).toFixed(3); });
-    worked.style.setProperty('--go', go.toFixed(4));
-  };
-  if (reduce) { showNames(1, .5); names.forEach((el) => { el.style.opacity = 1; }); } else showNames(0, 0);
-  function loader(dt, moved, up) {
-    const s = S(); load.idle = moved ? 0 : load.idle + dt; load.far = Math.max(load.far, s);
-    if (s < .1) { load.t = 0; load.ready = true; load.far = 0; }
-    if (s > 1.6 || s < load.far - .2) load.ready = false;
-    if (up < .3 && up > -.4) load.t = Math.min(FULL + .15, load.t + dt);
-    if (load.t !== load.was) { load.was = load.t; let turned = 0; for (let i = 1; i < names.length; i++) turned += 1 - (1 - clamp((load.t - i * TURN) / .32)) ** 4; showNames(turned, smooth(clamp(load.t / FULL))); }
-    if (load.ready && load.t >= FULL + .15 && load.idle > .1 && s > .4) { load.ready = false; next?.(); }
   }
   const cards = [...box.querySelectorAll('.card')].map((el, i, all) => ({
     i, late: BORN[i], deep: all.length - 1 - BORN[i], el, turn: el.querySelector('.card__turn'), words: el.querySelector('.card__words'), phone: el.querySelector('.card__phone'),
@@ -92,7 +75,7 @@ export function deck({ reduce, fine, sound, next, seek }) {
   const play = { out: marks.map(() => (reduce ? 1 : 0)), fan: reduce ? 1 : 0, deal: reduce ? 9 : 0 }, FLY = .85, OPEN = 1.5, GAP = .05, DEALT = OPEN + GAP * 3;
   function advance(dt, s) {
     if (reduce) return;
-    if (s < 2.6) { play.out.fill(0); play.fan = play.deal = 0; return; }
+    if (s < 1.5) { play.out.fill(0); play.fan = play.deal = 0; return; }
     const { out } = play, last = out.length - 1, hurry = s > DEAL || s < PILE ? 2.2 : 1, go = (v, up, time, top = 1) => clamp(v + (up ? dt : -dt) * hurry / time, 0, top);
     const dealt = play.deal > 0;
     out.forEach((v, i) => { const up = s > PILE + i * NEXT; out[i] = go(v, up ? i === 0 || out[i - 1] > .72 || v > 0 : !(play.fan === 0 && (i === last || out[i + 1] < .28)), FLY); });
@@ -168,14 +151,12 @@ export function deck({ reduce, fine, sound, next, seek }) {
     if (view.covers()) { last = 0; return; }
     const dt = last ? Math.min(.05, (t - last) / 1000) : 1 / 60; last = t; if (!reduce) clock += dt;
     ptr.x += (ptr.tx - ptr.x) * .06; ptr.y += (ptr.ty - ptr.y) * .06;
-    speed = mix(speed, clamp(Math.abs(P - p0) / dt * 3.2), .06); const moved = Math.abs(P - p0) > 2e-6; p0 = P;
+    speed = mix(speed, clamp(Math.abs(P - p0) / dt * 3.2), .06); p0 = P;
     const s = S(); beat ^= 1; advance(dt, s);      // once the cards are out, half the icons are redrawn each frame
 
     const ty = TEXT(P);
     blue.style.opacity = TINT(P).toFixed(3);
-    const wy = WITH(P), shown = wy < .655 && wy > -.79; worked.style.visibility = shown ? 'visible' : 'hidden'; if (shown) worked.style.transform = `translateY(${px(wy * H)}px)`;
-    if (!reduce) loader(dt, moved, wy);
-    const reading = ty < .79 && play.deal < .5 && s < DROP; text.style.visibility = reading ? 'visible' : 'hidden';
+    const reading = ty < .79 && (reduce ? s < DEAL : play.deal < .5) && s < DROP; text.style.visibility = reading ? 'visible' : 'hidden';
     if (reading) {
       text.style.transform = `translateY(calc(-50% + ${px(ty * H)}px))`;
       const head = clamp((P - LIT[0]) / (LIT[1] - LIT[0])) * (letters.length + 12);
@@ -183,15 +164,15 @@ export function deck({ reduce, fine, sound, next, seek }) {
       marks.forEach((m, i) => {      // the icon springs up as the light gets to it
         const k = clamp((head - m.from + 2) / 13), on = +(1 + 2.6 * (k - 1) ** 3 + 1.6 * (k - 1) ** 2).toFixed(3);
         if (on !== m.on) { m.on = on; m.puff.style.transform = `scale(${mix(.62, 1, on).toFixed(3)}) rotate(${((1 - on) * -14).toFixed(1)}deg)`; m.puff.style.opacity = mix(.14, 1, clamp(k * 1.8)).toFixed(3); }
-        if (play.deal === 0 && (s < PILE || i % 2 === beat)) puffy?.draw(i, clock, ptr);
+        if (reduce ? m.lit !== on : play.deal === 0 && i % 2 === beat && (on > .02 || !m.lit)) { m.lit = reduce ? on : !!puffy; puffy?.draw(i, clock, ptr); }
       });
     }
     // the words step back while the cards are out; the icons stay bright
-    const dim = +(1 - .62 * smooth(clamp(play.out[0] / .6))).toFixed(3); if (dim !== text.dim) { text.dim = dim; text.style.color = `rgba(255, 255, 255, ${dim})`; }
-    text.style.opacity = ((1 - smooth(clamp(play.deal / .5))) * (1 - smooth(span(s, DEAL + .8, DROP)))).toFixed(3);      // (gone by the end, however fast you got there)
+    const dim = +(1 - .62 * (reduce ? 0 : smooth(clamp(play.out[0] / .6)))).toFixed(3); if (dim !== text.dim) { text.dim = dim; text.style.color = `rgba(255, 255, 255, ${dim})`; }
+    text.style.opacity = ((1 - (reduce ? smooth(span(s, DEAL - .4, DEAL)) : smooth(clamp(play.deal / .5)))) * (1 - smooth(span(s, DEAL + .8, DROP)))).toFixed(3);      // (gone by the end, however fast you got there)
 
     // the cards
-    const show = s > (reduce ? DEAL : 2.3); box.style.visibility = show ? 'visible' : 'hidden';
+    const show = s > (reduce ? DEAL : 1.2); box.style.visibility = show ? 'visible' : 'hidden';
     if (show) {
       if (!from) sources();
       row.pan = clamp((s - ROW) / PAN);

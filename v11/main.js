@@ -1,4 +1,4 @@
-// V11 · as V10 (../v10/main.js): one screen holds still while the scroll plays the seat by the window, the name, the loader, the intro,
+// V11 · as V10 (../v10/main.js): one screen holds still while the scroll plays the seat by the window, the name, the intro,
 // the row of cards and the landing (deck.js).
 import Lenis from 'lenis';
 import { deck, RIDE } from './deck.js';
@@ -43,12 +43,12 @@ function frame(t) {
 
 const sound = cabinSound(document.querySelector('.top__sound'));
 const seek = (p, o = {}) => { const y = PIN * p; if (lenis) lenis.scrollTo(y, { duration: .9, ...o }); else scrollTo(0, y); };
-const flight = deck({ reduce, seek, fine, sound, next: () => lenis?.scrollTo(PIN * RIDE.intro, { duration: .95, easing: (t) => (t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2) }) });
+const flight = deck({ reduce, seek, fine, sound });
 // "hop on": the engines come up and it takes you to the cards
 document.querySelector('.hero__ride').addEventListener('click', () => {
   sound.start();
   const y = yFor(plane);
-  if (lenis) lenis.scrollTo(y, { duration: 8, easing: (t) => (t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2) }); else scrollTo(0, y);
+  if (lenis) lenis.scrollTo(y, { duration: 6.3, easing: (t) => (t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2) }); else scrollTo(0, y);
 });
 
 measure();
