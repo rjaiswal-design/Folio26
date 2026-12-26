@@ -26,10 +26,10 @@
 .card__phone .case__phone { position: absolute; inset: 0; left: 0; bottom: 0; width: 100%; height: 100%; margin: 0; rotate: none; transform: none; filter: none; }
 @media (hover: hover) and (pointer: fine) { .card__turn:hover .card__phone { translate: 0 -3.5cqw; } .card[data-case] .card__turn { cursor: pointer; } }
 
-.card__words { padding: clamp(12px, 2vh, 20px) 2% 0; opacity: 0; }
-.card__words h3 { margin: 0; font: 500 clamp(19px, 2vw, 36px)/1 var(--sans); font-stretch: 125%; letter-spacing: -.06em; }
-.card__words p { margin: .6em 0 0; font: 500 clamp(13.5px, 1.15vw, 19px)/1.35 var(--sans); font-stretch: 110%; letter-spacing: -.02em; color: rgba(255, 255, 255, .86); }
-.card__words a, .card__soon { display: inline-block; margin-top: .7em; font: 600 clamp(13.5px, 1.1vw, 18px)/1.2 var(--sans); font-stretch: 118%; letter-spacing: -.02em; color: #fff; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.card__words { display: grid; grid-template-columns: 1fr auto; align-items: baseline; column-gap: 12px; padding: clamp(12px, 2vh, 20px) 2% 0; opacity: 0; }
+.card__words h3 { margin: 0; font: 500 clamp(19px, calc(var(--cw) * .065), 36px)/1 var(--sans); font-stretch: 125%; letter-spacing: -.06em; }
+.card__words p { grid-area: 2 / 1 / 3 / 3; margin: .6em 0 0; font: 500 clamp(13px, calc(var(--cw) * .036), 19px)/1.35 var(--sans); font-stretch: 110%; letter-spacing: -.02em; color: rgba(255, 255, 255, .86); }
+.card__words a, .card__soon { grid-area: 1 / 2; font: 600 clamp(13px, calc(var(--cw) * .034), 18px)/1.2 var(--sans); white-space: nowrap; font-stretch: 118%; letter-spacing: -.02em; color: #fff; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
 .card__soon { text-decoration: none; opacity: .7; }
 .card__words a:focus-visible, .deck__nav button:focus-visible { outline: 2px solid #fff; outline-offset: 4px; border-radius: 6px; }
 
