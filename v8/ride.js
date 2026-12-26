@@ -49,17 +49,17 @@ export function ride({ reduce, fine, sound, next }) {
   const sec = document.querySelector('.ride'), phones = [...sec.querySelectorAll('.ride__phone')];
   const hero = sec.querySelector('.hero'), photo = sec.querySelector('.ride__photo');
   const blue = sec.querySelector('.story__blue'), text = sec.querySelector('.story'), worked = sec.querySelector('.with--fold'), letters = [];
-  const marks = [];
+  const marks = []; let puffy = null;
   {   // each letter on its own, kept together in words; screen readers get the sentence. A company (<b>) also gets
-      // a white plate with the name on it again, which wipes across as the light gets there
+      // its puffy icon in front of it (puffs.js)
     const say = text.textContent, all = document.createElement('span'), span = (cls, t) => { const e = document.createElement('span'); if (cls) e.className = cls; if (t) e.textContent = t; return e; };
     all.setAttribute('aria-hidden', 'true');
     let word = null;
     const put = (t, into) => { for (const ch of t) { const s = span('', ch); into.append(s); letters.push({ s, o: -1 }); } };
     text.childNodes.forEach((n) => {
       if (n.nodeName === 'B') {
-        const co = span('story__co'), from = letters.length, plate = span('story__plate', n.textContent);
-        put(n.textContent, co); co.append(plate); word = span('story__word'); word.append(co); all.append(word); marks.push({ plate, from, to: letters.length, on: -1 }); return;
+        const from = letters.length, puff = document.createElement('canvas'); puff.className = 'story__puff'; word = span('story__word'); word.append(puff);
+        n.textContent.split(/( )/).forEach((t) => (t === ' ' ? word.append('\u00a0') : put(t, word))); all.append(word); marks.push({ puff, from, on: -1 }); return;
       }
       n.textContent.split(/( )/).forEach((t) => { if (t === ' ') { all.append(' '); word = null; } else if (t) { if (!word) all.append(word = span('story__word')); put(t, word); } });
     });
@@ -82,6 +82,7 @@ export function ride({ reduce, fine, sound, next }) {
     if (load.t !== load.was) { load.was = load.t; let turned = 0; for (let i = 1; i < names.length; i++) turned += 1 - (1 - clamp((load.t - i * TURN) / .6)) ** 4; showNames(turned, smooth(clamp(load.t / FULL))); }
     if (load.ready && load.t >= FULL + .3 && load.idle > .2 && s > .4) { load.ready = false; next?.(); }
   }
+  import('./puffs.js').then(({ puffs }) => { puffy = puffs(marks.map((m) => m.puff)); marks.forEach((_, i) => puffy.draw(i, 0, { x: 0, y: 0 })); }).catch(() => marks.forEach((m) => m.puff.remove()));
   const view = sheetView({ reduce });
   let W = 1, H = 1, F = 1, S = 1, gl = null, P = 0;             // F: focal length in px; S: px per unit at the wall, seated
   const fit = { d0: 1, d1: 1, pitch: 1, y: 0 };
@@ -224,7 +225,11 @@ export function ride({ reduce, fine, sound, next }) {
       text.style.transform = `translateY(calc(-50% + ${px(ty * H)}px))`;
       const head = clamp((P - LIT[0]) / (LIT[1] - LIT[0])) * (letters.length + 12);
       letters.forEach((l, i) => { const o = +mix(.16, 1, clamp((head - i) / 12)).toFixed(2); if (o !== l.o) l.s.style.opacity = l.o = o; });
-      for (const m of marks) { const on = +smooth(clamp((head - m.from - 5) / (m.to - m.from + 5))).toFixed(3); if (on !== m.on) { m.on = on; m.plate.style.clipPath = `inset(0 ${((1 - on) * 100).toFixed(1)}% 0 0 round .16em)`; } }
+      marks.forEach((m, i) => {      // the icon springs up as the light gets to it
+        const k = clamp((head - m.from + 2) / 13), on = +(1 + 2.6 * (k - 1) ** 3 + 1.6 * (k - 1) ** 2).toFixed(3);
+        if (on !== m.on) { m.on = on; m.puff.style.transform = `scale(${mix(.62, 1, on).toFixed(3)}) rotate(${((1 - on) * -14).toFixed(1)}deg)`; m.puff.style.opacity = mix(.14, 1, clamp(k * 1.8)).toFixed(3); }
+        puffy?.draw(i, clock, ptr);
+      });
     }
     for (const w of wins) {
       for (let i = 0; i < 4; i++) shade(w, dt / 4);

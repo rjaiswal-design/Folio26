@@ -64,9 +64,8 @@ nav.iter { left: 14px; bottom: 14px; translate: 0 0; } nav.iter small, nav.iter 
 .story__blue { position: absolute; inset: 0; pointer-events: none;
   background: linear-gradient(180deg, rgba(44, 100, 176, .45) 0%, rgba(40, 97, 176, .86) 34%, rgba(37, 94, 174, .84) 62%, rgba(40, 98, 178, .48) 100%); }
 .story { position: absolute; z-index: 6; left: var(--pad); right: var(--pad); top: 50%; margin: 0; text-align: center; text-wrap: balance; visibility: hidden; pointer-events: none; will-change: transform;
-  font: 500 min(4.3vw, 8.6vh)/1.17 var(--sans); font-stretch: 125%; letter-spacing: -.07em; word-spacing: .03em; color: #fff; }
-.story__co { position: relative; display: inline-block; line-height: 1; margin: 0 .15em 0 .12em; }      /* room for the plate, so it never covers a comma */
-.story__plate { position: absolute; inset: 0 -.13em -.05em -.12em; padding: 0 .13em .05em .12em; background: #fff; color: #2560b0; clip-path: inset(0 100% 0 0); }
+  font: 500 min(4.3vw, 8.6vh)/1.2 var(--sans); font-stretch: 125%; letter-spacing: -.07em; word-spacing: .03em; color: #fff; }
+.story .story__puff { position: relative; inset: auto; display: inline-block; width: 1.46em; height: 1.46em; margin: -.3em .02em -.3em -.1em; vertical-align: -.09em; opacity: .14; filter: drop-shadow(0 .06em .1em rgba(12, 40, 92, .35)); }
 .story__word { display: inline-block; white-space: nowrap; }
 
 /* ── fold 3: the words lie across the window ── measured from the middle of the screen, where the window is */
