@@ -40,8 +40,8 @@
 .pane__cap b { font-weight: 500; color: var(--red); }
 .pane__acts { display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 12px !important; }
 .pane__acts .pill { font-size: clamp(10px, 1.35vh, 14px); white-space: nowrap; cursor: pointer; }
-.pane__acts button.pill { background: transparent; }
-@media (hover: hover) and (pointer: fine) { .pane__acts button.pill:hover { background: var(--red); } }
+.pane__acts button.pill:not(.pill--solid) { background: transparent; }
+@media (hover: hover) and (pointer: fine) { .pane__acts button.pill:not(.pill--solid):hover { background: var(--red); } }
 .pane__soon { font-size: clamp(10px, 1.35vh, 14px); color: #5d636c; }
 
 /* Zee5: shopping from inside the show (a placeholder screen, like Zepto Cafe's) */
@@ -66,12 +66,6 @@
 .pass__route i { flex: 1; height: .9cqw; background: var(--red); position: relative; } .pass__route i::after { content: ""; position: absolute; right: -1cqw; top: 50%; translate: 0 -50%; border-left: 5cqw solid var(--red); border-block: 3cqw solid transparent; }
 .pass dl { margin: 0; padding: 7cqw; display: grid; gap: 6.5cqw; } .pass dt { font-size: 4.2cqw; color: #857b70; margin-bottom: 1cqw; } .pass dd { margin: 0; font-size: 6.6cqw; letter-spacing: -.03em; line-height: 1.1; } .pass .pass__big { font-size: 19cqw; font-weight: 500; color: var(--red); letter-spacing: -.07em; line-height: .9; }
 .pass footer { margin: auto 7cqw 7cqw; height: 15cqw; background: repeating-linear-gradient(90deg, #1b1716 0 1.2cqw, transparent 1.2cqw 2.2cqw, #1b1716 2.2cqw 2.8cqw, transparent 2.8cqw 5cqw); }
-
-/* ── opened ── the case study floats in the cabin you flew into; its first scene is all cloud */
-.view__ground--back { display: none; }
-.view__sheet { box-shadow: 0 40px 90px -10px rgba(20, 16, 12, .55), 0 6px 14px rgba(20, 16, 12, .2); }
-.land { background: url("../v2/assets/scene.jpg") 50% 0% / auto 190% no-repeat; }
-.land::before { display: none; }
 
 @media (max-width: 760px) {
   .hero__ride { left: 0; right: 0; top: auto; bottom: 17%; text-align: center; font-size: 30px; }

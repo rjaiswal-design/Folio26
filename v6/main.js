@@ -5,6 +5,8 @@
 // than the page, background (−) lags behind it.
 import Lenis from 'lenis';
 import { ride, RIDE } from './ride.js';
+import { fold, FOLD } from './fold.js';
+import { drawer } from './drawer.js';
 import { captainsHat } from './hat.js';
 import { cabinSound } from './sound.js';
 
@@ -29,16 +31,12 @@ depth('.band i:nth-child(1)', -0.25);
 depth('.band i:nth-child(2)', 0.35);
 depth('.band i:nth-child(3)', 1.4);    // the near cloud: sweeps past in front
 depth('.work__head', 0.12);
-depth('.foot__body', -0.2);
-depth('.foot__clouds .c1', 0.25);     // the bank below the footer drops away as you rise above it
-depth('.foot__clouds .c2', -0.1);
-depth('.foot__clouds .c3', -0.08);
-depth('.foot__clouds .c4', -0.2);
 
 /* The climb pauses beside the plane: for PIN pixels of scroll the world holds still at PIN_AT, and that
    scroll drives the ride instead (0 → 1). Everything above the plane comes PIN later. */
 const plane = document.querySelector('.ride');
-let PIN = 0, PIN_AT = 0;
+const lastFold = document.querySelector('.fold');
+let PIN = 0, PIN_AT = 0, END = 0;      // END: the extra scroll the last fold plays through, once the climb is over
 const lift = (y) => (y < PIN_AT ? y : y < PIN_AT + PIN ? PIN_AT : y - PIN);   // scroll → how far the world has moved
 
 let H = 1, vh = innerHeight, layers = [];
@@ -49,7 +47,8 @@ function measure() {
   H = world.offsetHeight;
   PIN = reduce ? vh * 3 : vh * RIDE.screens;
   PIN_AT = H - vh - plane.offsetTop;
-  spacer.style.height = `${H + PIN}px`;
+  END = vh * FOLD.screens;
+  spacer.style.height = `${H + PIN + END}px`;
   // each layer's resting centre within the world (measured without its own shift)
   layers = [...document.querySelectorAll('[data-depth]')].map((el) => {
     el.style.translate = '';
@@ -82,7 +81,9 @@ if (fine && !reduce) addEventListener('pointermove', (e) => {
 
 function frame(t) {
   lenis?.raf(t);
-  const y = lift(scrollY);
+  const y = Math.min(H - vh, lift(scrollY)), up = clamp((y - (H - 2 * vh)) / vh);   // up: how far the last fold has arrived
+  ending.progress(clamp((scrollY - PIN - (H - vh)) / END), up);
+  sky.style.setProperty('--space', clamp(up * 1.5).toFixed(3)); document.documentElement.classList.toggle('is-space', up > .72);
   flight.progress(clamp((scrollY - PIN_AT) / PIN));
   const wy = -(H - vh) + y;                       // the world's offset: its bottom at the bottom at y = 0
   world.style.transform = `translate3d(0, ${wy.toFixed(2)}px, 0)`;
@@ -100,7 +101,9 @@ function frame(t) {
 }
 
 const sound = cabinSound(document.querySelector('.top__sound'));
-const flight = ride({ reduce, fine, sound });
+const cases = drawer({ reduce, sound });
+const flight = ride({ reduce, fine, sound, drawer: cases });
+const ending = fold({ reduce, drawer: cases, scrollFor: (t) => { const y = H - vh + PIN + END * t; if (lenis) lenis.scrollTo(y, { duration: .8 }); else scrollTo(0, y); } });
 const hat = document.querySelector('.stage__hat');
 captainsHat(hat, { reduce, ptr });
 // "let me take you on a ride": the engines come up and it flies you to the first window
@@ -116,6 +119,7 @@ addEventListener('resize', () => { measure(); });
 document.fonts?.ready.then(measure);
 addEventListener('load', measure);
 requestAnimationFrame(frame);
+cases.start();   // a link straight to a case study
 
 // the load-in (as in V2): the sky settles, the hills rise, the face drops in, then the name and ring
 if (!reduce) {
@@ -131,17 +135,6 @@ if (!reduce) {
     inn(el, [{ opacity: 0, filter: 'blur(14px)', transform: 'translateY(30px)' }, { opacity: 1, filter: 'blur(0)', transform: 'none' }], 850 + (i % 2) * 120, 1200));
   inn(stage.querySelector('.stage__hi'), [{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], 1100, 900);
   document.querySelectorAll('.top, .hero__role').forEach((el, i) => inn(el, [{ opacity: 0 }, { opacity: 1 }], 1200 + i * 80, 900));
-}
-
-/* ───────── work: the cases open as they come down into view ───────── */
-if (!reduce) {
-  const io = new IntersectionObserver((entries) => entries.forEach((e) => {
-    if (!e.isIntersecting) return;
-    io.unobserve(e.target);
-    e.target.querySelector('.case__scene').animate([{ clipPath: 'inset(0 6% 14% 6% round 28px)', opacity: .4 }, { clipPath: 'inset(0 0 0 0 round 0px)', opacity: 1 }], { duration: 1300, easing: 'cubic-bezier(.77, 0, .175, 1)' });
-    e.target.querySelector('.case__phone')?.animate([{ transform: 'translateY(40%)' }, { transform: 'none' }], { duration: 1500, delay: 250, easing: 'cubic-bezier(.23, 1, .32, 1)', fill: 'backwards' });
-  }), { threshold: 0.2 });
-  document.querySelectorAll('.case').forEach((c) => io.observe(c));
 }
 
 /* ───────── the mockups (from V1) ───────── */

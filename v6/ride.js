@@ -14,7 +14,6 @@
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const mix = (a, b, t) => a + (b - a) * t;
 const smooth = (t) => t * t * (3 - 2 * t);
-const ease = (t) => (t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
 
 const PITCH = .508, WIN0 = 7, COUNT = 48, WY = .45, WA = .128, WB = .183, WR = .105;   // windows: spacing, first, how many, height on the side, half-sizes
 const SPOTS = [9, 8, 7, 6].map((n) => WIN0 + n * PITCH);                               // INDmoney, Zepto, Zee5, NIFT
@@ -29,14 +28,13 @@ const POSES = [
 ];
 export const RIDE = { screens: 7, first: .265 };
 
-export function ride({ reduce, fine, sound }) {
+export function ride({ reduce, fine, sound, drawer }) {
   const sec = document.querySelector('.ride'), phones = [...sec.querySelectorAll('.ride__phone')];
-  const view = sheetView({ reduce });
   let W = 1, H = 1, F = 1, S = 1, gl = null, P = 0;       // F: focal length in px; S: px per metre at the closest
 
   const wins = [...sec.querySelectorAll('.pane')].map((el, i) => {
     const hit = document.createElement('div'); hit.className = 'pane__hit'; el.prepend(hit);
-    return { i, el, hit, X: SPOTS[i], phone: phones[i], btn: el.querySelector('[data-shade]'), hasCase: !!el.dataset.case, data: el.dataset, p: 0, v: 0, goal: null, held: false, notch: 0, touched: false, dwell: 0, k: 1, ph: 1, pw: 1 };
+    return { i, el, hit, X: SPOTS[i], phone: phones[i], btn: el.querySelector('[data-shade]'), data: el.dataset, p: 0, v: 0, goal: null, held: false, notch: 0, touched: false, dwell: 0, k: 1, ph: 1, pw: 1 };
   });
   function layout() {
     W = sec.clientWidth; H = sec.clientHeight; F = H * LENS; S = F / NEAR;
@@ -52,7 +50,7 @@ export function ride({ reduce, fine, sound }) {
   const say = (w) => {
     const up = (w.goal ?? w.p) > .5;
     w.btn.textContent = up ? 'Close shade ↓' : 'Open shade ↑'; w.btn.setAttribute('aria-expanded', up);
-    w.hit.classList.toggle('is-clear', w.p > .6 && w.hasCase);
+    w.hit.classList.toggle('is-clear', w.p > .6);
   };
   const go = (w, to) => { w.goal = to; if (reduce) { w.p = to; w.goal = null; w.v = 0; } say(w); };
   const toggle = (w) => { w.touched = true; go(w, (w.goal ?? w.p) > .5 ? 0 : 1); };
@@ -91,33 +89,20 @@ export function ride({ reduce, fine, sound }) {
       if (!w.held) return;
       w.held = false; w.hit.classList.remove('is-held');
       if (e.type === 'pointercancel') { say(w); return; }
-      if (!moved) { w.v = 0; if (onGlass(w) && w.hasCase) open(w); else toggle(w); return; }
+      if (!moved) { w.v = 0; if (onGlass(w)) open(w); else toggle(w); return; }
       if (performance.now() - lt > 90) w.v = 0;
       // flicked, it runs to the end; let go gently, it stays (unless it's nearly there anyway)
       if (w.v > 1.1 || (w.p > .8 && w.v > -1.1)) go(w, 1); else if (w.v < -1.1 || w.p < .08) go(w, 0); else { w.v = 0; say(w); }
     };
     w.hit.addEventListener('pointerup', up); w.hit.addEventListener('pointercancel', up);
-    w.hit.addEventListener('click', (e) => { if (e.pointerType === 'touch') { if (onGlass(w) && w.hasCase) open(w); else toggle(w); } });
+    w.hit.addEventListener('click', (e) => { if (e.pointerType === 'touch') { if (onGlass(w)) open(w); else toggle(w); } });
     w.btn.addEventListener('click', () => toggle(w));
     w.el.querySelector('[data-read]')?.addEventListener('click', (e) => {
-      if (e.metaKey || e.ctrlKey || e.shiftKey) return;      // new-tab clicks go to the full case study
-      e.preventDefault(); w.from = e.currentTarget; open(w);
+      e.preventDefault(); open(w);
     });
   }
 
-  /* ───────── in through the window ───────── */
-  const dive = { t: 0, from: 0, to: 0, at: 0, w: null };
-  const fly = (w, to, delay = 0) => { dive.w = w; dive.from = dive.t; dive.to = to; dive.at = performance.now() + delay; };
-  function open(w) {
-    if (view.busy() || dive.t) return;
-    w.touched = true; const wait = w.p < .85 && !reduce ? 420 : 0; go(w, 1);
-    setTimeout(() => view.open(w, {
-      rect: () => w.phone.getBoundingClientRect(),
-      start: () => fly(w, 1), end: () => fly(w, 0, 330),
-      hide: (on) => { w.hidden = on; w.phone.style.opacity = on ? 0 : ''; },
-      done: () => { dive.t = 0; dive.w = null; last = 0; },
-    }), wait);
-  }
+  const open = (w) => { w.touched = true; go(w, 1); drawer.open(w.data.case, w.el.querySelector('[data-read]')); };
 
   /* ───────── the camera ───────── */
   const cam = { x: 0, y: 0, z: 0, d: 60, yaw: 0, pitch: 0, away: 0, close: 0 };
@@ -140,15 +125,13 @@ export function ride({ reduce, fine, sound }) {
   function tick(t) {
     if (!on) return;
     requestAnimationFrame(tick);
-    if (view.covers()) { last = 0; return; }
+    if (drawer.covers()) { last = 0; return; }
     const dt = last ? Math.min(.05, (t - last) / 1000) : 1 / 60; last = t; if (!reduce) clock += dt;
     ptr.x += (ptr.tx - ptr.x) * .07; ptr.y += (ptr.ty - ptr.y) * .07;
     speed = mix(speed, clamp(Math.abs(P - p0) / dt * 3.2), .06); p0 = P;
     aim(P);
-    if (dive.w && dive.at <= performance.now()) dive.t = mix(dive.from, dive.to, ease(clamp((performance.now() - dive.at) / 900)));
-    const q = dive.t, near = cam.close;
-    let ex = cam.x + ptr.x * .035 * near, ey = cam.y - ptr.y * .02 * near, ed = cam.d;
-    if (dive.w) { ex = mix(ex, dive.w.X, q); ey = mix(ey, WY, q); ed = mix(ed, -.4, q); }
+    const near = cam.close;
+    const ex = cam.x + ptr.x * .035 * near, ey = cam.y - ptr.y * .02 * near, ed = cam.d;
     const ez = cam.z + ed;
 
     for (const w of wins) {
@@ -168,15 +151,15 @@ export function ride({ reduce, fine, sound }) {
       const k = F / (ez - SIDE) / S; w.k = k;
       if (k > 0) { w.el.style.transform = `translate(${(W / 2 + (w.X - ex) * k * S).toFixed(2)}px, ${(H / 2 - 0 + (ey - WY) * k * S).toFixed(2)}px) scale(${k.toFixed(4)})`; w.el.style.opacity = smooth(clamp((k - .62) / .3)); }
       w.el.style.pointerEvents = near > .9 ? 'auto' : 'none';
-      const zc = F / (ez - (SIDE - .32)); w.ph = w.ph0 * zc / S;
+      const zc = F / (ez - (SIDE - .32)); 
       if (zc > 0 && !w.hidden) {
         const bx = Math.sin(clock * .5 + w.i * 2.1) * .004, by = Math.sin(clock * .72 + w.i * 1.3) * .005 - (1 - w.p) * .02;
         w.phone.style.transform = `translate(${(W / 2 + (w.X + bx - ex) * zc).toFixed(2)}px, ${(H / 2 - (WY + by - .004 - ey) * zc).toFixed(2)}px) scale(${(zc / S).toFixed(4)}) perspective(900px) rotateY(${(Math.sin(clock * .37 + w.i * 2) * 6 + ptr.x * 6).toFixed(2)}deg) rotate(${(-2 + Math.sin(clock * .43 + w.i) * 1.4).toFixed(2)}deg) translate(-50%, -50%)`;
       }
     }
-    sound.follow(clamp(1.25 - Math.log10(Math.max(1, cam.d)) * .7), Math.max(speed, cam.away), Math.max(q, 0));
+    sound.follow(clamp(1.25 - Math.log10(Math.max(1, cam.d)) * .7), Math.max(speed, cam.away), 0);
     document.documentElement.classList.toggle('is-aloft', cam.d > 6 && sec.getBoundingClientRect().top < 60 && sec.getBoundingClientRect().bottom > 60);
-    gl?.render({ dt, clock, ex, ey, ez, ptr, q });
+    gl?.render({ dt, clock, ex, ey, ez, ptr });
   }
   new IntersectionObserver(([e]) => {
     if (e.isIntersecting && !on) { on = true; last = 0; requestAnimationFrame(tick); } else if (!e.isIntersecting) { on = false; document.documentElement.classList.remove('is-aloft'); }
@@ -449,11 +432,11 @@ async function scene({ sec, wins, cam, size }) {
       [W, H, Fpx] = size(); cab.setPixelRatio(ratio()); cab.setSize(W, H, false); skySize();
       U.res.value.set(W, H * 1.5); U.mid.value.set(W / 2, H * .72); U.unit.value = H * .8; eye.aspect = W / H; eye.updateProjectionMatrix();
     },
-    render({ dt, clock, ex, ey, ez, ptr, q }) {
+    render({ dt, clock, ex, ey, ez, ptr }) {
       closeU.value = cam.close;
       const wide = clamp((cam.d - 3) / 9);
       // the clouds, only when they can be seen
-      const see = cam.d > 1.6 && q === 0; out.domElement.style.visibility = see ? '' : 'hidden';
+      const see = cam.d > 1.6; out.domElement.style.visibility = see ? '' : 'hidden';
       if (see) {
         slow = mix(slow, dt, .05); if (slow > .026 && scale > .22) { scale -= .07; slow = .012; skySize(); }
         U.T.value = clock * 1.3; U.look.value.set(ptr.x, -ptr.y); U.bank.value = Math.sin(clock * .23) * .014; out.render(skyScene, flat);
@@ -469,89 +452,10 @@ async function scene({ sec, wins, cam, size }) {
       jet.rotation.set(Math.sin(clock * .5) * .012 * wide, 0, -cam.away * .08);
       jet.updateMatrixWorld(true); if (!sun.shadow.needsUpdate) sun.shadow.updateMatrices(sun);   // drawn once, but it moves with the plane
       const yaw = cam.yaw + ptr.x * .05 * wide, pitch = cam.pitch - ptr.y * .03 * wide;
-      if (wide > 0 && q === 0) { eye.position.set(ex - Math.sin(yaw) * Math.cos(pitch) * cam.d, ey + Math.sin(pitch) * cam.d, cam.z + Math.cos(yaw) * Math.cos(pitch) * cam.d); eye.lookAt(at.set(ex, ey, cam.z)); }
+      if (wide > 0) { eye.position.set(ex - Math.sin(yaw) * Math.cos(pitch) * cam.d, ey + Math.sin(pitch) * cam.d, cam.z + Math.cos(yaw) * Math.cos(pitch) * cam.d); eye.lookAt(at.set(ex, ey, cam.z)); }
       else { eye.position.set(ex, ey, ez); eye.rotation.set(0, 0, 0); }
       const reach = cam.close > .9 ? 2.6 : 400; if (eye.far !== reach) { eye.far = reach; eye.updateProjectionMatrix(); }   // close up, nothing beyond the near wall
-      cab.domElement.style.visibility = q > .99 ? 'hidden' : '';
-      if (q <= .99) cab.render(world, eye);
+      cab.render(world, eye);
     },
   };
-}
-
-/* ───────── opened: the phone you flew in to becomes the top of the case study ───────── */
-function sheetView({ reduce }) {
-  const view = document.querySelector('.view'), sheet = view.querySelector('.view__sheet'), scroller = view.querySelector('.view__scroll');
-  const slot = view.querySelector('.land__slot'), cs = view.querySelector('.cs'), world = document.querySelector('.world'), top = document.querySelector('.top');
-  const words = document.querySelectorAll('.pane, .ride__phone');   // what steps aside
-  const fly = document.createElement('div'); fly.className = 'view__fly'; fly.setAttribute('aria-hidden', 'true'); view.insertBefore(fly, sheet);
-  const OUT = 'cubic-bezier(.23, 1, .32, 1)', DUR = 1050;
-  let cur = null, busy = false, still = false, played = [];
-  const play = (el, kf, o) => { played.push({ el, kf, o }); return el.animate(kf, o); };
-  const copy = (w, into) => {
-    const c = w.phone.firstElementChild.cloneNode(true);
-    c.querySelectorAll('[data-odometer]').forEach((n) => { n.classList.remove('is-rolling'); n.textContent = n.dataset.odometer; });
-    into.replaceChildren(c);
-  };
-
-  async function open(w, h) {
-    if (busy || cur) return;
-    busy = true; cur = { w, h }; played = [];
-    window.lenis?.stop(); document.documentElement.style.overflow = 'hidden'; world.inert = true; top.inert = true;
-    view.hidden = false; view.classList.add('is-flying'); scroller.scrollTop = 0; copy(w, slot);
-    if (reduce) { view.classList.remove('is-flying'); fly.style.display = 'none'; busy = false; still = true; scroller.focus({ preventScroll: true }); return; }
-    copy(w, fly);
-    const r = h.rect(), t = slot.getBoundingClientRect(), s = sheet.getBoundingClientRect();
-    Object.assign(fly.style, { display: 'block', left: `${t.left}px`, top: `${t.top}px`, width: `${t.width}px`, height: `${t.height}px` });
-    const dx = r.left + r.width / 2 - (t.left + t.width / 2), dy = r.top + r.height / 2 - (t.top + t.height / 2), k = w.ph / t.height, tilt = -2;
-    const T = (x, y, sc, ry, rz) => `perspective(1600px) translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotateY(${ry}deg) rotateZ(${rz}deg) scale(${sc.toFixed(4)})`;
-    const clip = `inset(${(t.top - s.top + 8).toFixed(1)}px ${(s.right - t.right + 8).toFixed(1)}px ${(s.bottom - t.bottom + 8).toFixed(1)}px ${(t.left - s.left + 8).toFixed(1)}px round ${(t.width * .13).toFixed(1)}px)`;
-    h.hide(true); h.start();
-    words.forEach((el) => play(el, [{ opacity: 1 }, { opacity: 0 }], { duration: 220, easing: 'ease-out', fill: 'forwards' }));
-    play(top, [{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: 'forwards' });
-    // it comes to the middle as you pass through the frame, then settles onto the page
-    const cx = innerWidth / 2 - (t.left + t.width / 2), cy = innerHeight * .48 - (t.top + t.height / 2);
-    const land = play(fly, [
-      { transform: T(dx, dy, k, 0, tilt), easing: 'cubic-bezier(.6, 0, .4, 1)' },
-      { transform: T(mix(dx, cx, .85), mix(dy, cy, .85), mix(k, 1, .62), 16, tilt * -.8), offset: .6, easing: 'cubic-bezier(.3, 0, .2, 1)' },
-      { transform: T(0, 0, 1, 0, 0) },
-    ], { duration: DUR, fill: 'forwards' });
-    const grow = play(sheet, [
-      { clipPath: clip, opacity: 0 }, { clipPath: clip, opacity: 0, offset: .7 }, { clipPath: clip, opacity: 1, offset: .74, easing: 'cubic-bezier(.3, .7, .3, 1)' },
-      { clipPath: 'inset(0px 0px 0px 0px round 0px)', opacity: 1 },
-    ], { duration: DUR + 330, fill: 'both' });
-    cs.animate([{ opacity: 0, transform: 'translateY(30px)' }, { opacity: 1, transform: 'none' }], { duration: 600, delay: DUR, easing: OUT, fill: 'backwards' });
-    await land.finished; fly.style.display = 'none';
-    await grow.finished; grow.cancel();
-    view.classList.remove('is-flying'); busy = false; still = true; scroller.focus({ preventScroll: true });
-  }
-
-  const toTop = () => new Promise((res) => {
-    const from = scroller.scrollTop; if (from < 2) return res();
-    const dur = Math.min(650, 220 + from * .12), t0 = performance.now();
-    const go = (now) => { const p = Math.min(1, (now - t0) / dur); scroller.scrollTop = from * (1 - ease(p)); if (p < 1) requestAnimationFrame(go); else res(); };
-    requestAnimationFrame(go);
-  });
-  async function close() {
-    if (busy || !cur) return;
-    busy = true; const { w, h } = cur, moved = [fly, sheet, top, ...words];
-    if (!reduce && played.length) {
-      cs.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: 'ease-out', fill: 'forwards' });
-      await toTop();
-      view.classList.add('is-flying'); still = false;
-      moved.forEach((el) => el.getAnimations().forEach((n) => n.cancel()));
-      fly.style.display = 'block';
-      const end = Math.max(...played.map((p) => p.o.duration));
-      h.end();
-      await Promise.all(played.map(({ el, kf, o }) => el.animate(kf, { ...o, direction: 'reverse', fill: 'both', delay: end - o.duration }).finished));
-    }
-    still = false; h.done(); h.hide(false);
-    view.hidden = true; fly.style.display = 'none'; view.classList.remove('is-flying');
-    [...moved, cs].forEach((el) => el.getAnimations().forEach((n) => n.cancel()));
-    document.documentElement.style.overflow = ''; world.inert = false; top.inert = false; window.lenis?.start();
-    cur = null; busy = false; w.from?.focus({ preventScroll: true }); w.from = null;
-  }
-  view.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', close));
-  view.querySelector('.view__veil').addEventListener('click', close);
-  addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
-  return { open, busy: () => busy || !!cur, covers: () => still };
 }
