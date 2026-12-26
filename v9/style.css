@@ -1,0 +1,44 @@
+/* ═════════════════════════ V9 · the deck ═════════════════════════
+   V8 up to the intro (../v8/style.css, loaded before this), then the work as a deck of cards (deck.js). */
+.ride__sky { top: 0; }
+/* the top of the clouds settles into one blue, which carries on above them, so there's no edge as the page climbs away */
+.ride { background: linear-gradient(180deg, #3b7bc2 0%, #3b7bc2 14%, #7fb0de 45%, #6f93c8 100%); }
+.ride::before { content: ""; position: absolute; left: 0; right: 0; bottom: calc(100% - 1px); height: 75vh; pointer-events: none; background: linear-gradient(0deg, #3b7bc2 0%, rgba(59, 123, 194, .86) 22%, rgba(59, 123, 194, .45) 58%, rgba(59, 123, 194, 0) 100%); }
+.ride__sky, .story__blue { -webkit-mask: linear-gradient(180deg, transparent 0, #000 16vh); mask: linear-gradient(180deg, transparent 0, #000 16vh); }
+.deck { position: absolute; inset: 0; z-index: 7; visibility: hidden; pointer-events: none; touch-action: pan-y; }
+.deck.is-ready { pointer-events: auto; cursor: grab; } .deck.is-still { cursor: default; } .deck.is-held { cursor: grabbing; } .deck.is-held * { pointer-events: none; }
+
+.card { position: absolute; left: 0; top: 0; will-change: transform; color: #fff; }
+.card__turn { position: relative; transform-style: preserve-3d; will-change: transform; }
+.card__front, .card__back { position: absolute; inset: 0; border-radius: 9.5% / 7.4%; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; container-type: inline-size; background: var(--card); color: var(--on, #fff); box-shadow: 0 14px 34px -8px rgba(10, 32, 78, .42), 0 2px 6px rgba(10, 32, 78, .16); }
+.card__back { transform: rotateY(180deg); display: grid; place-items: center; }
+.card__back::before { content: ""; position: absolute; inset: 5cqw; border-radius: 6cqw; border: .7cqw solid currentColor; opacity: .3; }
+.card__back span { font: 500 34cqw/1 var(--sans); font-stretch: 125%; letter-spacing: -.08em; }
+.card--ind { --card: radial-gradient(120% 80% at 78% 100%, #0f6b45, transparent 70%), #07130e; }
+.card--cafe { --card: radial-gradient(110% 80% at 20% 100%, #a04bff, transparent 70%), #5417c9; }
+.card--zee { --card: #ff9d6c; --on: #2b1206; }
+.card--nift { --card: #f6efe3; --on: #2a1d18; }
+
+.card__metric { position: absolute; left: 8cqw; top: 8cqw; margin: 0; }
+.card__metric b { display: block; font: 500 14.5cqw/.95 var(--sans); font-stretch: 125%; letter-spacing: -.075em; }
+.card__metric span { display: block; margin-top: 2.6cqw; font: 500 4.7cqw/1.15 var(--sans); font-stretch: 125%; letter-spacing: -.04em; opacity: .78; }
+.ride .card__puff { position: absolute; left: auto; right: 4.5cqw; top: 4.5cqw; width: 23cqw; height: 23cqw; }
+.card__phone { --sans: "Helvetica Neue", Helvetica, Arial, sans-serif; position: absolute; left: 50%; top: 37cqw; width: 57cqw; aspect-ratio: 810 / 1676; margin-left: -28.5cqw; container-type: inline-size; font-family: var(--sans); font-stretch: 100%; letter-spacing: 0; rotate: -3deg; transition: translate 500ms var(--ease-out); border-radius: 14% / 6.8%; box-shadow: 0 10px 26px rgba(20, 16, 30, .4); }
+.card--nift .card__phone { border-radius: 7% / 3.4%; box-shadow: 0 8px 22px rgba(60, 30, 20, .22); } .card__phone .pass { filter: none; }
+.card--cafe .card__phone, .card--nift .card__phone { rotate: 3deg; }
+.card__phone .case__phone { position: absolute; inset: 0; left: 0; bottom: 0; width: 100%; height: 100%; margin: 0; rotate: none; transform: none; filter: none; }
+@media (hover: hover) and (pointer: fine) { .card__turn:hover .card__phone { translate: 0 -3.5cqw; } .card[data-case] .card__turn { cursor: pointer; } }
+
+.card__words { padding: clamp(12px, 2vh, 20px) 2% 0; opacity: 0; }
+.card__words h3 { margin: 0; font: 500 clamp(19px, 2vw, 36px)/1 var(--sans); font-stretch: 125%; letter-spacing: -.06em; }
+.card__words p { margin: .6em 0 0; font: 500 clamp(13.5px, 1.15vw, 19px)/1.35 var(--sans); font-stretch: 110%; letter-spacing: -.02em; color: rgba(255, 255, 255, .86); }
+.card__words a, .card__soon { display: inline-block; margin-top: .7em; font: 600 clamp(13.5px, 1.1vw, 18px)/1.2 var(--sans); font-stretch: 118%; letter-spacing: -.02em; color: #fff; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.card__soon { text-decoration: none; opacity: .7; }
+.card__words a:focus-visible, .deck__nav button:focus-visible { outline: 2px solid #fff; outline-offset: 4px; border-radius: 6px; }
+
+.deck__head { position: absolute; display: flex; justify-content: space-between; align-items: center; translate: 0 calc(-100% - clamp(12px, 2vh, 22px)); opacity: 0; color: #fff; }
+.deck__head h2 { margin: 0; font: 500 clamp(24px, 3vw, 52px)/1 var(--sans); font-stretch: 125%; letter-spacing: -.07em; }
+.deck__nav { display: flex; gap: 6px; } .is-still .deck__nav { display: none; }
+.deck__nav button { all: unset; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #fff; color: #1f3f77; font: 500 17px/1 var(--sans); cursor: pointer; transition: opacity 200ms, transform 200ms var(--ease-out); }
+.deck__nav button:active { transform: scale(.94); } .deck__nav button:disabled { opacity: .35; cursor: default; }
+@media (max-width: 760px) { .deck__nav button { width: 44px; height: 44px; } }

@@ -1,0 +1,218 @@
+// V9 · everything the scroll plays before the page climbs, in screens of scroll (s):
+//
+//   0    the hero            .8   the loader, which moves on by itself
+//   2.3  the intro lights up letter by letter
+//   3.2  the project cards fly in and pile up on the text
+//   4.4  the text goes, and the cards flap out one after another into a row
+//   5.6  the row runs sideways with the scroll. It can be dragged, swiped and stepped through, too
+//
+//   The clouds (../v8/clouds.js) hold still behind it all.
+import { sheetView } from '../v7/sheet.js';
+import { clouds } from '../v8/clouds.js';
+
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const mix = (a, b, t) => a + (b - a) * t;
+const smooth = (t) => t * t * (3 - 2 * t);
+const glide = (t) => t * t * t * (t * (t * 6 - 15) + 10);
+
+const SCREENS = 7.6, at = (s) => s / SCREENS;
+const PILE = 3.2, DEAL = 4.4, ROW = 5.6, PAN = 1.6;      // when each part starts, and how long the row takes to go by
+export const RIDE = { screens: SCREENS, first: at(ROW), intro: at(2.36) };
+// how the pile lies: a turn, and a nudge as a share of a card
+const LIE = [[4, .02, 0], [-6, -.07, .02], [11, .10, .01], [-13, -.13, .03]], SMALL = .62;
+
+// a value along the scroll: smooth through its points, never past them (Fritsch–Carlson)
+const track = (P) => {
+  const n = P.length, D = P.slice(1).map((p, i) => (p[1] - P[i][1]) / (p[0] - P[i][0])), M = P.map((_, i) => (i === 0 || i === n - 1 ? 0 : D[i - 1] * D[i] <= 0 ? 0 : 2 / (1 / D[i - 1] + 1 / D[i])));
+  return (x) => { if (x <= P[0][0]) return P[0][1]; if (x >= P[n - 1][0]) return P[n - 1][1]; let i = 0; while (x > P[i + 1][0]) i++; const h = P[i + 1][0] - P[i][0], t = (x - P[i][0]) / h, t2 = t * t, t3 = t2 * t; return (2 * t3 - 3 * t2 + 1) * P[i][1] + (t3 - 2 * t2 + t) * h * M[i] + (3 * t2 - 2 * t3) * P[i + 1][1] + (t3 - t2) * h * M[i + 1]; };
+};
+// in screen heights: where the hero, "worked with" and the text are, and how much blue lies over the clouds
+const HERO = track([[0, 0], [at(1.2), -1.35]]), WITH = track([[at(.12), .66], [at(.78), 0], [at(1.45), -.05], [at(2.2), -.80]]);
+const TINT = track([[0, .62], [at(1.45), .62], [at(2.2), 1], [at(4.4), 1], [at(5.4), .8], [1, .8]]);
+const TEXT = track([[at(1.39), .80], [at(2.28), 0], [at(4.35), 0], [at(4.95), -.10]]), LIT = [at(2.28), at(3.35)];
+
+export function deck({ reduce, fine, sound, next, seek }) {
+  const sec = document.querySelector('.ride'), hero = sec.querySelector('.hero'), box = sec.querySelector('.deck'), head = sec.querySelector('.deck__head');
+  const blue = sec.querySelector('.story__blue'), text = sec.querySelector('.story'), worked = sec.querySelector('.with--fold'), letters = [];
+  const marks = []; let puffy = null;
+  {   // each letter on its own, kept together in words; screen readers get the sentence. A company (<b>) also gets
+      // its puffy icon in front of it (puffs.js)
+    const say = text.textContent, all = document.createElement('span'), span = (cls, t) => { const e = document.createElement('span'); if (cls) e.className = cls; if (t) e.textContent = t; return e; };
+    all.setAttribute('aria-hidden', 'true');
+    let word = null;
+    const put = (t, into) => { for (const ch of t) { const s = span('', ch); into.append(s); letters.push({ s, o: -1 }); } };
+    text.childNodes.forEach((n) => {
+      if (n.nodeName === 'B') {
+        const from = letters.length, puff = document.createElement('canvas'); puff.className = 'story__puff'; word = span('story__word'); word.append(puff);
+        n.textContent.split(/( )/).forEach((t) => (t === ' ' ? word.append('\u00a0') : put(t, word))); all.append(word); marks.push({ puff, from, on: -1 }); return;
+      }
+      n.textContent.split(/( )/).forEach((t) => { if (t === ' ') { all.append(' '); word = null; } else if (t) { if (!word) all.append(word = span('story__word')); put(t, word); } });
+    });
+    text.replaceChildren(span('sr-only', say), all);
+  }
+  // the loader: about a second for each name. When it's done, and nobody is scrolling, it moves on by itself, once;
+  // it's ready again from the top of the page
+  const names = [...worked.querySelectorAll('.with__wheel b')], TURN = 1.05, FULL = TURN * names.length;
+  const load = { t: 0, ready: true, idle: 0, far: 0, was: -1 };
+  const showNames = (turned, go) => {
+    names.forEach((el, i) => { const y = i - turned, d = Math.abs(y); el.style.transform = `translateY(${(y * 100).toFixed(2)}%)`; el.style.opacity = (d < 1 ? 1 - .68 * d : .32 - .12 * (d - 1)).toFixed(3); });
+    worked.style.setProperty('--go', go.toFixed(4));
+  };
+  if (reduce) { showNames(1, .5); names.forEach((el) => { el.style.opacity = 1; }); } else showNames(0, 0);
+  function loader(dt, moved, up) {
+    const s = P * SCREENS; load.idle = moved ? 0 : load.idle + dt; load.far = Math.max(load.far, s);
+    if (s < .1) { load.t = 0; load.ready = true; load.far = 0; }
+    if (s > 1.6 || s < load.far - .2) load.ready = false;
+    if (up < .3 && up > -.4) load.t = Math.min(FULL + .3, load.t + dt);
+    if (load.t !== load.was) { load.was = load.t; let turned = 0; for (let i = 1; i < names.length; i++) turned += 1 - (1 - clamp((load.t - i * TURN) / .6)) ** 4; showNames(turned, smooth(clamp(load.t / FULL))); }
+    if (load.ready && load.t >= FULL + .3 && load.idle > .2 && s > .4) { load.ready = false; next?.(); }
+  }
+  const cards = [...box.querySelectorAll('.card')].map((el, i, all) => ({
+    i, late: all.length - 1 - i, el, turn: el.querySelector('.card__turn'), words: el.querySelector('.card__words'), phone: el.querySelector('.card__phone'),
+    puff: el.querySelector('.card__puff').getContext('2d'), hasCase: !!el.dataset.case, ph: 1,
+  }));
+  // the icons: the three in the sentence are shared with the cards; NIFT's is only on its card
+  const cap = document.createElement('canvas');
+  import('../v8/puffs.js').then(({ puffs }) => { puffy = puffs([...marks.map((m) => m.puff), cap]); for (let i = 0; i < 4; i++) puffy.draw(i, 0, { x: 0, y: 0 }); }).catch(() => marks.forEach((m) => m.puff.remove()));
+  const view = sheetView({ reduce, aside: '.card, .deck__head' });
+
+  let W = 1, H = 1, P = 0, gl = null;
+  const row = { w: 1, h: 1, gap: 1, x: 0, y: 0, run: 0, pan: 0 };
+  function layout() {
+    W = sec.clientWidth; H = sec.clientHeight;
+    const small = W < 761, pad = small ? 22 : W * .067, top = small ? 132 : clamp(H * .215, 138, 210), foot = small ? 200 : clamp(H * .27, 180, 240);
+    row.h = Math.min(H - top - foot, (small ? W * .74 : W * .3) / .78); row.w = row.h * .78; row.gap = small ? 14 : W * .02;
+    const all = cards.length * row.w + (cards.length - 1) * row.gap;
+    row.run = Math.max(0, all + pad * 2 - W); row.x = (row.run ? pad : (W - all) / 2) + row.w / 2;
+    row.y = top + (H - top - foot) / 2; if (small) row.y = Math.max(top + row.h / 2, H * .43);
+    for (const c of cards) { c.el.style.width = `${row.w}px`; c.turn.style.height = `${row.h}px`; }
+    Object.assign(head.style, { left: `${row.x - row.w / 2}px`, right: `${row.run ? pad : row.x - row.w / 2}px`, top: `${row.y - row.h / 2}px` });
+    box.classList.toggle('is-still', !row.run);
+    gl?.resize();
+  }
+
+  /* ───────── the row: drag, swipe, sideways wheel, arrows. All of them just move the scroll ───────── */
+  const settled = () => P * SCREENS > ROW - .15 && P < .995;
+  const pOf = (pan) => at(ROW + PAN * clamp(pan)), step = () => (row.w + row.gap) / Math.max(1, row.run);
+  const stop = (pan) => Math.min(1, Math.round(clamp(pan) / step()) * step());      // the nearest card, or the end
+  const nav = [...head.querySelectorAll('button')];
+  nav.forEach((b) => b.addEventListener('click', () => { const d = +b.dataset.step; seek(pOf(d > 0 ? stop(row.pan + step() * .9) : Math.max(0, Math.ceil(row.pan / step() - .1) - 1) * step())); }));
+  let drag = null, dragged = 0;
+  box.addEventListener('pointerdown', (e) => { if (e.button || !row.run || !settled() || e.target.closest('button')) return; drag = { id: e.pointerId, x: e.clientX, pan: row.pan, v: 0, lx: e.clientX, lt: performance.now(), on: false }; });
+  box.addEventListener('pointermove', (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x; if (!drag.on) { if (Math.abs(dx) < 6) return; drag.on = true; box.setPointerCapture(e.pointerId); box.classList.add('is-held'); }
+    const now = performance.now(); drag.v = mix(drag.v, (e.clientX - drag.lx) / Math.max(4, now - drag.lt), .5); drag.lx = e.clientX; drag.lt = now;
+    seek(pOf(drag.pan - dx / row.run), { immediate: true });
+  });
+  const drop = (e) => {
+    if (!drag || e.pointerId !== drag.id) return; const d = drag; drag = null; box.classList.remove('is-held'); if (!d.on) return;
+    dragged = performance.now(); if (performance.now() - d.lt > 90) d.v = 0;
+    seek(pOf(stop(d.pan - (d.lx - d.x) / row.run - d.v * 260 / row.run)), { duration: .7 });
+  };
+  box.addEventListener('pointerup', drop); box.addEventListener('pointercancel', drop);
+  box.addEventListener('dragstart', (e) => e.preventDefault());
+  box.addEventListener('wheel', (e) => { if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || !row.run || !settled()) return; e.preventDefault(); e.stopPropagation(); seek(pOf(row.pan + e.deltaX / row.run), { immediate: true }); }, { passive: false });
+
+  /* ───────── a card with a case study opens it ───────── */
+  function open(c, from) {
+    if (view.busy() || !settled()) return;
+    c.from = from; c.ph = c.phone.offsetHeight;
+    view.open(c, { rect: () => c.phone.getBoundingClientRect(), start() {}, end() {}, hide: (on) => { c.phone.style.opacity = on ? 0 : ''; }, done: () => { last = 0; } });
+  }
+  for (const c of cards) {
+    if (!c.hasCase) continue;
+    const link = c.el.querySelector('[data-read]');
+    link.addEventListener('click', (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); if (performance.now() - dragged > 250) open(c, link); });
+    c.turn.addEventListener('click', () => { if (performance.now() - dragged > 250) open(c, link); });
+  }
+
+  const ptr = { x: 0, y: 0, tx: 0, ty: 0 };
+  if (fine && !reduce) addEventListener('pointermove', (e) => { ptr.tx = e.clientX / innerWidth * 2 - 1; ptr.ty = e.clientY / innerHeight * 2 - 1; });
+  let on = false, last = 0, clock = 20, speed = 0, p0 = 0, beat = 0;
+  const px = (v) => v.toFixed(2);
+  function tick(t) {
+    if (!on) return;
+    requestAnimationFrame(tick);
+    if (view.covers()) { last = 0; return; }
+    const dt = last ? Math.min(.05, (t - last) / 1000) : 1 / 60; last = t; if (!reduce) clock += dt;
+    ptr.x += (ptr.tx - ptr.x) * .06; ptr.y += (ptr.ty - ptr.y) * .06;
+    speed = mix(speed, clamp(Math.abs(P - p0) / dt * 3.2), .06); const moved = Math.abs(P - p0) > 2e-6; p0 = P;
+    const s = P * SCREENS; beat ^= 1;      // once the cards are out, half the icons are redrawn each frame
+
+    const hy = HERO(P), ty = TEXT(P), early = hy > -1.34;
+    hero.style.visibility = early ? 'visible' : 'hidden'; if (early) hero.style.transform = `translateY(${px(hy * H * 1.06)}px)`;
+    blue.style.opacity = TINT(P).toFixed(3);
+    const wy = WITH(P), shown = wy < .655 && wy > -.79; worked.style.visibility = shown ? 'visible' : 'hidden'; if (shown) worked.style.transform = `translateY(${px(wy * H)}px)`;
+    if (!reduce) loader(dt, moved, wy);
+    const reading = ty < .79 && s < 4.95; text.style.visibility = reading ? 'visible' : 'hidden';
+    if (reading) {
+      text.style.transform = `translateY(calc(-50% + ${px(ty * H)}px))`;
+      const head = clamp((P - LIT[0]) / (LIT[1] - LIT[0])) * (letters.length + 12);
+      letters.forEach((l, i) => { const o = +mix(.16, 1, clamp((head - i) / 12)).toFixed(2); if (o !== l.o) l.s.style.opacity = l.o = o; });
+      marks.forEach((m, i) => {      // the icon springs up as the light gets to it
+        const k = clamp((head - m.from + 2) / 13), on = +(1 + 2.6 * (k - 1) ** 3 + 1.6 * (k - 1) ** 2).toFixed(3);
+        if (on !== m.on) { m.on = on; m.puff.style.transform = `scale(${mix(.62, 1, on).toFixed(3)}) rotate(${((1 - on) * -14).toFixed(1)}deg)`; m.puff.style.opacity = mix(.14, 1, clamp(k * 1.8)).toFixed(3); }
+        if (s < PILE || i % 2 === beat) puffy?.draw(i, clock, ptr);
+      });
+    }
+    text.style.opacity = (1 - smooth(clamp((s - DEAL + .1) / .5))).toFixed(3);
+
+    // the cards
+    const show = s > (reduce ? DEAL : 1.3); box.style.visibility = show ? 'visible' : 'hidden';
+    if (show) {
+      row.pan = clamp((s - ROW) / PAN);
+      cards.forEach((c, i) => {
+        const [lie, nx, ny] = LIE[i], side = i % 2 ? -1 : 1;
+        const u = reduce ? 1 : clamp((s - PILE - c.late * .24) / .55), v = reduce ? 1 : clamp((s - DEAL - i * .11) / .8);
+        const land = 1 - (1 - u) ** 3, out = glide(v), flap = Math.sin(Math.PI * v), open = smooth(clamp((s - PILE - .9) / .5));
+        // in: up from below, back first, turning over as it lands on the pile. Then the pile fans a little
+        let x = W / 2 + nx * row.w + (1 - land) * side * W * .3, y = H * .485 + ny * row.h + (1 - land) * H * .95;
+        let rz = lie * (.75 + open * .45) + (1 - land) * side * 34, ry = (1 - land) * 180 * side, rx = (1 - land) * -18, k = SMALL * mix(.86, 1, land);
+        // out: up, over and down into its place in the row, flapping like a page
+        x = mix(x, row.x + i * (row.w + row.gap) - row.pan * row.run, out); y = mix(y, row.y, out) - flap * H * .11;
+        rz = mix(rz, 0, out) - flap * 9; ry += flap * -68 + Math.sin(v * Math.PI * 2) * 10; rx += Math.sin(v * Math.PI * 2) * 13; k = mix(k, 1, out);
+        if (!reduce) { ry += out * (1 - flap) * ptr.x * 3.5; rx += out * (1 - flap) * -ptr.y * 2.5; }
+        c.el.style.zIndex = v > 0 && v < 1 ? 20 - i : c.late + 1;
+        c.el.style.transform = `translate(${px(x - row.w / 2)}px, ${px(y - row.h / 2)}px)`;
+        c.turn.style.transform = `perspective(1500px) rotateZ(${rz.toFixed(2)}deg) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) scale(${k.toFixed(4)})`;
+        const say = reduce ? 1 : smooth(clamp((v - .78) / .22)); c.words.style.opacity = say.toFixed(3); c.words.style.visibility = say > .02 ? 'inherit' : 'hidden';
+        if (puffy && s > PILE && i % 2 === beat) { if (i === 3 || s > 4.95) puffy.draw(i, clock, ptr); c.puff.clearRect(0, 0, 256, 256); c.puff.drawImage(i < 3 ? marks[i].puff : cap, 0, 0); }
+      });
+      if (reduce) box.style.opacity = smooth(clamp((s - DEAL) / .5)).toFixed(3);
+      const title = smooth(clamp((s - ROW + .45) / .4)); head.style.opacity = title.toFixed(3); head.style.visibility = title > .02 ? 'inherit' : 'hidden';
+      nav[0].disabled = row.pan < .01; nav[1].disabled = row.pan > .99;
+    }
+    box.classList.toggle('is-ready', settled());
+    sound.follow(.55, speed, 0);
+    bar();
+    gl?.render(dt, clock, ptr);
+  }
+  // white bar and the button while the clouds are up; red once the page has climbed to the pale sky
+  function bar() {
+    const up = sec.getBoundingClientRect().top > H * .55, root = document.documentElement.classList;
+    root.toggle('is-under', P > at(.58) && !up); root.toggle('is-up', up);
+  }
+  new IntersectionObserver(([e]) => {
+    if (e.isIntersecting && !on) { on = true; last = 0; requestAnimationFrame(tick); } else if (!e.isIntersecting) { on = false; bar(); }
+  }, { rootMargin: '30% 0px' }).observe(sec);
+
+  layout(); addEventListener('resize', layout);
+  sky(sec, () => [W, H]).then((g) => { gl = g; layout(); }).catch((e) => console.warn('V9: no WebGL', e));
+  return { progress(p) { P = p; } };
+}
+
+/* ───────── the clouds ───────── */
+async function sky(sec, size) {
+  const THREE = await import('three'), canvas = document.createElement('canvas'); canvas.className = 'ride__sky'; canvas.setAttribute('aria-hidden', 'true'); sec.append(canvas);
+  const out = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false }), air = clouds(THREE, out), U = air.U;
+  let W = 1, H = 1, scale = .5, slow = .01;
+  const fit = () => { out.setPixelRatio(scale * Math.min(devicePixelRatio, 2)); out.setSize(W, Math.round(H * 1.5), false); };
+  return {
+    resize() { [W, H] = size(); canvas.style.width = `${W}px`; canvas.style.height = `${H * 1.5}px`; fit(); U.res.value.set(W, H * 1.5); U.mid.value.set(W / 2, H * .72); U.unit.value = H * .8; },
+    render(dt, clock, ptr) {
+      slow = mix(slow, dt, .05); if (slow > .026 && scale > .22) { scale -= .07; slow = .012; fit(); }
+      U.T.value = clock * 1.3; U.look.value.set(ptr.x, -ptr.y); U.bank.value = Math.sin(clock * .23) * .014; air.draw();
+    },
+  };
+}

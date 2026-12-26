@@ -61,6 +61,18 @@ function telly() {
   return g;
 }
 
+// for V9's NIFT card: a graduation cap
+function study() {
+  const g = new THREE.Group(), cap = gloss('#ffffff'), gold = gloss('#ffc62e', { roughness: .26 });
+  g.add(tile('#f0372b'));
+  const c = new THREE.Group(); c.position.set(0, -.02, .42); c.rotation.x = .62; g.add(c);
+  c.add(mesh(new THREE.CylinderGeometry(.42, .36, .42, 48), cap, 0, -.24, 0));
+  const top = mesh(pillow(1.12, 1.12, .2, 7, 2.2), cap, 0, .05, 0); top.rotation.set(Math.PI / 2, 0, Math.PI / 4); c.add(top);
+  c.add(mesh(new THREE.SphereGeometry(.085, 24, 18), gold, 0, .17, 0));
+  c.add(noodle([V(0, .17, 0), V(.34, .18, .1), V(.6, .12, .2), V(.64, -.12, .24), V(.64, -.34, .24)], .042, gold), stick(V(.64, -.36, .24), V(.64, -.5, .24), .085, gold));
+  return g;
+}
+
 export function puffs(canvases) {
   const gl = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
   gl.setPixelRatio(1); gl.setSize(SIZE, SIZE, false); gl.toneMapping = THREE.NeutralToneMapping; gl.toneMappingExposure = 1.02;
@@ -69,7 +81,7 @@ export function puffs(canvases) {
   scene.environment = new THREE.PMREMGenerator(gl).fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .62;
   const key = new THREE.DirectionalLight('#fff6ea', 2.1); key.position.set(-2.2, 3.4, 4.5); key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.radius = 7; key.shadow.normalBias = .03;
   Object.assign(key.shadow.camera, { left: -1.6, right: 1.6, top: 1.6, bottom: -1.6, near: 1, far: 12 }); scene.add(key);
-  const items = [investing(), cafe(), telly()].map((g, i) => { g.visible = false; scene.add(g); const c = canvases[i]; c.width = c.height = SIZE; return { g, ctx: c.getContext('2d') }; });
+  const items = [investing, cafe, telly, study].slice(0, canvases.length).map((make) => make()).map((g, i) => { g.visible = false; scene.add(g); const c = canvases[i]; c.width = c.height = SIZE; return { g, ctx: c.getContext('2d') }; });
   return {
     draw(i, clock, ptr) {
       const { g, ctx } = items[i]; g.visible = true;
