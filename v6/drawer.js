@@ -15,7 +15,7 @@ export function drawer({ reduce, sound }) {
   function fill(c) {
     const next = CASES[(CASES.indexOf(c) + 1) % CASES.length];
     unmount?.(); unmount = null; el.classList.toggle('drawer--light', !!c.page); cs.classList.toggle('cs--page', !!c.page);
-    cs.innerHTML = `${c.page ? c.page() : `<header class="cs-top"><h1>${c.title[0]}<span class="script">${c.title[1]}</span></h1><p>${c.role}</p></header>${c.body()}`}
+    cs.innerHTML = `${c.page ? c.page() : `<header class="cs-top"><h1>${c.title.join(' ')}</h1><p>${c.role}</p></header>${c.body()}`}
       <footer class="cs-end"><h2>Thanks for reading</h2><button type="button" class="cs-next" data-go="${next.id}"><span>${next.name}</span><i aria-hidden="true">→</i></button>
       <div class="cs-end__links">${c.more || ''}<button type="button" class="cs-link" data-close>Back to the plane</button></div></footer>`;
     cs.querySelectorAll('[data-mock]').forEach((m) => {

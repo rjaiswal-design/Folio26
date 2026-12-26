@@ -9,7 +9,7 @@
 @media (hover: hover) { .drawer--light .drawer__nav button:hover, .drawer .drawer__sheet .cs--page .cs-link:hover { color: #111214; } }
 
 .cs--page { max-width: none; padding-inline: 0; }
-.eq { --pad: clamp(20px, 7.8vw, 120px); --soft: #f5f5f6; --grey: #6b6e76; overflow-x: clip; }
+.eq { --pad: clamp(20px, 7.8vw, 120px); --soft: #f5f5f6; --grey: #5f6269; --quiet: #7b7e85; --faint: #9a9da4; overflow-x: clip; }
 .eq h2 { font-weight: 500; font-size: clamp(34px, 4.6vw, 72px); letter-spacing: -.05em; line-height: 1.04; }
 .eq-pin { position: sticky; top: 0; height: 100vh; height: 100dvh; overflow: hidden; }
 .eq h3 { font-weight: 500; font-size: clamp(26px, 2.7vw, 42px); letter-spacing: -.045em; line-height: 1.08; text-wrap: balance; }
@@ -103,4 +103,17 @@
 .is-still .eq-lines { position: relative; inset: auto; padding-top: 90px; } .is-still .eq-lines > div { position: static; opacity: 1; transform: none; margin-bottom: 64px; } .is-still .eq-coins { position: relative; height: 100vh; margin-top: -30vh; }
 .is-still .eq-glow { padding: 32px 0; }
 /* the small label above each section */
-.eq .eq-tag { font-size: 13px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: #9a9da4; }
+.eq .eq-tag { font-size: 13px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--faint); }
+
+/* headlines are wider now, so they are set smaller */
+.eq h2 { font-size: clamp(27px, 3.7vw, 60px); line-height: 1.08; } .eq h3 { font-size: clamp(21px, 2.1vw, 34px); }
+.eq .eq-swap__say h2 { font-size: clamp(27px, 3.9vw, 62px); } .eq .eq-tour b { font-size: clamp(20px, 2.3vw, 38px); line-height: 1.14; }
+.eq .eq-goal p { font-size: clamp(28px, 4.2vw, 68px); }
+.eq .eq-stats h3 { font-size: clamp(16px, 1.35vw, 21px); } .eq .eq-stats li > b { font-size: clamp(54px, 5.9vw, 94px); } .eq .eq-more b { font-size: clamp(24px, 2.7vw, 42px); }
+
+/* four steps of colour: ink for what to read first, grey for the explanation, quiet for captions, faint for labels */
+.eq .eq-top .eq-lead { color: var(--grey); } .eq .eq-top .eq-role { color: var(--faint); }
+.eq figcaption, .eq .eq-hint, .eq .eq-stats li > p, .eq .eq-stats dl div:not(.now), .eq .eq-more small { color: var(--quiet); }
+.eq .eq-stats h3, .eq .eq-more span, .eq .eq-views__cap { color: var(--grey); } .eq .eq-coins span { color: var(--quiet); }
+.eq .eq-tour:not(.eq-asks) li:not(.on) b { color: #b4b6bc; } .drawer--light .drawer__nav button:not([aria-current]) { color: #7b7e85; }
+.eq .eq-goal em { font-style: normal; color: var(--faint); }

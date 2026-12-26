@@ -72,7 +72,7 @@ const stat = (h, t, a, b, u, n) => { const top = Math.max(a, b); return `<li dat
 const grew = (n, name, from, was, now) => `<li data-in><div class="eq-pair">${was ? img(was, '') : ''}${img(now, `${name}: the new screen`)}</div><b>${n}</b><span>${name}</span><small>${from} people a month</small></li>`;
 
 export const equity = () => `<div class="eq">
-  <header class="cs-top eq-top"><h1>Equity<span class="script">tracking</span></h1><p class="eq-lead">Your stocks from different brokers, in one place on INDmoney.</p><p class="eq-role">Senior Product Designer · June 2025 – Present</p>
+  <header class="cs-top eq-top"><h1>Wealth tracking</h1><p class="eq-lead">Everything you own, in one place on INDmoney.</p><p class="eq-role">Senior Product Designer · June 2025 – Present</p>
     <div class="eq-fan" data-fan>${img('s23-phone3-holdings', '')}${img('s23-phone4-stock', '')}${img('s23-phone2-indstocks', 'Equity tracking on INDmoney: one portfolio value across brokers, with its history')}</div></header>
 
   <section class="eq-story" data-story><div class="eq-pin">
@@ -87,7 +87,7 @@ export const equity = () => `<div class="eq">
   <section class="eq-tour eq-wrong" data-tour="wrong"><div class="eq-pin"><div><p class="eq-tag">The problem</p>${steps(WRONG)}</div>
     <div class="eq-panel" data-tilt>${old('s19-phone-indstocks', 'The old Stocks tab, with only what was bought on INDmoney', 'Stocks tab', 0)}${old('s19-phone-allbrokers', 'The old All Brokers tab, a short list of linked brokers', 'All Brokers tab', 1)}</div></div></section>
 
-  <section class="eq-goal"><p data-words>${words('We didn’t just want people to see their money.')}<br />${words('We wanted them to understand it.')}</p></section>
+  <section class="eq-goal"><p data-words><em>${words('We didn’t just want people to see their money.')}</em><br />${words('We wanted them to understand it.')}</p></section>
 
   <section class="eq-swap" data-swap><div class="eq-pin">
     <div class="eq-swap__say"><p class="eq-tag">What we changed</p><div>${SWAP.map(([h, t]) => `<div><h2>${h}</h2><p>${t}</p></div>`).join('')}</div>
