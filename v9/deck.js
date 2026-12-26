@@ -72,11 +72,10 @@ export function deck({ reduce, fine, sound, next, seek }) {
   }
   const cards = [...box.querySelectorAll('.card')].map((el, i, all) => ({
     i, late: BORN[i], deep: all.length - 1 - BORN[i], el, turn: el.querySelector('.card__turn'), words: el.querySelector('.card__words'), phone: el.querySelector('.card__phone'),
-    puff: el.querySelector('.card__puff').getContext('2d'), hasCase: !!el.dataset.case, ph: 1,
+    hasCase: !!el.dataset.case, ph: 1,
   }));
-  // the icons: the three in the sentence are shared with the cards; NIFT's is only on its card
-  const cap = document.createElement('canvas');
-  import('../v8/puffs.js').then(({ puffs }) => { puffy = puffs([...marks.map((m) => m.puff), cap], { one: true }); for (let i = 0; i < 4; i++) puffy.draw(i, 0, { x: 0, y: 0 }); }).catch(() => marks.forEach((m) => m.puff.remove()));
+  // the three icons in the sentence
+  import('../v8/puffs.js').then(({ puffs }) => { puffy = puffs(marks.map((m) => m.puff), { one: true }); marks.forEach((m, i) => puffy.draw(i, 0, { x: 0, y: 0 })); }).catch(() => marks.forEach((m) => m.puff.remove()));
   const view = sheetView({ reduce, aside: '.card, .deck__head' });
 
   // the middle of each icon, with the text at rest: where the cards come out
@@ -211,7 +210,6 @@ export function deck({ reduce, fine, sound, next, seek }) {
         c.el.style.transform = `translate(${px(x - row.w / 2)}px, ${px(y - row.h / 2)}px)`;
         c.turn.style.transform = `perspective(1500px) rotateZ(${rz.toFixed(2)}deg) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) scale(${k.toFixed(4)})`;
         const say = reduce ? 1 : smooth(clamp((v - .78) / .22)); c.words.style.opacity = say.toFixed(3); c.words.style.visibility = say > .02 ? 'inherit' : 'hidden';
-        if (puffy && s > PILE - .3 && i % 2 === beat) { if (i === 3 || play.deal > .5) puffy.draw(i, clock, ptr); c.puff.clearRect(0, 0, 256, 256); c.puff.drawImage(i < 3 ? marks[i].puff : cap, 0, 0); }
       });
       if (reduce) box.style.opacity = smooth(clamp((s - DEAL) / .5)).toFixed(3);
       const title = smooth(clamp((play.deal - DEALT + .35) / .35)); head.style.opacity = title.toFixed(3); head.style.visibility = title > .02 ? 'inherit' : 'hidden';

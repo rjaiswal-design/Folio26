@@ -15,10 +15,9 @@
 .card__back::before { content: ""; position: absolute; inset: 5cqw; border-radius: 6cqw; border: .7cqw solid currentColor; opacity: .3; }
 .card__back span { font: 500 34cqw/1 var(--sans); font-stretch: 125%; letter-spacing: -.08em; }
 
-.card__metric { position: absolute; left: 8cqw; top: 8cqw; margin: 0; }
+.card__metric { position: absolute; left: 6cqw; right: 6cqw; top: 8cqw; margin: 0; text-align: center; }
 .card__metric b { display: block; font: 500 14.5cqw/.95 var(--sans); font-stretch: 125%; letter-spacing: -.075em; }
 .card__metric span { display: block; margin-top: 2.6cqw; font: 500 4.7cqw/1.15 var(--sans); font-stretch: 125%; letter-spacing: -.04em; opacity: .78; }
-.ride .card__puff { position: absolute; left: auto; right: 4.5cqw; top: 4.5cqw; width: 23cqw; height: 23cqw; }
 .card__phone { --sans: "Helvetica Neue", Helvetica, Arial, sans-serif; position: absolute; left: 50%; top: 37cqw; width: 57cqw; aspect-ratio: 810 / 1676; margin-left: -28.5cqw; container-type: inline-size; font-family: var(--sans); font-stretch: 100%; letter-spacing: 0; transition: translate 500ms var(--ease-out); border-radius: 14% / 6.8%; box-shadow: 0 10px 28px rgba(20, 24, 40, .22); }
 /* its picture has a margin around the phone */
 .card--ind .card__phone { width: 61.5cqw; margin-left: -30.75cqw; top: 35.8cqw; box-shadow: none; } .card--ind .card__phone .case__phone { filter: drop-shadow(0 8px 14px rgba(20, 24, 40, .2)); }
@@ -29,8 +28,8 @@
 .card__words { display: grid; grid-template-columns: 1fr auto; align-items: baseline; column-gap: 12px; padding: clamp(12px, 2vh, 20px) 2% 0; opacity: 0; }
 .card__words h3 { margin: 0; font: 500 clamp(19px, calc(var(--cw) * .065), 36px)/1 var(--sans); font-stretch: 125%; letter-spacing: -.06em; }
 .card__words p { grid-area: 2 / 1 / 3 / 3; margin: .6em 0 0; font: 500 clamp(13px, calc(var(--cw) * .036), 19px)/1.35 var(--sans); font-stretch: 110%; letter-spacing: -.02em; color: rgba(255, 255, 255, .86); }
-.card__words a, .card__soon { grid-area: 1 / 2; font: 600 clamp(13px, calc(var(--cw) * .034), 18px)/1.2 var(--sans); white-space: nowrap; font-stretch: 118%; letter-spacing: -.02em; color: #fff; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
-.card__soon { text-decoration: none; opacity: .7; }
+.card__words h3 a { color: inherit; text-decoration: none; }
+.card__soon { grid-area: 1 / 2; font: 600 clamp(13px, calc(var(--cw) * .034), 18px)/1.2 var(--sans); white-space: nowrap; font-stretch: 118%; letter-spacing: -.02em; color: #fff; opacity: .7; }
 .card__words a:focus-visible, .deck__nav button:focus-visible { outline: 2px solid #fff; outline-offset: 4px; border-radius: 6px; }
 
 .deck__head { position: absolute; display: flex; justify-content: space-between; align-items: center; translate: 0 calc(-100% - clamp(12px, 2vh, 22px)); opacity: 0; color: #fff; }
