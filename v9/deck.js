@@ -2,10 +2,12 @@
 //
 //   0    the hero            .8   the loader, which moves on by itself
 //   2.3  the intro lights up letter by letter
-//   3.2  each project's card grows out of its icon in the sentence, and they pile up on the text
-//   4.7  the text goes, and the cards flap out one after another into a row
-//   5.9  the row runs sideways with the scroll. It can be dragged, swiped and stepped through, too
+//   3.3  the words dim, and one at a time each company's icon puffs up and lets a card out, onto a pile
+//   4.5  the cards flap out one after another into a row
+//   5.2  the row runs sideways with the scroll. It can be dragged, swiped and stepped through, too
 //
+//   The scroll only starts the pile and the row; they then play at their own pace, so stopping never leaves a card
+//   halfway. Scrolling back plays them backwards.
 //   The clouds (../v8/clouds.js) hold still behind it all.
 import { sheetView } from '../v7/sheet.js';
 import { clouds } from '../v8/clouds.js';
@@ -15,11 +17,11 @@ const mix = (a, b, t) => a + (b - a) * t;
 const smooth = (t) => t * t * (3 - 2 * t);
 const glide = (t) => t * t * t * (t * (t * 6 - 15) + 10);
 
-const SCREENS = 7.9, at = (s) => s / SCREENS;
-const PILE = 3.2, DEAL = 4.7, ROW = 5.9, PAN = 1.6;      // when each part starts, and how long the row takes to go by
+const SCREENS = 7.2, at = (s) => s / SCREENS;
+const PILE = 3.3, NEXT = .24, FAN = 4.1, DEAL = 4.5, ROW = 5.2, PAN = 1.6;      // when each part starts, and how long the row takes to go by
 export const RIDE = { screens: SCREENS, first: at(ROW), intro: at(2.36) };
-// how the pile lies, from the top: a turn, and a nudge as a share of a card. BORN is when each card comes out: in the
-// order of the sentence, so NIFT (from "designer") is first and Zee5 ends up on top, and is the first to leave
+// how the pile lies, from the top: a turn, and a nudge as a share of a card. BORN: the order on the pile, bottom first.
+// NIFT has no icon in the sentence: it's under the first card, and shows when the pile fans
 const LIE = [[4, .02, 0], [-6, -.07, .02], [11, .10, .01], [-13, -.13, .03]], BORN = [1, 2, 3, 0], SMALL = .6;
 
 // a value along the scroll: smooth through its points, never past them (Fritsch–Carlson)
@@ -30,7 +32,7 @@ const track = (P) => {
 // in screen heights: where the hero, "worked with" and the text are, and how much blue lies over the clouds
 const HERO = track([[0, 0], [at(1.2), -1.35]]), WITH = track([[at(.12), .66], [at(.78), 0], [at(1.45), -.05], [at(2.2), -.80]]);
 const TINT = track([[0, .62], [at(1.45), .62], [at(2.2), 1], [at(DEAL), 1], [at(DEAL + 1), .8], [1, .8]]);
-const TEXT = track([[at(1.39), .80], [at(2.28), 0], [at(DEAL - .05), 0], [at(DEAL + .55), -.10]]), LIT = [at(2.28), at(3.35)];
+const TEXT = track([[at(1.39), .80], [at(2.28), 0], [1, 0]]), LIT = [at(2.28), at(3.35)];
 
 export function deck({ reduce, fine, sound, next, seek }) {
   const sec = document.querySelector('.ride'), hero = sec.querySelector('.hero'), box = sec.querySelector('.deck'), head = sec.querySelector('.deck__head');
@@ -69,7 +71,7 @@ export function deck({ reduce, fine, sound, next, seek }) {
     if (load.ready && load.t >= FULL + .3 && load.idle > .2 && s > .4) { load.ready = false; next?.(); }
   }
   const cards = [...box.querySelectorAll('.card')].map((el, i, all) => ({
-    i, late: BORN[i], deep: all.length - 1 - BORN[i], el, front: el.querySelector('.card__front'), turn: el.querySelector('.card__turn'), words: el.querySelector('.card__words'), phone: el.querySelector('.card__phone'),
+    i, late: BORN[i], deep: all.length - 1 - BORN[i], el, turn: el.querySelector('.card__turn'), words: el.querySelector('.card__words'), phone: el.querySelector('.card__phone'),
     puff: el.querySelector('.card__puff').getContext('2d'), hasCase: !!el.dataset.case, ph: 1,
   }));
   // the icons: the three in the sentence are shared with the cards; NIFT's is only on its card
@@ -77,12 +79,22 @@ export function deck({ reduce, fine, sound, next, seek }) {
   import('../v8/puffs.js').then(({ puffs }) => { puffy = puffs([...marks.map((m) => m.puff), cap], { one: true }); for (let i = 0; i < 4; i++) puffy.draw(i, 0, { x: 0, y: 0 }); }).catch(() => marks.forEach((m) => m.puff.remove()));
   const view = sheetView({ reduce, aside: '.card, .deck__head' });
 
-  // where each card comes from: its company's icon, or for NIFT the word "designer". Measured with the text at rest
-  const roots = [...marks.map((m) => m.puff), [...text.querySelectorAll('.story__word')].find((w) => w.textContent === 'designer')];
+  // the middle of each icon, with the text at rest: where the cards come out
   let from = null;
   function sources() {
-    const a = sec.getBoundingClientRect(), lift = TEXT(P) * H, size = marks[0].puff.offsetWidth;
-    from = roots.map((el) => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2 - a.left, y: r.top + r.height / 2 - a.top - lift, size }; });
+    const a = sec.getBoundingClientRect(), lift = TEXT(P) * H;
+    from = marks.map(({ puff }) => { const r = puff.getBoundingClientRect(); return { x: r.left + r.width / 2 - a.left, y: r.top + r.height / 2 - a.top - lift }; });
+  }
+  // what plays by itself, in seconds or 0–1: each card leaving its icon, the pile fanning, the row being dealt
+  const play = { out: marks.map(() => (reduce ? 1 : 0)), fan: reduce ? 1 : 0, deal: reduce ? 9 : 0 }, FLY = .85, FLAP = .95, GAP = .1, DEALT = FLAP + GAP * 3;
+  function advance(dt, s) {
+    if (reduce) return;
+    if (s < 2.6) { play.out.fill(0); play.fan = play.deal = 0; return; }
+    const { out } = play, last = out.length - 1, hurry = s > DEAL || s < PILE ? 2.2 : 1, go = (v, up, time, top = 1) => clamp(v + (up ? dt : -dt) * hurry / time, 0, top);
+    const dealt = play.deal > 0;
+    out.forEach((v, i) => { const up = s > PILE + i * NEXT; out[i] = go(v, up ? i === 0 || out[i - 1] > .72 || v > 0 : !(play.fan === 0 && (i === last || out[i + 1] < .28)), FLY); });
+    play.fan = go(play.fan, out[last] === 1 && (s > FAN || dealt), .5);
+    play.deal = go(play.deal, s > DEAL && play.fan > .5, 1, DEALT);
   }
 
   let W = 1, H = 1, P = 0, gl = null;
@@ -106,7 +118,7 @@ export function deck({ reduce, fine, sound, next, seek }) {
   }
 
   /* ───────── the row: drag, swipe, sideways wheel, arrows. All of them just move the scroll ───────── */
-  const settled = () => P * SCREENS > ROW - .15 && P < .995;
+  const settled = () => play.deal >= (reduce ? 1 : DEALT) && P * SCREENS > ROW - .15 && P < .995;
   const pOf = (pan) => at(ROW + PAN * clamp(pan)), step = () => (row.w + row.gap) / Math.max(1, row.run);
   const stops = () => [...cards.map((c, i) => i * step()).filter((v) => v < .97), 1];      // each card at the left edge, then the end
   const stop = (pan) => stops().reduce((a, b) => (Math.abs(b - pan) < Math.abs(a - pan) ? b : a));
@@ -153,14 +165,14 @@ export function deck({ reduce, fine, sound, next, seek }) {
     const dt = last ? Math.min(.05, (t - last) / 1000) : 1 / 60; last = t; if (!reduce) clock += dt;
     ptr.x += (ptr.tx - ptr.x) * .06; ptr.y += (ptr.ty - ptr.y) * .06;
     speed = mix(speed, clamp(Math.abs(P - p0) / dt * 3.2), .06); const moved = Math.abs(P - p0) > 2e-6; p0 = P;
-    const s = P * SCREENS; beat ^= 1;      // once the cards are out, half the icons are redrawn each frame
+    const s = P * SCREENS; beat ^= 1; advance(dt, s);      // once the cards are out, half the icons are redrawn each frame
 
     const hy = HERO(P), ty = TEXT(P), early = hy > -1.34;
     hero.style.visibility = early ? 'visible' : 'hidden'; if (early) hero.style.transform = `translateY(${px(hy * H * 1.06)}px)`;
     blue.style.opacity = TINT(P).toFixed(3);
     const wy = WITH(P), shown = wy < .655 && wy > -.79; worked.style.visibility = shown ? 'visible' : 'hidden'; if (shown) worked.style.transform = `translateY(${px(wy * H)}px)`;
     if (!reduce) loader(dt, moved, wy);
-    const reading = ty < .79 && s < DEAL + .55; text.style.visibility = reading ? 'visible' : 'hidden';
+    const reading = ty < .79 && play.deal < .5; text.style.visibility = reading ? 'visible' : 'hidden';
     if (reading) {
       text.style.transform = `translateY(calc(-50% + ${px(ty * H)}px))`;
       const head = clamp((P - LIT[0]) / (LIT[1] - LIT[0])) * (letters.length + 12);
@@ -171,27 +183,25 @@ export function deck({ reduce, fine, sound, next, seek }) {
         if (s < PILE || i % 2 === beat) puffy?.draw(i, clock, ptr);
       });
     }
-    text.style.opacity = (1 - smooth(clamp((s - DEAL + .1) / .5))).toFixed(3);
+    // the words step back while the cards are out; the icons stay bright
+    const dim = +(1 - .62 * smooth(clamp(play.out[0] / .6))).toFixed(3); if (dim !== text.dim) { text.dim = dim; text.style.color = `rgba(255, 255, 255, ${dim})`; }
+    text.style.opacity = (1 - smooth(clamp(play.deal / .4))).toFixed(3);
 
     // the cards
-    const show = s > (reduce ? DEAL : 1.3); box.style.visibility = show ? 'visible' : 'hidden';
+    const show = s > (reduce ? DEAL : 2.3); box.style.visibility = show ? 'visible' : 'hidden';
     if (show) {
       if (!from) sources();
       row.pan = clamp((s - ROW) / PAN);
       cards.forEach((c, i) => {
-        const [lie, nx, ny] = LIE[c.deep], side = i % 2 ? -1 : 1;
-        const u = reduce ? 1 : clamp((s - PILE - c.late * .25) / .6), v = reduce ? 1 : clamp((s - DEAL - c.deep * .11) / .8);
-        const land = smooth(u), out = glide(v), flap = Math.sin(Math.PI * v), open = smooth(clamp((s - PILE - 1) / .5));
-        // in: the card's own icon sits exactly on the one in the sentence, then the card opens out from it and swings up
-        // onto the pile. Then the pile fans a little
-        const o = from[i], k0 = o.size / (row.w * .23) * (i < 3 ? 1 : .4), swing = Math.sin(Math.PI * land);
-        let x = mix(o.x - k0 * row.w * .34, W / 2 + nx * row.w, land), y = mix(o.y + k0 * (row.h / 2 - row.w * .16), H * .5 + ny * row.h, land) - swing * H * .05;
-        let rz = lie * (.75 + open * .45) * land + swing * side * 9, ry = swing * side * -34, rx = swing * 10, k = mix(k0, SMALL, land);
+        // out of the icon: the whole card, from a point in the middle of it, swelling over it first, then travelling to the pile
+        const u = play.out[i] ?? play.out[0], v = clamp((play.deal - c.deep * GAP) / FLAP), under = i > 2 ? LIE[2] : null, f = smooth(play.fan);
+        const e = u < .5 ? 4 * u ** 3 : 1 - (2 - 2 * u) ** 3 / 2, o = from[i] ?? from[0], out = glide(v), flap = Math.sin(Math.PI * v);
+        const lay = (n) => (under ? mix(under[n], LIE[c.deep][n], f) : LIE[c.deep][n]);
+        let x = mix(o.x, W / 2 + lay(1) * row.w, e), y = mix(o.y, H * .5 + lay(2) * row.h, e), rz = lay(0) * (.75 + f * .45) * e, ry = 0, rx = 0, k = Math.max(.001, SMALL * (1 - (1 - u) ** 2));
         if (u !== c.u) {
-          c.u = u; const q = smooth(clamp(u / .42)), w = row.w, e = (v0) => `${mix(v0, -70, q).toFixed(1)}px`;
-          c.front.style.clipPath = q < 1 ? `inset(${e(w * .055)} ${e(w * .055)} ${e(row.h - w * .265)} ${e(w * .735)} round ${(w * mix(.06, .2, q)).toFixed(1)}px)` : 'none';
-          c.turn.style.opacity = clamp(u / (i < 3 ? .04 : .2)).toFixed(3);
-          if (marks[i]) marks[i].puff.style.scale = (1 + .2 * Math.sin(Math.PI * clamp(u / .4))).toFixed(3);
+          c.u = u; c.turn.style.opacity = u > 0 && (!under || u === 1) ? 1 : 0;
+          // the icon swells as it lets go, then settles
+          if (marks[i]) marks[i].puff.style.scale = (1 + (u < .4 ? .3 * Math.sin(Math.PI * u / .4) : -.05 * Math.sin(Math.PI * (u - .4) / .6))).toFixed(3);
         }
         // out: up, over and down into its place in the row, flapping like a page
         x = mix(x, row.x + i * (row.w + row.gap) - row.pan * row.run, out); y = mix(y, row.y, out) - flap * H * .11;
@@ -201,10 +211,10 @@ export function deck({ reduce, fine, sound, next, seek }) {
         c.el.style.transform = `translate(${px(x - row.w / 2)}px, ${px(y - row.h / 2)}px)`;
         c.turn.style.transform = `perspective(1500px) rotateZ(${rz.toFixed(2)}deg) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) scale(${k.toFixed(4)})`;
         const say = reduce ? 1 : smooth(clamp((v - .78) / .22)); c.words.style.opacity = say.toFixed(3); c.words.style.visibility = say > .02 ? 'inherit' : 'hidden';
-        if (puffy && s > PILE && i % 2 === beat) { if (i === 3 || s > DEAL + .55) puffy.draw(i, clock, ptr); c.puff.clearRect(0, 0, 256, 256); c.puff.drawImage(i < 3 ? marks[i].puff : cap, 0, 0); }
+        if (puffy && s > PILE - .3 && i % 2 === beat) { if (i === 3 || play.deal > .5) puffy.draw(i, clock, ptr); c.puff.clearRect(0, 0, 256, 256); c.puff.drawImage(i < 3 ? marks[i].puff : cap, 0, 0); }
       });
       if (reduce) box.style.opacity = smooth(clamp((s - DEAL) / .5)).toFixed(3);
-      const title = smooth(clamp((s - ROW + .45) / .4)); head.style.opacity = title.toFixed(3); head.style.visibility = title > .02 ? 'inherit' : 'hidden';
+      const title = smooth(clamp((play.deal - DEALT + .35) / .35)); head.style.opacity = title.toFixed(3); head.style.visibility = title > .02 ? 'inherit' : 'hidden';
       nav[0].disabled = row.pan < .01; nav[1].disabled = row.pan > .99;
     }
     box.classList.toggle('is-ready', settled());
