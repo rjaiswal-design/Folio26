@@ -44,9 +44,9 @@ export const equity = () => `<div class="eq">
 
   ${changed(img)}
 
-  <section class="eq-result" data-result><div><p class="eq-tag">The impact of the redesign</p><h2><span data-count>268K</span> people <span data-verb>now track</span> their stocks here every month.</h2><p>That’s up from 78K, more than three times as many. Each dot is 1,000 people.</p><div class="eq-seg eq-seg--two" role="group" aria-label="Compare then and now" data-when><i></i><button type="button">Then</button><button type="button">Now</button></div></div>
+  <section class="eq-result" data-result><div><p class="eq-tag">Impact</p><h2><span data-count>268K</span> people now track their stocks here every month.</h2><p>That’s up from 78K, more than three times as many.</p></div>
     <div class="eq-dots" aria-hidden="true">${Array.from({ length: 268 }, (_, i) => `<i${i < 78 ? ' class="was"' : ''}></i>`).join('')}</div></section>
-  <section class="eq-stats"><h2>And the people who came<br class="lg" /> used it more.</h2><ul>${stat('They come back more often.', 'Visits per person, each month', 6.4, 9.8, '', 's23-phone2-indstocks')}${stat('They look closer.', 'People who open one broker to see the detail', 15.7, 18.9, '%', 'equity/one-broker')}${stat('Fewer of them leave.', 'People who stop tracking an account', 1.6, .5, '%', 's23-phone3-holdings')}</ul></section>
+  <section class="eq-stats"><h2>The people who came used it more</h2><ul>${stat('They come back more often.', 'Visits per person, each month', 6.4, 9.8, '', 's23-phone2-indstocks')}${stat('They look closer.', 'People who open one broker to see the detail', 15.7, 18.9, '%', 'equity/one-broker')}${stat('Fewer of them leave.', 'People who stop tracking an account', 1.6, .5, '%', 's23-phone3-holdings')}</ul></section>
 
   <section class="eq-more"><p class="eq-tag">What came next</p><h2>The other trackers<br class="lg" /> got the same design.</h2><p>Here’s how many more people use each one every month.</p><ul>${grew('+115%', 'Savings accounts', '82K → 177K', 's26-phone1', 's26-phone2')}${grew('+208.8%', 'Bonds', '33K → 102K', 's27-phone1', 's27-phone2')}${grew('+3%', 'Deposits', '96K → 99K', 's28-phone1', 's28-phone2')}${grew('+30%', 'New: gold, PPF, PMS and more', '76K → 100K', 'equity/ppf', 'equity/gold')}</ul></section>
 </div>`;
@@ -70,14 +70,6 @@ export function mountEquity(root, scroller, reduce, wait = 0) {
   eq.classList.toggle('is-still', reduce);
   const size = () => { vw = scroller.clientWidth; vh = scroller.clientHeight; seat(); };
   const pinned = (el, r = el.getBoundingClientRect()) => (r.bottom < 0 || r.top > vh ? null : clamp(-r.top / Math.max(1, r.height - vh)));
-
-  // a segmented control: the white pill slides to whichever button is on
-  function segment(el, pick) {
-    const pill = el.firstElementChild, btns = [...el.querySelectorAll('button')]; let at = 0;
-    const lay = () => { const b = btns[at]; pill.style.width = `${b.offsetWidth}px`; pill.style.transform = `translateX(${b.offsetLeft}px)`; };
-    const set = (i) => { at = i; btns.forEach((b, k) => b.setAttribute('aria-pressed', k === i)); lay(); };
-    btns.forEach((b, i) => b.addEventListener('click', () => pick(i))); return { set, lay };
-  }
 
   if (!reduce && matchMedia('(hover: hover) and (pointer: fine)').matches) story.addEventListener('pointermove', (e) => { eye.tx = e.clientX / vw * 2 - 1; eye.ty = e.clientY / vh * 2 - 1; });
 
@@ -143,15 +135,18 @@ export function mountEquity(root, scroller, reduce, wait = 0) {
     news.tick(ms, pinned(changes));
   }
 
-  // the count plays by itself when the section comes into view, and again when Then or Now is tapped
-  const play = (to, wait = 0) => { cancelAnimationFrame(count0); when.set(to === 78 ? 0 : 1); $('[data-verb]').textContent = to === 78 ? 'tracked' : 'now track'; if (reduce) return setLit(to); const from = lit, t0 = performance.now(), ms = wait ? 2000 : 1100; (function go(t) { const k = clamp((t - t0 - wait) / ms); setLit(Math.round(mix(from, to, ease(k)))); if (k < 1) count0 = requestAnimationFrame(go); })(t0); };
-  const when = segment($('[data-when]'), (i) => play(i ? 268 : 78));
+  // the count runs from 78 to 268 when you reach the section, and a dot lands for every thousand people. It's reset once it's out of sight
+  const play = () => { cancelAnimationFrame(count0); setLit(78); const t0 = performance.now(); (function go(t) { const k = clamp((t - t0 - 700) / 2400); setLit(Math.round(mix(78, 268, ease(k)))); if (k < 1) count0 = requestAnimationFrame(go); })(t0); };
+  let played = false;
+  const arrive = new IntersectionObserver(([e]) => { if (e.isIntersecting && !played) { played = true; play(); } }, { root: scroller, rootMargin: '-30% 0px -60% 0px' });
+  const leave = new IntersectionObserver(([e]) => { if (!e.isIntersecting) { played = false; cancelAnimationFrame(count0); setLit(78); } }, { root: scroller });
+  if (!reduce) { arrive.observe(result); leave.observe(result); }
   const tally = (el) => { const [a, b, u] = el.dataset.stat.split(','), out = el.querySelector('b'), t0 = performance.now(); (function go(t) { const k = clamp((t - t0 - 250) / 1300); out.textContent = `${mix(+a, +b, 1 - (1 - k) ** 3).toFixed(1)}${u}`; if (k < 1 && out.isConnected) requestAnimationFrame(go); })(t0); };
-  const seen = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; e.target.classList.add('in'); seen.unobserve(e.target); if (reduce) return; if (e.target === result) play(268, 400); if (e.target.dataset.stat) tally(e.target); }), { root: scroller, threshold: .3 });
-  [...$$('[data-in]'), result].forEach((n) => seen.observe(n));
+  const seen = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; e.target.classList.add('in'); seen.unobserve(e.target); if (reduce) return; if (e.target.dataset.stat) tally(e.target); }), { root: scroller, threshold: .3 });
+  $$('[data-in]').forEach((n) => seen.observe(n));
 
-  size(); when.set(reduce ? 1 : 0);
-  const ro = new ResizeObserver(() => { size(); if (reduce) placeCoins(.62, 0); when.lay(); }); ro.observe(scroller);
+  size();
+  const ro = new ResizeObserver(() => { size(); if (reduce) placeCoins(.62, 0); }); ro.observe(scroller);
   setLit(reduce ? 268 : 78); placeCoins(reduce ? .62 : 0, 0); raf = requestAnimationFrame(frame);
-  return () => { cancelAnimationFrame(raf); cancelAnimationFrame(count0); endOpening?.(); live?.stop(); news.stop(); ro.disconnect(); seen.disconnect(); };
+  return () => { cancelAnimationFrame(raf); cancelAnimationFrame(count0); endOpening?.(); live?.stop(); news.stop(); ro.disconnect(); seen.disconnect(); arrive.disconnect(); leave.disconnect(); };
 }
