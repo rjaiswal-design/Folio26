@@ -54,6 +54,7 @@ export const equity = () => `<div class="eq">
 
 const clamp = (v) => Math.min(1, Math.max(0, v)), mix = (a, b, t) => a + (b - a) * t;
 const ease = (t) => (t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2), part = (p, a, b) => clamp((p - a) / (b - a));
+const STEPS = [.18, .42, .7], READ = [1, 1.5, 2.6, 1];   // where each step of the coin story ends, and how many seconds its line stays up at least
 const CLOSE = [0, 6];   // equity and EPF each get a close-up, turned to face you
 // the coins adrift, in COINS order: where each one is on the stage (fractions) and how wide it looks (% of the stage).
 // They are all the same coin, so how wide it looks is how near it is, and that also sets its blur and how far it moves
@@ -79,6 +80,7 @@ export function mountEquity(root, scroller, reduce, wait = 0) {
     if (n === lit) return; lit = n;
     dots.forEach((d, i) => d.classList.toggle('on', i < n)); count.textContent = `${n}K`;
   }
+  const told = [0, 0, 0, 0]; let at = -1;   // seconds each line has been up, and how far the story had been scrolled
   const eye = { x: 0, y: 0, tx: 0, ty: 0 };   // the pointer moves the camera a little
   // each coin's place on the ring is the one nearest to where it drifts, so they close in without crossing. EPF starts from the middle, so it takes the bottom
   let mid = 0, wide1 = 0, forgetT = 0, ringT = 0, gatherT = 0, slots = [], turned = 0, pace = 0, last = 0, stop = null;
@@ -93,7 +95,8 @@ export function mountEquity(root, scroller, reduce, wait = 0) {
   function placeCoins(p, clock, enter = 0) {
     const small = vw < 760, map = small ? TALL : WIDE, sharp = SHARP[+small], focal = sharp * vw / 100, unit = coins[0].firstElementChild.offsetWidth, loose = reduce ? 0 : 1;
     // four beats: adrift, EPF, the ring, equity. Scrolling only picks the beat, and each change then plays out by itself, so one scroll is enough
-    const dt = Math.min(.1, Math.max(0, clock - last)), beat = p < .16 ? 0 : p < .41 ? 1 : p < .67 ? 2 : 3; last = clock;
+    const dt = Math.min(.1, Math.max(0, clock - last)), beat = p < STEPS[0] ? 0 : p < STEPS[1] ? 1 : p < STEPS[2] ? 2 : 3; last = clock;
+    told.forEach((t, i) => { told[i] = beat < i ? 0 : t + (line === i ? dt : 0); });
     const run = (t, yes, secs) => clamp(t + (yes ? dt : -1.4 * dt) / secs);
     if (reduce) forgetT = ringT = 1; else { forgetT = run(forgetT, beat > 0, .9); ringT = run(ringT, beat > 1 || gatherT > .1, 1.4); gatherT = run(gatherT, beat > 2 && ringT > .85, 2); }
     const forget = ease(forgetT), ring = ease(ringT), focus = ease(part(gatherT, .55, 1)), big = wide1 / unit, drift = loose * (1 - ring);
@@ -133,9 +136,17 @@ export function mountEquity(root, scroller, reduce, wait = 0) {
     const now = beat < 2 ? (ringT > .4 ? -1 : beat) : gatherT > .5 ? (beat > 2 ? 3 : -1) : beat < 3 && ringT > .3 ? 2 : -1;   // -1: nothing is said while the coins are on the move
     if (now !== line) { line = now; says.forEach((e, i) => { e.classList.toggle('on', i === now); }); }
   }
+  // a hard flick would carry you straight past a step, so the scroll waits at the end of each one until its line has been read.
+  // Everything here is pinned, so the wait itself can't be seen. A jump of more than a screen (the End key, a link) goes through
+  function hold(r) {
+    const long = r.height - vh, p = -r.top / long, from = at; at = p;
+    if (p < 0 || p - from > vh * 1.2 / long) return r;
+    const i = [...STEPS, 1].findIndex((end, i) => told[i] < READ[i] && from < end && p >= end); if (i < 0) return r;
+    at = [...STEPS, 1][i] - .004; scroller.scrollTop += r.top + at * long; return story.getBoundingClientRect();
+  }
   function frame(ms) {
     raf = requestAnimationFrame(frame);
-    let r = story.getBoundingClientRect(); let p = pinned(story, r); if (p !== null && !reduce) placeCoins(p, ms / 1000, clamp(r.top / vh));
+    let r = story.getBoundingClientRect(); if (!reduce) r = hold(r); let p = pinned(story, r); if (p !== null && !reduce) placeCoins(p, ms / 1000, clamp(r.top / vh));
     if (reduce) return;
     r = goal.getBoundingClientRect();
     if (r.bottom > 0 && r.top < vh) { const k = clamp((vh * .82 - r.top) / (vh * .5)) * said.length; said.forEach((w, i) => (w.style.opacity = mix(.16, 1, clamp(k - i)))); }

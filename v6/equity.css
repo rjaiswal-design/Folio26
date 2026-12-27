@@ -104,7 +104,7 @@
 .eq:not(.is-still) .eq-lines > div { top: calc(47vh - clamp(96px, 17vh, 170px)); translate: 0 -50%; } .eq:not(.is-still) .eq-lines > div:last-child { translate: none; }
 .eq .eq-lines .eq-over { margin: 0 auto clamp(14px, 1.5vw, 24px); }
 .eq .eq-lines > div:last-child h2 { white-space: nowrap; font-size: clamp(38px, 8.2vw, 152px); letter-spacing: -.05em; } .eq .eq-lines > div:last-child .eq-over { margin-bottom: clamp(6px, .8vw, 14px); font-size: clamp(20px, 2.1vw, 38px); letter-spacing: -.035em; line-height: 1.2; }
-.eq .eq-lines > div:first-child h2 { max-width: none; white-space: nowrap; font-size: clamp(33px, 4.5vw, 92px); } .eq .eq-lines > div:nth-child(3) h2 { font-size: clamp(28px, 4.7vw, 92px); }
+.eq .eq-lines > div:first-child h2 { max-width: none; white-space: nowrap; font-size: clamp(33px, 4.5vw, 92px); } .eq .eq-lines > div:nth-child(3) h2 { font-size: clamp(28px, 4.2vw, 84px); }
 @media (max-width: 760px) { .eq:not(.is-still) .eq-lines > div { top: calc(48vh - 92px); } .eq .eq-lines > div:first-child h2 { font-size: min(7.8vw, 44px); } .eq .eq-lines > div:nth-child(3) p { max-width: 13em; } .eq .eq-lines > div:first-child p { max-width: 17em; } }
 
 /* ═════════ the problem: three clips, one after the other ═════════ 12 seconds in all, four each */
