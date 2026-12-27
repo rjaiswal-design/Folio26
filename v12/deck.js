@@ -10,7 +10,7 @@
 //
 //   The scroll only starts the pile and the row; they then play at their own pace, so stopping never leaves them halfway.
 //   Scrolling back plays them backwards.
-import { sheetView } from '../v7/sheet.js';
+import { caseView } from './case.js';
 import { clouds } from './clouds.js';
 import { photos } from './photos.js';
 import { desk } from './desk.js';
@@ -66,7 +66,7 @@ export function deck({ reduce, fine, seek }) {
   // the three icons in the sentence
   // (after the climb, so making them doesn't make it stutter)
   const makePuffs = () => import('../v8/puffs.js').then(({ puffs }) => { puffy = puffs(marks.map((m) => m.puff), { one: true }); marks.forEach((m, i) => puffy.draw(i, 0, { x: 0, y: 0 })); }).catch(() => marks.forEach((m) => m.puff.remove()));
-  const view = sheetView({ reduce, aside: '.card, .deck__head, .foot, .alt' });
+  const view = caseView({ reduce, aside: '.card, .deck__head, .alt, .story, .talk' });
 
   // the middle of each icon, with the text at rest: where the cards come out
   let from = null;
@@ -135,12 +135,11 @@ export function deck({ reduce, fine, seek }) {
   /* ───────── a card with a case study opens it ───────── */
   function open(c, from) {
     if (view.busy() || !settled()) return;
-    c.from = from; c.ph = c.phone.offsetHeight;
-    view.open(c, { rect: () => c.phone.getBoundingClientRect(), start() {}, end() {}, hide: (on) => { c.phone.style.opacity = on ? 0 : ''; }, done: () => { last = 0; } });
+    view.open(c.el, from);
   }
   for (const c of cards) {
     if (!c.hasCase) continue;
-    const link = c.el.querySelector('[data-read]');
+    const link = c.el.querySelector('[data-read]'); ['pointerenter', 'focusin'].forEach((n) => c.el.addEventListener(n, view.ready, { once: true }));
     link.addEventListener('click', (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); if (performance.now() - dragged > 250) open(c, link); });
     c.turn.addEventListener('click', () => { if (performance.now() - dragged > 250) open(c, link); });
   }

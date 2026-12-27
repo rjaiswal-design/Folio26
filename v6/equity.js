@@ -5,10 +5,11 @@ import { tour } from './tour.js';
 import { pieces, onSight } from './reveal.js';
 import { problem, changed, mountChanged } from './changed.js';
 
-const A = '../wealth-tracking/assets/', N = 'equity/';
+// (addresses are from this file, not from the page: V12 shows this case study too)
+const HERE = new URL('./', import.meta.url).href, A = new URL('../wealth-tracking/assets/', HERE).href, N = 'equity/';
 // real sizes, so nothing on the page jumps while the screens load
 const SIZE = { 'equity/logo-zerodha': [98, 98], 'equity/logo-groww': [98, 98], 'equity/logo-indmoney': [38, 38], 'equity/analytics-long': [750, 8704], 'equity/holdings-long': [750, 2760], 'equity/family-long': [750, 3610], 'equity/insights': [756, 1564], 'equity/family': [756, 1564], 'equity/gold': [606, 1251], 'equity/one-broker': [756, 1564], 'equity/ppf': [606, 1251], 's19-phone-allbrokers': [652, 1348], 's19-phone-indstocks': [652, 1348], 's23-phone2-indstocks': [756, 1564], 's23-phone3-holdings': [756, 1564], 's23-phone4-stock': [756, 1564], 's26-phone1': [677, 1400], 's26-phone2': [677, 1400], 's27-phone1': [677, 1400], 's27-phone2': [677, 1400], 's28-phone1': [677, 1400], 's28-phone2': [677, 1400] };
-const img = (n, alt, cls = '') => `<img src="${n.startsWith(N) ? `${n}.png` : `${A}${n}@2x.png`}" alt="${alt}" width="${SIZE[n][0]}" height="${SIZE[n][1]}" decoding="async"${cls ? ` class="${cls}"` : ''} />`;
+const img = (n, alt, cls = '') => `<img src="${n.startsWith(N) ? `${HERE}${n}.png` : `${A}${n}@2x.png`}" alt="${alt}" width="${SIZE[n][0]}" height="${SIZE[n][1]}" decoding="async"${cls ? ` class="${cls}"` : ''} />`;
 
 // the coins are 3D renders from tools/coins.html. The first one is the hero of the story
 const COINS = [['Equity', 'equity'], ['US stocks', 'us-stocks'], ['Mutual funds', 'mutual-funds'], ['Banks', 'banks'], ['Bonds', 'bonds'], ['Deposits', 'deposits'], ['EPF', 'epf'], ['NPS', 'nps'], ['PPF', 'ppf'], ['Gold', 'gold'], ['Loans', 'loans'], ['PMS', 'pms']];
@@ -20,7 +21,7 @@ const lines = [
   ['Equity tracking', 'The Indian stocks you own, whichever broker you bought them with.', 'Let’s zoom into one'],
 ];
 // a broker's coin, from the same mould as the assets
-const maker = (n) => `<img src="equity/coins/broker-${n}.webp" alt="" width="640" height="640" decoding="async" />`;
+const maker = (n) => `<img src="${HERE}equity/coins/broker-${n}.webp" alt="" width="640" height="640" decoding="async" />`;
 const words = (s) => s.split(' ').map((w) => `<span>${w}</span>`).join(' ');
 // one result: what it means first, then the number before and after, then the screen it belongs to
 const stat = (h, t, a, b, u, n) => { const top = Math.max(a, b); return `<li data-in data-stat="${a},${b},${u}"><h3>${h}</h3><b>${b}${u}</b><p>${t}</p><dl><div style="--w:${a / top}"><dt>From</dt><dd>${a}${u}</dd></div><div class="now" style="--w:${b / top}"><dt>To</dt><dd>${b}${u}</dd></div></dl>${img(n, '')}</li>`; };
@@ -33,7 +34,7 @@ export const equity = () => `<div class="eq">
 
   <section class="eq-story" data-story><div class="eq-pin">
     <div class="eq-lines">${lines.map(([h, t, over]) => `<div>${over ? `<p class="eq-over">${over}</p>` : ''}<h2>${h}</h2>${t ? `<p>${t}</p>` : ''}</div>`).join('')}</div>
-    <div class="eq-coins" aria-hidden="true">${COINS.map(([, f], i) => `<div><i class="eq-coin">${CLOSE.includes(i) ? `<img src="equity/coins/${f}.webp" alt="" width="640" height="640" decoding="async" />` : ''}<img src="equity/coins/air-${f}.webp" alt="" width="640" height="640" decoding="async" /></i></div>`).join('')}</div>
+    <div class="eq-coins" aria-hidden="true">${COINS.map(([, f], i) => `<div><i class="eq-coin">${CLOSE.includes(i) ? `<img src="${HERE}equity/coins/${f}.webp" alt="" width="640" height="640" decoding="async" />` : ''}<img src="${HERE}equity/coins/air-${f}.webp" alt="" width="640" height="640" decoding="async" /></i></div>`).join('')}</div>
   </div></section>
 
   <section class="eq-ways" data-in><h2>There are two ways<br />to own a stock.</h2><p>Some people do both.</p>

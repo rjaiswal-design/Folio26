@@ -11,12 +11,13 @@
   <link rel="stylesheet" href="../v2/style.css" />
   <link rel="stylesheet" href="../v3/style.css" />
   <link rel="stylesheet" href="../v4/style.css" />
-  <link rel="stylesheet" href="../v4/case.css" />
   <link rel="stylesheet" href="../v5/style.css" />
   <link rel="stylesheet" href="../v6/style.css" />
   <link rel="stylesheet" href="../v7/style.css" />
   <link rel="stylesheet" href="../v8/style.css" />
   <link rel="stylesheet" href="../v9/style.css" />
+  <link rel="stylesheet" href="../v6/case.css" />
+  <link rel="stylesheet" href="../v6/equity.css" />
   <link rel="stylesheet" href="style.css" />
   <script type="importmap">
     { "imports": {
@@ -144,100 +145,12 @@
     </section>
   </div>
 
-  <!-- ───────── a project, opened: its phone leaves the card and becomes the top of the case study (../v7/sheet.js) ───────── -->
-  <div class="view" hidden>
-    <div class="view__veil"></div>
-    <div class="view__ground view__ground--back" aria-hidden="true"></div>
-    <article class="view__sheet" role="dialog" aria-modal="true" aria-label="Wealth Tracking case study">
-      <div class="view__scroll" data-lenis-prevent tabindex="-1">
-        <div class="land" aria-hidden="true"><p class="land__word script">Wealth</p><div class="land__slot"></div></div>
-        <div class="cs">
-          <header class="cs-intro">
-            <p class="cs-kicker mono">INDmoney · Tracking revamp</p>
-            <h1 class="cs-title">From seeing money to <span class="script">understanding</span> it</h1>
-            <dl class="cs-meta mono">
-              <div><dt>Role</dt><dd>Senior product designer</dd></div>
-              <div><dt>Scope</dt><dd>8 trackers, one NetWorth View</dd></div>
-              <div><dt>Impact</dt><dd>+243% MAU on equity</dd></div>
-            </dl>
-          </header>
-
-          <section class="cs-block cs-today">
-            <p class="cs-label mono">Today INDmoney tracks</p>
-            <p class="cs-huge">₹5,00,000 Cr</p>
-            <p class="cs-line">worth of portfolios across</p>
-            <p class="cs-huge">~2.9M</p>
-            <p class="cs-line">people tracking their wealth every month</p>
-          </section>
-
-          <section class="cs-block">
-            <p class="cs-label mono">The problem · before the revamp</p>
-            <p class="cs-lead">When I joined, getting a complete view of your finances wasn’t nearly as easy as it is today. The tracking products already existed, but…</p>
-            <ol class="cs-points">
-              <li><span class="mono">01</span><p>Asset tracking was <span class="script">scattered</span> across the app</p></li>
-              <li><span class="mono">02</span><p>Each tracker was flat, a <span class="script">surface-level</span> overview</p></li>
-              <li><span class="mono">03</span><p>The information was often <span class="script">not useful</span> or inaccurate</p></li>
-            </ol>
-          </section>
-
-          <section class="cs-block cs-objective">
-            <p class="cs-label mono">Our objective</p>
-            <p class="cs-statement">We didn’t just want users to <em>see</em> their money. We wanted to help them <span class="script">understand</span> it: where it was, how they’d invested it, and how their wealth was changing.</p>
-          </section>
-
-          <section class="cs-block cs-split">
-            <div>
-              <p class="cs-label mono">Step one</p>
-              <h2 class="cs-h">Every asset, consolidated into one <span class="script">NetWorth View</span></h2>
-              <p class="cs-text">One place to see overall net worth, with a clear breakdown of assets and liabilities.</p>
-            </div>
-            <figure class="cs-shot"><img src="../wealth-tracking/assets/s10-iphone@2x.png" alt="NetWorth View: total net worth with a breakdown by asset" loading="lazy" /></figure>
-          </section>
-
-          <section class="cs-block">
-            <p class="cs-label mono">Deep dive · Equity tracking</p>
-            <h2 class="cs-h">Two halves of a portfolio lived in different places. We brought them <span class="script">together</span>.</h2>
-            <figure class="cs-shot cs-shot--pair">
-              <img src="../wealth-tracking/assets/s19-phone-allbrokers@2x.png" alt="Equity across all brokers" loading="lazy" />
-              <img src="../wealth-tracking/assets/s19-phone-indstocks@2x.png" alt="INDstocks holdings" loading="lazy" />
-            </figure>
-            <dl class="cs-stats">
-              <div><dt class="mono">MAU</dt><dd><b>+243%</b><span>78k → 268k</span></dd></div>
-              <div><dt class="mono">Visits per user</dt><dd><b>9.8</b><span>from 6.4 / month</span></dd></div>
-              <div><dt class="mono">Broker drill-in</dt><dd><b>18.9%</b><span>from 15.7%</span></dd></div>
-              <div><dt class="mono">Stop tracking</dt><dd><b>0.5%</b><span>from 1.6%</span></dd></div>
-            </dl>
-          </section>
-
-          <section class="cs-block">
-            <p class="cs-label mono">Scaling it across</p>
-            <h2 class="cs-h">The same approach, applied to every <span class="script">asset class</span></h2>
-            <ul class="cs-rows">
-              <li><span class="cs-rows__name">Savings accounts</span><span class="mono">82k → 177k MAU</span><b>+115%</b><span class="mono">depth 13.2%</span></li>
-              <li><span class="cs-rows__name">Bonds</span><span class="mono">33k → 102k MAU</span><b>+208.8%</b><span class="mono">depth 8.6%</span></li>
-              <li><span class="cs-rows__name">Deposits</span><span class="mono">96k → 99k MAU</span><b>+3%</b><span class="mono">depth 7.0%</span></li>
-            </ul>
-          </section>
-
-          <section class="cs-block">
-            <p class="cs-label mono">Then, more products</p>
-            <h2 class="cs-h">New integrations brought the rest of a user’s financial life into <span class="script">INDmoney</span></h2>
-            <figure class="cs-shot cs-shot--wide"><img src="../wealth-tracking/assets/s30-strip@2x.png" alt="Gold, silver, US stocks, PPF and PMS trackers" loading="lazy" /></figure>
-            <ul class="cs-rows"><li><span class="cs-rows__name">New trackers</span><span class="mono">76k → 100k MAU</span><b>+30%</b><span class="mono">depth 8.0%</span></li></ul>
-          </section>
-
-          <footer class="cs-end">
-            <p class="cs-thanks script">Thank you!</p>
-            <div class="cs-end__links">
-              <button class="pill pill--solid mono" type="button" data-close>Back to the cards ↑</button>
-              <a class="pill mono" href="../wealth-tracking/deck.html" target="_blank" rel="noopener">See the full deck ↗</a>
-            </div>
-          </footer>
-        </div>
-      </div>
+  <!-- ───────── the INDmoney case study: its card grows until it's the page (case.js). What's in it is V6's (../v6/equity.js) ───────── -->
+  <div class="drawer drawer--light drawer--card" hidden>
+    <article class="drawer__sheet" role="dialog" aria-modal="true" aria-label="INDmoney case study">
+      <div class="drawer__scroll" data-lenis-prevent tabindex="-1"><div class="cs cs--page"></div></div>
+      <button type="button" class="drawer__close" data-close aria-label="Close the case study"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
     </article>
-    <div class="view__ground view__ground--front" aria-hidden="true"></div>
-    <button class="view__close pill pill--solid mono" type="button" data-close>Back to the cards ✕</button>
   </div>
   <div class="spacer" aria-hidden="true"></div>
   <script type="module" src="main.js"></script>
