@@ -143,6 +143,7 @@
 .eq :is(.eq-tour em, .eq-views__cap) { font-size: clamp(16px, 1.4vw, 22px); letter-spacing: -.015em; }
 .eq .eq-asks em { color: #aeb0b7; }
 /* the first and third lines sit in the middle: the coins are adrift all round one, and circle the other */
-.eq:not(.is-still) .eq-lines > div:nth-child(odd) { top: calc(47vh - clamp(96px, 17vh, 170px)); translate: 0 -50%; }
-.eq .eq-lines > div:first-child h2 { max-width: none; font-size: clamp(34px, 4.5vw, 92px); } .eq .eq-lines > div:nth-child(3) h2 { font-size: clamp(28px, 4.7vw, 92px); }
-@media (max-width: 760px) { .eq:not(.is-still) .eq-lines > div:nth-child(odd) { top: calc(48vh - 92px); } .eq .eq-lines > div:nth-child(3) p { max-width: 13em; } .eq .eq-lines > div:first-child p { max-width: 17em; } }
+.eq:not(.is-still) .eq-lines > div { top: calc(47vh - clamp(96px, 17vh, 170px)); translate: 0 -50%; } .eq:not(.is-still) .eq-lines > div:last-child { top: calc(53vh - clamp(96px, 17vh, 170px)); translate: none; }
+.eq .eq-lines .eq-over { margin: 0 auto clamp(14px, 1.5vw, 24px); }
+.eq .eq-lines > div:first-child h2 { max-width: none; white-space: nowrap; font-size: clamp(33px, 4.5vw, 92px); } .eq .eq-lines > div:nth-child(3) h2 { font-size: clamp(28px, 4.7vw, 92px); }
+@media (max-width: 760px) { .eq:not(.is-still) .eq-lines > div { top: calc(48vh - 92px); } .eq:not(.is-still) .eq-lines > div:last-child { top: calc(50vh - 92px); } .eq .eq-lines > div:first-child h2 { font-size: min(7.8vw, 44px); } .eq .eq-lines > div:nth-child(3) p { max-width: 13em; } .eq .eq-lines > div:first-child p { max-width: 17em; } }
