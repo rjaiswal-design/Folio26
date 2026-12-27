@@ -1,6 +1,6 @@
 // The first thing on the page: the headline dissolves in while one phone comes up under it, seen from the side.
-// It turns to show its screen, and the other two come out from behind it.
-const OUT = 'cubic-bezier(.23, 1, .32, 1)', TURN = 'cubic-bezier(.6, 0, .16, 1)';
+// Then it snaps round to show its screen, and the screen comes to life (tour.js).
+const OUT = 'cubic-bezier(.23, 1, .32, 1)', TURN = 'cubic-bezier(.5, 0, .1, 1)';
 // the phone's outline in % of the picture's width: left and right edge, height, corner, thickness. Then its buttons: from, to
 const L = .8, R = 99.2, H = 206.9, C = 17.4, DEEP = 11.4, LEFT = [[42.5, 51.9], [59, 74.3], [78.6, 93.9]], RIGHT = [[64.3, 88.6]];
 
@@ -34,24 +34,20 @@ const dissolve = (el, by, blur, delay, step, duration) => {
   runs.at(-1).finished.then(join, () => {});
 };
 
-export function opening(head, wait) {
-  let gone = false; const fan = head.querySelector('.eq-fan'), phone = fan.querySelector('.eq-turn'), face = phone.querySelector('img'), others = [...fan.querySelectorAll(':scope > img')], t0 = performance.now();
+export function opening(head, wait, done) {
+  let gone = false; const fan = head.querySelector('.eq-fan'), phone = fan.querySelector('.eq-turn'), face = phone.querySelector('.eq-face'), t0 = performance.now();
   dissolve(head.querySelector('h1'), /\S/g, .22, wait, 38, 900);
   dissolve(head.querySelector('.eq-lead'), /\S+/g, .5, wait + 620, 45, 700);
   fan.style.opacity = 0;
-  const ready = Promise.all([face, ...others].map((i) => i.decode().catch(() => {})));
+  const ready = Promise.all([...face.querySelectorAll('img')].slice(0, 2).map((i) => i.decode().catch(() => {})));
   Promise.race([ready, new Promise((r) => setTimeout(r, 2500))]).then(() => {
     if (gone) return; fan.style.opacity = '';
     const parts = box(phone), delay = Math.max(0, wait + 80 - (performance.now() - t0)), at = (deg) => `perspective(560cqw) rotateY(${deg}deg)`;
     fan.animate([{ opacity: 0, translate: '0 160px' }, { opacity: 1, translate: '0 0' }], { duration: 1200, delay, easing: OUT, fill: 'backwards' });
     // side on, drifting a little so you can tell it's solid, then round to the front
-    const turn = phone.animate([{ transform: at(96), easing: 'cubic-bezier(.2, .6, .5, 1)' }, { transform: at(86), offset: .42, easing: TURN }, { transform: at(0) }], { duration: 2300, delay, fill: 'both' });
-    face.animate([{ filter: 'brightness(.3)' }, { filter: 'brightness(.3)', offset: .45 }, { filter: 'brightness(1)', offset: .85 }, { filter: 'brightness(1)' }], { duration: 2300, delay, fill: 'backwards' });
-    others.forEach((o) => {
-      o.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 80, delay: delay + 1800, fill: 'backwards' });
-      o.animate([{ transform: 'translateX(0) rotate(0deg) scale(.86)' }, {}], { duration: 1200, delay: delay + 1800, easing: OUT, fill: 'backwards' });
-    });
-    turn.finished.then(() => { parts.forEach((n) => n.remove()); phone.style.removeProperty('--deep'); turn.cancel(); }, () => {});
+    const turn = phone.animate([{ transform: at(96), easing: 'cubic-bezier(.2, .6, .5, 1)' }, { transform: at(87), offset: .54, easing: TURN }, { transform: at(0) }], { duration: 1500, delay, fill: 'both' });
+    face.animate([{ filter: 'brightness(.3)' }, { filter: 'brightness(.3)', offset: .56 }, { filter: 'brightness(1)', offset: .8 }, { filter: 'brightness(1)' }], { duration: 1500, delay, fill: 'backwards' });
+    turn.finished.then(() => { parts.forEach((n) => n.remove()); phone.style.removeProperty('--deep'); turn.cancel(); if (!gone) done(); }, () => {});
   });
   return () => { gone = true; };
 }

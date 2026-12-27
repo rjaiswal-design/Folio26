@@ -1,10 +1,11 @@
 // V6 · the INDmoney case study: one tracker (equity), told in short beats. Facts come from the Wealth Tracking deck
 // and Saksham's own account. Everything moves with the scroll, so the reader sets the pace.
 import { opening } from './opening.js';
+import { tour } from './tour.js';
 
 const A = '../wealth-tracking/assets/', N = 'equity/';
 // real sizes, so nothing on the page jumps while the screens load
-const SIZE = { 'equity/logo-zerodha': [98, 98], 'equity/logo-groww': [98, 98], 'equity/logo-indmoney': [38, 38], 'equity/analytics-long': [750, 8704], 'equity/insights': [756, 1564], 'equity/family': [756, 1564], 'equity/gold': [606, 1251], 'equity/one-broker': [756, 1564], 'equity/ppf': [606, 1251], 's19-phone-allbrokers': [652, 1348], 's19-phone-indstocks': [652, 1348], 's23-phone2-indstocks': [756, 1564], 's23-phone3-holdings': [756, 1564], 's23-phone4-stock': [756, 1564], 's26-phone1': [677, 1400], 's26-phone2': [677, 1400], 's27-phone1': [677, 1400], 's27-phone2': [677, 1400], 's28-phone1': [677, 1400], 's28-phone2': [677, 1400] };
+const SIZE = { 'equity/logo-zerodha': [98, 98], 'equity/logo-groww': [98, 98], 'equity/logo-indmoney': [38, 38], 'equity/analytics-long': [750, 8704], 'equity/holdings-long': [750, 2760], 'equity/insights': [756, 1564], 'equity/family': [756, 1564], 'equity/gold': [606, 1251], 'equity/one-broker': [756, 1564], 'equity/ppf': [606, 1251], 's19-phone-allbrokers': [652, 1348], 's19-phone-indstocks': [652, 1348], 's23-phone2-indstocks': [756, 1564], 's23-phone3-holdings': [756, 1564], 's23-phone4-stock': [756, 1564], 's26-phone1': [677, 1400], 's26-phone2': [677, 1400], 's27-phone1': [677, 1400], 's27-phone2': [677, 1400], 's28-phone1': [677, 1400], 's28-phone2': [677, 1400] };
 const img = (n, alt, cls = '') => `<img src="${n.startsWith(N) ? `${n}.png` : `${A}${n}@2x.png`}" alt="${alt}" width="${SIZE[n][0]}" height="${SIZE[n][1]}" decoding="async"${cls ? ` class="${cls}"` : ''} />`;
 
 // the coins are 3D renders from tools/coins.html. The first one is the hero of the story
@@ -64,7 +65,8 @@ const grew = (n, name, from, was, now) => `<li data-in><div class="eq-pair">${wa
 
 export const equity = () => `<div class="eq">
   <header class="cs-top eq-top"><h1>Wealth tracking</h1><p class="eq-lead">Everything you own, in one place on INDmoney</p>
-    <div class="eq-fan" data-fan>${img('s23-phone3-holdings', '')}${img('s23-phone4-stock', '')}<div class="eq-turn">${img('s23-phone2-indstocks', 'Equity tracking on INDmoney: one portfolio value across brokers, with its history')}</div></div></header>
+    <div class="eq-fan"><div class="eq-turn"><div class="eq-face">${img('s23-phone2-indstocks', 'Equity tracking on INDmoney, scrolling from the portfolio value to the holdings, then through the Insights tab')}
+      <div class="eq-screen eq-live" aria-hidden="true">${img('equity/holdings-long', '', 'eq-pane')}${img('equity/analytics-long', '', 'eq-pane')}<div class="eq-tabs">${img('equity/holdings-long', '')}${img('equity/analytics-long', '')}<i></i></div></div></div></div></div></header>
 
   <section class="eq-story" data-story><div class="eq-pin">
     <div class="eq-lines">${lines.map(([h, t]) => `<div><h2>${h}</h2><p>${t}</p></div>`).join('')}</div>
@@ -113,7 +115,7 @@ const TALL = [[.24, .665, 20], [.05, .23, 28], [.82, .17, 28], [-.01, .82, 42], 
 const SHARP = [13.5, 26];   // the width at which a coin is in focus, on wide and on tall stages
 
 export function mountEquity(root, scroller, reduce, wait = 0) {
-  const endOpening = reduce ? null : opening(root.querySelector('.eq-top'), wait);
+  const live = reduce ? null : tour(root.querySelector('.eq-face'), scroller), endOpening = reduce ? null : opening(root.querySelector('.eq-top'), wait, live.start);
   const $ = (s) => root.querySelector(s), $$ = (s) => [...root.querySelectorAll(s)];
   const eq = $('.eq'), story = $('[data-story]'), tours = $$('[data-tour]'), result = $('[data-result]');
   const says = $$('.eq-lines > div'), coins = $$('.eq-coins > div');
@@ -262,5 +264,5 @@ export function mountEquity(root, scroller, reduce, wait = 0) {
   size(); placeRows(reduce ? SPOTS[2] : 0); show(0); when.set(reduce ? 1 : 0);
   const ro = new ResizeObserver(() => { size(); if (reduce) placeCoins(.62, 0); seg.lay(); when.lay(); fan4(view); }); ro.observe(scroller);
   setLit(reduce ? 268 : 78); placeCoins(reduce ? .62 : 0, 0); raf = requestAnimationFrame(frame);
-  return () => { cancelAnimationFrame(raf); cancelAnimationFrame(count0); endOpening?.(); ro.disconnect(); seen.disconnect(); };
+  return () => { cancelAnimationFrame(raf); cancelAnimationFrame(count0); endOpening?.(); live?.stop(); ro.disconnect(); seen.disconnect(); };
 }
