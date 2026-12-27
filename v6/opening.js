@@ -1,5 +1,5 @@
 // The first thing on the page: the headline dissolves in while one phone comes up under it, seen from the side.
-// Then it snaps round to show its screen, and the screen comes to life (tour.js).
+// It snaps round to show its screen before the headline has finished, and the screen comes to life (tour.js).
 const OUT = 'cubic-bezier(.23, 1, .32, 1)', TURN = 'cubic-bezier(.5, 0, .1, 1)';
 // the phone's outline in % of the picture's width: left and right edge, height, corner, thickness. Then its buttons: from, to
 const L = .8, R = 99.2, H = 206.9, C = 17.4, DEEP = 11.4, LEFT = [[42.5, 51.9], [59, 74.3], [78.6, 93.9]], RIGHT = [[64.3, 88.6]];
@@ -43,10 +43,10 @@ export function opening(head, wait, done) {
   Promise.race([ready, new Promise((r) => setTimeout(r, 2500))]).then(() => {
     if (gone) return; fan.style.opacity = '';
     const parts = box(phone), delay = Math.max(0, wait + 80 - (performance.now() - t0)), at = (deg) => `perspective(560cqw) rotateY(${deg}deg)`;
-    fan.animate([{ opacity: 0, translate: '0 160px' }, { opacity: 1, translate: '0 0' }], { duration: 1200, delay, easing: OUT, fill: 'backwards' });
+    fan.animate([{ opacity: 0, translate: '0 160px' }, { opacity: 1, translate: '0 0' }], { duration: 950, delay, easing: OUT, fill: 'backwards' });
     // side on, drifting a little so you can tell it's solid, then round to the front
-    const turn = phone.animate([{ transform: at(96), easing: 'cubic-bezier(.2, .6, .5, 1)' }, { transform: at(87), offset: .54, easing: TURN }, { transform: at(0) }], { duration: 1500, delay, fill: 'both' });
-    face.animate([{ filter: 'brightness(.3)' }, { filter: 'brightness(.3)', offset: .56 }, { filter: 'brightness(1)', offset: .8 }, { filter: 'brightness(1)' }], { duration: 1500, delay, fill: 'backwards' });
+    const turn = phone.animate([{ transform: at(96), easing: 'cubic-bezier(.2, .6, .5, 1)' }, { transform: at(87), offset: .32, easing: TURN }, { transform: at(0) }], { duration: 960, delay, fill: 'both' });
+    face.animate([{ filter: 'brightness(.3)' }, { filter: 'brightness(.3)', offset: .36 }, { filter: 'brightness(1)', offset: .7 }, { filter: 'brightness(1)' }], { duration: 960, delay, fill: 'backwards' });
     turn.finished.then(() => { parts.forEach((n) => n.remove()); phone.style.removeProperty('--deep'); turn.cancel(); if (!gone) done(); }, () => {});
   });
   return () => { gone = true; };

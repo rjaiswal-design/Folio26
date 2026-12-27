@@ -1,5 +1,7 @@
 // "The problem" and "What we changed": short clips made from the real screens. Nothing is dragged along by the scroll.
 // The problem is three clips that take turns. What we changed is four, and scrolling only picks which one plays.
+import { pieces } from './reveal.js';
+
 const clamp = (v) => Math.min(1, Math.max(0, v)), mix = (a, b, t) => a + (b - a) * t, part = (t, a, b) => clamp((t - a) / (b - a));
 const inOut = (t) => (t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2), out = (t) => 1 - (1 - t) ** 4;
 const go = (t, a, b) => inOut(part(t, a, b)), on = (t, a, b, f = 220) => part(t, a, a + f) * (1 - part(t, b, b + f)), press = (t, at) => Math.sin(Math.PI * part(t, at, at + 460));
@@ -50,13 +52,17 @@ export function problem(img, A) {
     <ul>${TILES.map(([k, h, t]) => `<li><div class="cl-tile cl-${k}">${clip[k]}</div><p><b>${h}</b> ${t}</p></li>`).join('')}</ul></section>`;
 }
 
+// Personal / Family: a green pill slides under the two labels, which are cut from the screens while they're both off
+const TOG = [29.23, 7.86, 41.53, 3.26], PILL = [[29.9, 21.3], [51.7, 18.5]];
 export function changed(img) {
+  const src = (n) => img(n, '').match(/src="([^"]+)/)[1];
   return `<section class="ch" data-changed><div class="eq-pin">
     <div class="ch-say"><p class="eq-tag">What we changed</p><div>${POINTS.map(([h, t]) => `<div><h2>${h}</h2><p>${t}</p></div>`).join('')}</div>
       <nav aria-label="What we changed">${POINTS.map(([h]) => `<button type="button" aria-label="${h.replace('<br />', ' ')}"><i></i></button>`).join('')}</nav></div>
     <div class="ch-stage"><div class="ch-cam"><div class="ch-phone">${img('s23-phone2-indstocks', 'The redesigned tracker: every broker is a tab, and Overall adds them up')}${img('equity/one-broker', '', 'ch-ind')}${img('equity/family', '', 'ch-fam')}
       <div class="eq-screen eq-live ch-body" aria-hidden="true">${img('equity/holdings-long', '', 'eq-pane')}${img('equity/analytics-long', '', 'eq-pane')}${img('equity/family-long', '', 'eq-pane')}<div class="eq-tabs">${img('equity/holdings-long', '')}${img('equity/analytics-long', '')}</div></div>
       ${img('s23-phone4-stock', '', 'ch-stock')}${img('s19-phone-allbrokers', '', 'ch-old')}
+      <div class="ch-tog" aria-hidden="true"><i></i>${lift(src('equity/family'), [TOG[0], TOG[1], 22.23, TOG[3]], '')}${lift(src('s23-phone2-indstocks'), [51.46, TOG[1], 19.3, TOG[3]], '')}</div>
       ${BROKERS.map(([n, l, v]) => `<div class="eq-row" aria-hidden="true">${img(`equity/logo-${l}`, '')}<b>${n}</b><span>${v}</span></div>`).join('')}<i class="ch-tap"></i></div></div>
       ${NOTES.map(([h, t]) => `<div class="ch-note"><b>${h}</b><span>${t}</span></div>`).join('')}</div>
   </div></section>`;
@@ -64,18 +70,20 @@ export function changed(img) {
 
 export function mountChanged(root, scroller, reduce) {
   /* the three problem clips are plain CSS animations. They only run while they can be seen */
+  const say = root.querySelector('.ch-say'), see = new IntersectionObserver(([e]) => say.classList.toggle('in', e.isIntersecting), { root: scroller, threshold: .5 });
+  if (!reduce) { say.querySelectorAll('h2').forEach((h) => pieces(h, 120)); say.querySelectorAll('h2 + p').forEach((t) => pieces(t, 460)); see.observe(say); }
   const clips = root.querySelector('[data-clips]'), io = new IntersectionObserver(([e]) => clips.classList.toggle('play', e.isIntersecting), { root: scroller, threshold: .15 }); io.observe(clips);
   // on a phone they're stacked, so each one starts when it scrolls into view
   const each = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('seen', e.isIntersecting)), { root: scroller, threshold: .5 }); clips.querySelectorAll('li').forEach((l) => each.observe(l));
 
   const sec = root.querySelector('[data-changed]'), $ = (s) => sec.querySelector(s), $$ = (s) => [...sec.querySelectorAll(s)];
-  const says = $$('.ch-say > div > div'), bars = $$('nav button'), cam = $('.ch-cam'), phone = $('.ch-phone'), ind = $('.ch-ind'), fam = $('.ch-fam'), body = $('.ch-body'), stock = $('.ch-stock'), old = $('.ch-old'), rows = $$('.eq-row'), tap = $('.ch-tap'), notes = $$('.ch-note');
+  const says = $$('.ch-say > div > div'), bars = $$('nav button'), cam = $('.ch-cam'), phone = $('.ch-phone'), ind = $('.ch-ind'), fam = $('.ch-fam'), body = $('.ch-body'), stock = $('.ch-stock'), old = $('.ch-old'), rows = $$('.eq-row'), tap = $('.ch-tap'), tog = $('.ch-tog'), pill = tog.firstElementChild, notes = $$('.ch-note');
   const [hold, ins, famL] = $$('.eq-pane'), tabs = $('.eq-tabs'), [tabH, tabI] = tabs.querySelectorAll('img');
   let at = -1, t = 0, last = 0, small = false;
 
   // one frame of clip i, t ms in. Everything starts from the Overall page and changes only what the clip needs
   function pose(i, t) {
-    const s = { ind: 0, fam: 0, body: 1, h: 0, n: TABS, f: 0, slide: 0, stock: 0, old: 0, dim: 1, zoom: 1, shift: 0, tap: null, side: 0 };
+    const s = { ind: 0, fam: 0, body: 1, h: 0, n: TABS, f: 0, slide: 0, stock: 0, old: 0, dim: 1, zoom: 1, shift: 0, tap: null, side: 0, pill: 0, tog: 0 };
     const hit = (x, y, when) => { const k = press(t, when); if (k > 0) s.tap = [x, y, k]; };
     if (i === 0) {   // the rows lift off the old list and land as tabs
       const up = go(t, 500, 1050), fade = part(t, 2760, 2860); s.body = 0; s.dim = mix(1, .5, up) * (1 - part(t, 1300, 1750)); s.old = 1 - go(t, 1700, 2450);
@@ -90,7 +98,7 @@ export function mountChanged(root, scroller, reduce) {
       hit(43, 16.6, 2700); hit(17, 16.6, 4900); s.ind = on(t, 2980, 5180, 200);
     }
     if (i === 2) {   // overall → holdings → family → its holdings → one stock
-      s.h = TABS * go(t, 500, 1550); hit(63, 9.5, 2500); s.fam = on(t, 2780, 1e6, 220);
+      s.h = TABS * go(t, 500, 1550); hit(63, 9.5, 2500); s.fam = go(t, 2780, 3380); s.pill = go(t, 2720, 3160); s.tog = part(t, 2640, 2720) * (1 - part(t, 3380, 3480));
       s.f = 1030 * go(t, 3700, 4600) + (FTABS + 640 - 1030) * go(t, 5500, 6600); hit(36, 53.6, 7300); s.stock = out(part(t, 7580, 8200));
     }
     if (i === 3) {   // straight below the total: Insights, one question at a time
@@ -98,10 +106,12 @@ export function mountChanged(root, scroller, reduce) {
       s.n = NOTES.reduce((v, [, , y, w], n) => (n ? v + (y - NOTES[n - 1][2]) * go(t, w - 950, w) : v), TABS);
     }
     notes.forEach((e, n) => { const w = NOTES[n][3], o = i === 3 ? on(t, w, NOTES[n + 1] ? w + 1950 : 14200, 240) : 0; e.style.opacity = o.toFixed(3); e.style.transform = `translateY(${((1 - out(part(t, w, w + 420))) * 18).toFixed(1)}px)`; });
-    old.style.opacity = s.old.toFixed(3); old.style.filter = s.dim < 1 ? `brightness(${s.dim.toFixed(3)})` : ''; ind.style.opacity = s.ind.toFixed(3); fam.style.opacity = s.fam.toFixed(3); body.style.opacity = s.body;
+    old.style.opacity = s.old.toFixed(3); old.style.filter = s.dim < 1 ? `brightness(${s.dim.toFixed(3)})` : ''; ind.style.opacity = s.ind.toFixed(3); body.style.opacity = s.body;
     hold.style.transform = `translate(${(-s.slide * 100).toFixed(2)}%, ${(-s.h / HOLD * 100).toFixed(3)}%)`; ins.style.transform = `translate(${((1 - s.slide) * 100).toFixed(2)}%, ${(-s.n / INS * 100).toFixed(3)}%)`;
-    famL.style.transform = `translate(0, ${(-s.f / FAM * 100).toFixed(3)}%)`; famL.style.opacity = s.fam.toFixed(3);
-    tabs.style.transform = `translateY(${(Math.max(0, s.fam > .5 ? FTABS - s.f : TABS - (s.slide ? TABS : s.h)) / 105 * 100).toFixed(3)}%)`; tabs.style.opacity = s.fam > 0 && s.fam < 1 ? 0 : 1; tabH.style.opacity = 1 - s.side; tabI.style.opacity = s.side;
+    // Family slides in over Personal, under the toggle
+    const off = 1 - s.fam, fx = off * 92.6; fam.style.opacity = famL.style.opacity = +(s.fam > 0); fam.style.transform = `translateX(${fx.toFixed(2)}%)`; fam.style.clipPath = off ? `inset(12.4% ${(fx + 3.7).toFixed(2)}% 1.5% 3.7% round 0 0 14cqw 0)` : '';
+    famL.style.transform = `translate(${(off * 100).toFixed(2)}%, ${(-s.f / FAM * 100).toFixed(3)}%)`; tog.style.opacity = s.tog.toFixed(3); tog.children[1].style.filter = `brightness(${mix(1.9, 1, s.pill).toFixed(2)})`; tog.children[2].style.filter = `brightness(${mix(1, 1.9, s.pill).toFixed(2)})`; pill.style.left = `${mix(PILL[0][0], PILL[1][0], s.pill).toFixed(2)}%`; pill.style.width = `${(mix(PILL[0][1], PILL[1][1], s.pill) + 3 * Math.sin(Math.PI * s.pill)).toFixed(2)}%`;
+    tabs.style.transform = `translateY(${(Math.max(0, s.fam === 1 ? FTABS - s.f : TABS - (s.slide ? TABS : s.h)) / 105 * 100).toFixed(3)}%)`; tabs.style.clipPath = s.fam && off ? `inset(0 ${(s.fam * 100).toFixed(2)}% 0 0)` : ''; tabH.style.opacity = 1 - s.side; tabI.style.opacity = s.side;
     // the stock's page slides in from the right, inside the phone
     const x = 100 * (1 - s.stock); stock.style.opacity = +(s.stock > 0); stock.style.transform = `translateX(${x.toFixed(2)}%)`; stock.style.clipPath = x > .05 ? `inset(1.6% ${Math.max(3.8, x + 3.8).toFixed(2)}% 1.6% 3.8% round 12cqw)` : '';
     tap.style.opacity = s.tap ? s.tap[2].toFixed(3) : 0; if (s.tap) { tap.style.left = `${s.tap[0]}%`; tap.style.top = `${s.tap[1]}%`; tap.style.scale = (1.25 - .35 * s.tap[2]).toFixed(3); }
@@ -111,7 +121,7 @@ export function mountChanged(root, scroller, reduce) {
   }
   function pick(i) {
     if (i === at) return; const first = at < 0; at = i; t = 0;
-    says.forEach((e, n) => { e.classList.toggle('on', n === i); e.classList.toggle('past', n < i); }); bars.forEach((b, n) => b.setAttribute('aria-current', n === i ? 'step' : 'false'));
+    says.forEach((e, n) => { e.classList.toggle('on', n === i); }); bars.forEach((b, n) => b.setAttribute('aria-current', n === i ? 'step' : 'false'));
     if (!first && !reduce) phone.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: 'ease-out' });
   }
   const size = () => { small = scroller.clientWidth < 760; }, still = [3400, 2300, 10000, 6200];
@@ -126,6 +136,6 @@ export function mountChanged(root, scroller, reduce) {
       pick(Math.min(POINTS.length - 1, Math.floor(q * POINTS.length)));
       t += dt; if (t > LONG[at]) { t = 0; phone.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: 'ease-out' }); } pose(at, t);
     },
-    stop() { io.disconnect(); each.disconnect(); ro.disconnect(); },
+    stop() { io.disconnect(); each.disconnect(); see.disconnect(); ro.disconnect(); },
   };
 }

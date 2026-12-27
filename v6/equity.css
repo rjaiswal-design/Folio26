@@ -28,10 +28,10 @@
 .eq-band { background: linear-gradient(#77797e, #f4f4f5 5%, #d3d4d7 13%, #bdbfc3 48%, #cbccd0 84%, #f1f1f3 94%, #7d7f84); } .eq-band i { top: 31%; height: 38%; border-radius: 99px; background: linear-gradient(#8d8f94, #f3f3f4 16%, #d0d1d4 60%, #a2a4a9); box-shadow: 0 0 0 .25cqw rgba(40, 42, 48, .42); }
 .eq-back { background: linear-gradient(120deg, #d9dadd, #b4b6bb); }
 
-.eq-story { height: 760vh; margin-top: 12vh; }
+.eq-story { height: 430vh; margin-top: 12vh; }
 .eq-lines { position: absolute; z-index: 30; inset: clamp(96px, 17vh, 170px) 0 auto; pointer-events: none; }
-.eq-lines > div { position: absolute; inset: 0 0 auto; padding-inline: 20px; text-align: center; opacity: 0; transform: translateY(28px); transition: opacity 220ms ease, transform 520ms cubic-bezier(.23, 1, .32, 1); }
-.eq-lines > .past { transform: translateY(-28px); } .eq-lines > .on { opacity: 1; transform: none; transition-delay: 120ms; }
+.eq-lines > div { position: absolute; inset: 0 0 auto; padding-inline: 20px; text-align: center; opacity: 0; transition: opacity 240ms ease; }
+.eq-lines > .on { opacity: 1; transition: none; }
 .eq-lines h2 { max-width: 13em; margin-inline: auto; } .eq-lines p { max-width: 30em; margin: 20px auto 0; font-size: clamp(17px, 1.6vw, 23px); line-height: 1.42; letter-spacing: -.02em; color: var(--grey); text-wrap: balance; }
 .eq-coins > div { position: absolute; left: 0; top: 0; display: grid; justify-items: center; will-change: transform, opacity; }
 .eq-coin { --s: clamp(64px, 6.9vw, 108px); display: block; position: relative; width: var(--s); height: var(--s); } .eq-coin { will-change: transform; transform: scale(.5); } .eq-coin img { position: absolute; left: 50%; top: 50%; width: 264%; max-width: none; height: auto; translate: -50% -50%; }
@@ -101,10 +101,11 @@
 .eq :is(.eq-top .eq-lead, .eq-ways > p, figcaption, .eq-stats h3, .eq-stats dd, .eq-more span) { font-weight: 400; }
 
 /* the first and third lines sit in the middle: the coins are adrift all round one, and circle the other */
-.eq:not(.is-still) .eq-lines > div { top: calc(47vh - clamp(96px, 17vh, 170px)); translate: 0 -50%; } .eq:not(.is-still) .eq-lines > div:last-child { top: calc(20vh - clamp(96px, 17vh, 170px)); translate: none; }
+.eq:not(.is-still) .eq-lines > div { top: calc(47vh - clamp(96px, 17vh, 170px)); translate: 0 -50%; } .eq:not(.is-still) .eq-lines > div:last-child { translate: none; }
 .eq .eq-lines .eq-over { margin: 0 auto clamp(14px, 1.5vw, 24px); }
+.eq .eq-lines > div:last-child h2 { white-space: nowrap; font-size: clamp(38px, 8.2vw, 152px); letter-spacing: -.05em; } .eq .eq-lines > div:last-child .eq-over { margin-bottom: clamp(6px, .8vw, 14px); font-size: clamp(20px, 2.1vw, 38px); letter-spacing: -.035em; line-height: 1.2; }
 .eq .eq-lines > div:first-child h2 { max-width: none; white-space: nowrap; font-size: clamp(33px, 4.5vw, 92px); } .eq .eq-lines > div:nth-child(3) h2 { font-size: clamp(28px, 4.7vw, 92px); }
-@media (max-width: 760px) { .eq:not(.is-still) .eq-lines > div { top: calc(48vh - 92px); } .eq:not(.is-still) .eq-lines > div:last-child { top: calc(26vh - 92px); } .eq .eq-lines > div:first-child h2 { font-size: min(7.8vw, 44px); } .eq .eq-lines > div:nth-child(3) p { max-width: 13em; } .eq .eq-lines > div:first-child p { max-width: 17em; } }
+@media (max-width: 760px) { .eq:not(.is-still) .eq-lines > div { top: calc(48vh - 92px); } .eq .eq-lines > div:first-child h2 { font-size: min(7.8vw, 44px); } .eq .eq-lines > div:nth-child(3) p { max-width: 13em; } .eq .eq-lines > div:first-child p { max-width: 17em; } }
 
 /* ═════════ the problem: three clips, one after the other ═════════ 12 seconds in all, four each */
 .eq .cl { padding: 16vh var(--pad) 12vh; } .eq .cl h2 { font-size: clamp(24px, 2.7vw, 46px); letter-spacing: -.035em; line-height: 1.08; }
@@ -138,7 +139,7 @@
 
 /* ═════════ what we changed: the scroll picks the point, the clip plays by itself ═════════ */
 .ch { height: 430vh; } .ch .eq-pin { display: grid; grid-template-columns: minmax(0, 9fr) minmax(0, 13fr); gap: clamp(24px, 3.4vw, 60px); align-items: center; padding: 78px var(--pad) 26px; }
-.ch-say > div { position: relative; height: clamp(210px, 20vw, 340px); } .ch-say > div > div { position: absolute; inset: 0 0 auto; opacity: 0; transform: translateY(26px); transition: opacity 200ms ease, transform 560ms cubic-bezier(.23, 1, .32, 1); } .ch-say > div > .past { transform: translateY(-26px); } .ch-say > div > .on { opacity: 1; transform: none; transition-delay: 110ms; }
+.ch-say > div { position: relative; height: clamp(210px, 20vw, 340px); } .ch-say > div > div { position: absolute; inset: 0 0 auto; opacity: 0; transition: opacity 220ms ease; } .ch-say > div > .on { opacity: 1; transition: none; }
 .eq .ch-say h2 { font-size: clamp(29px, 3.3vw, 64px); white-space: nowrap; } .ch-say h2 + p { margin-top: clamp(14px, 1.5vw, 24px); max-width: 21em; font-size: clamp(16px, 1.45vw, 23px); line-height: 1.42; letter-spacing: -.015em; color: var(--grey); }
 .ch nav { display: flex; gap: 8px; width: min(100%, 300px); } .drawer .ch nav button { position: relative; flex: 1; padding: 18px 0; } .ch nav button::before { content: ""; position: absolute; inset: 18px 0 auto; height: 3px; border-radius: 3px; background: #dedee1; } .ch nav i { position: relative; display: block; height: 3px; border-radius: 3px; background: #111214; transform: scaleX(0); transform-origin: 0 50%; }
 .ch-stage { position: relative; height: 100%; } .ch-cam { position: absolute; inset: 0; display: grid; place-items: center; }
@@ -153,3 +154,10 @@
   .ch .eq-pin { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 4px; padding: 84px 16px 20px; } .ch-say { padding-inline: 4px; } .ch-say > div { height: 158px; } .ch-say h2 + p { margin-top: 10px; } .drawer .ch nav button { padding: 10px 0; } .ch nav button::before { inset-block-start: 10px; }
   .ch-phone { width: min(66%, 26vh); } .ch-note { left: 5%; right: 5%; top: auto; bottom: 5%; width: auto; padding: 14px 16px; }
 }
+
+.ch-tog { position: absolute; inset: 0; z-index: 4; opacity: 0; isolation: isolate; clip-path: inset(7.86% 29.24% 88.88% 29.23% round 4cqw); background: #111; }
+.ch-tog > i { position: absolute; top: 8.12%; height: 2.75%; border-radius: 99px; background: linear-gradient(#1b9d63, #1a8f5a); } .ch-tog > i.cl-lift { height: auto; border-radius: 0; background: none; opacity: 1; mix-blend-mode: lighten; }
+
+/* text dissolves in, piece by piece (reveal.js), and leaves all at once */
+.dz { opacity: 0; filter: blur(var(--soft)); transition: opacity 240ms ease, filter 240ms ease; }
+:is(.eq-lines > .on, .ch-say.in .on, .eq .in[data-dz]) .dz { opacity: 1; filter: blur(0); transition: opacity 760ms cubic-bezier(.3, 0, .3, 1), filter 760ms cubic-bezier(.3, 0, .3, 1); transition-delay: calc(var(--wait) + var(--i) * var(--step)); }
