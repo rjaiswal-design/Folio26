@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Saksham Jamwal — Product Designer</title>
+  <meta name="description" content="Saksham Jamwal, senior product designer, artist and content creator." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../v2/style.css" />
+  <link rel="stylesheet" href="../v3/style.css" />
+  <link rel="stylesheet" href="../v4/style.css" />
+  <link rel="stylesheet" href="../v4/case.css" />
+  <link rel="stylesheet" href="../v5/style.css" />
+  <link rel="stylesheet" href="../v6/style.css" />
+  <link rel="stylesheet" href="../v7/style.css" />
+  <link rel="stylesheet" href="../v8/style.css" />
+  <link rel="stylesheet" href="../v9/style.css" />
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">
+    { "imports": {
+      "lenis": "https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.mjs",
+      "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+    } }
+  </script>
+  <!-- dark until the cabin is there; it gives up by itself if the scripts don't come -->
+  <script>document.documentElement.dataset.wait = 'cabin'; setTimeout(function () { delete document.documentElement.dataset.wait; }, 9000);</script>
+</head>
+<body>
+  <!-- V11 · a story: from the seat by the window you see an egg fly by, and the page takes you out through it as it opens. Then the name.
+       Then the work, and back in the seat for the landing, in a field. The egg and the field are pictures (assets/); (main.js, deck.js, cabin.js) -->
+  <div class="sky" aria-hidden="true"><i class="sky__low"></i><i class="sky__high"></i></div>
+  <header class="top">
+    <nav class="top__nav" aria-label="Primary">
+      <a href="#about">About</a>
+      <a href="#work">Work</a>
+      <a href="../assets/Saksham-Jamwal-CV.pdf" target="_blank" rel="noopener">Resume</a>
+      <button type="button" class="top__sound" aria-pressed="true">Sound on</button>
+    </nav>
+    <a class="top__mail" href="mailto:s.jamwal.ux@gmail.com">s.jamwal.ux@gmail.com</a>
+  </header>
+  <a class="talk" href="#contact"><span>Let’s talk</span><i aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 12 12 4M5.5 4H12v6.500" fill="none" stroke="currentColor" stroke-width="1.8" /></svg></i></a>
+  <div class="world" id="start">
+    <section class="ride" id="work" aria-label="Introduction and selected work">
+    <!-- ───────── HERO (Figma: Portfolio / jam.com, node 532:670) ───────── -->
+    <div class="hero" id="about">
+
+      <h1 class="sr-only">I am Saksham Jamwal — senior product designer, artist and content creator</h1>
+      <!-- V7's 1920 × 1080 composition, scaled to fit the screen (main.js sets --s) -->
+      <div class="stage">
+        <p class="stage__hi" aria-hidden="true">hi, i’m</p>
+        <p class="stage__name stage__name--first" aria-hidden="true">Saksham</p>
+        <p class="stage__name stage__name--last" aria-hidden="true">Jamwal</p>
+        <img class="stage__ring" src="../v2/assets/ring.svg" alt="" width="953.8" height="441.177" />
+        <img class="stage__egg" src="assets/egg.webp" alt="Somebody in a suit, with a briefcase, walking across a flying fried egg" width="1500" height="1014" />
+      </div>
+      <!-- a click goes to the work (main.js) -->
+      <button type="button" class="hero__ride">Hop on, I’ll show<br />you my work. <span aria-hidden="true">↓</span></button>
+    </div>
+      <!-- fold 2: the text (deck.js splits it into letters) -->
+      <div class="story__blue" aria-hidden="true"></div>
+      <p class="story">I’m a senior product designer at <b>INDmoney</b>, where 2.9 million people track their wealth every month. Before that, I designed ten-minute coffee at <b>Zepto Cafe</b> and shoppable shows at <b>Zee5</b>.</p>
+      <!-- fold 3: the work. Cards pile up on the text, then flap out into a row you can scroll or drag (deck.js) -->
+      <div class="deck">
+        <header class="deck__head"><h2 class="sr-only">Selected work</h2>
+          <div class="deck__nav"><button type="button" data-step="-1" aria-label="Previous project">←</button><button type="button" data-step="1" aria-label="Next project">→</button></div></header>
+        <article class="card card--ind" data-case="wealth">
+          <div class="card__turn">
+            <div class="card__back" aria-hidden="true"><span>SJ</span></div>
+            <div class="card__front">
+              <p class="card__metric"><b>+243%</b><span>monthly users on equity</span></p>
+              <div class="card__phone"><figure class="case__phone nw">
+                  <img src="../wealth-tracking/assets/s10-iphone@2x.png" alt="INDmoney NetWorth View: total net worth ₹16,59,878, broken down by IND Stocks, Mutual Funds and US Stocks" width="810" height="1676" decoding="async" />
+                  <span class="nw__value" data-odometer="₹16,59,878" aria-hidden="true"></span>
+                </figure></div>
+            </div>
+          </div>
+          <div class="card__words"><h3><a href="../wealth-tracking/" data-read aria-label="INDmoney case study">INDmoney</a></h3><p>Eight trackers brought into one NetWorth View.</p></div>
+        </article>
+        <article class="card card--cafe">
+          <div class="card__turn">
+            <div class="card__back" aria-hidden="true"><span>SJ</span></div>
+            <div class="card__front">
+              <p class="card__metric"><b>+3.23%</b><span>product page to order</span></p>
+              <div class="card__phone"><figure class="case__phone cafe" aria-hidden="true">
+                  <div class="cafe__screen">
+                    <div class="cafe__bar"><b>Zepto Cafe</b><span>10 min</span></div>
+                    <div class="cafe__menu">
+                      <div class="cafe__list">
+                        <div class="cafe__item" style="--h:24"><i></i><p><b>Cappuccino</b><span>₹149</span></p><em>ADD</em></div>
+                        <div class="cafe__item" style="--h:38"><i></i><p><b>Masala Chai</b><span>₹69</span></p><em>ADD</em></div>
+                        <div class="cafe__item" style="--h:10"><i></i><p><b>Chicken Puff</b><span>₹99</span></p><em>ADD</em></div>
+                        <div class="cafe__item" style="--h:48"><i></i><p><b>Vada Pav</b><span>₹79</span></p><em>ADD</em></div>
+                        <div class="cafe__item" style="--h:330"><i></i><p><b>Cold Coffee</b><span>₹169</span></p><em>ADD</em></div>
+                        <div class="cafe__item" style="--h:18"><i></i><p><b>Croissant</b><span>₹129</span></p><em>ADD</em></div>
+                      </div>
+                    </div>
+                    <div class="cafe__cart"><span>1 item · ₹149</span><b>View cart →</b></div>
+                  </div>
+                </figure></div>
+            </div>
+          </div>
+          <div class="card__words"><h3>Zepto Cafe</h3><p>A revamp built for ten-minute delivery.</p><span class="card__soon">Case study soon</span></div>
+        </article>
+        <article class="card card--zee">
+          <div class="card__turn">
+            <div class="card__back" aria-hidden="true"><span>SJ</span></div>
+            <div class="card__front">
+              <p class="card__metric"><b>₹1.5 Cr</b><span>projected revenue</span></p>
+              <div class="card__phone"><figure class="case__phone zee" aria-hidden="true"><div class="zee__screen">
+          <div class="zee__video"><span class="zee__live">Now playing</span><i></i><b></b></div>
+          <div class="zee__body"><h4>Shop this scene</h4>
+            <div class="zee__row"><p style="--h:332"><i></i><b>Silk saree</b></p><p style="--h:28"><i></i><b>Jhumkas</b></p><p style="--h:268"><i></i><b>Clutch</b></p></div>
+            <h4>Up next</h4><div class="zee__next"><i></i><i></i></div></div>
+          <div class="zee__cta">View product</div></div></figure></div>
+            </div>
+          </div>
+          <div class="card__words"><h3>Zee5</h3><p>Shopping from inside the show.</p></div>
+        </article>
+        <article class="card card--nift">
+          <div class="card__turn">
+            <div class="card__back" aria-hidden="true"><span>SJ</span></div>
+            <div class="card__front">
+              <p class="card__metric"><b>AIR 18</b><span>in the entrance exam</span></p>
+              <div class="card__phone"><figure class="pass" aria-hidden="true"><header><span>Boarding pass</span><b>NIFT</b></header>
+          <div class="pass__route"><b>DEL</b><i></i><b>UX</b></div>
+          <dl><div><dt>Passenger</dt><dd>Saksham Jamwal</dd></div><div><dt>Class</dt><dd>Masters in Experience Design</dd></div><div><dt>Campus</dt><dd>Delhi</dd></div><div><dt>Rank</dt><dd class="pass__big">AIR 18</dd></div></dl>
+          <footer></footer></figure></div>
+            </div>
+          </div>
+          <div class="card__words"><h3>NIFT Delhi</h3><p>Masters in Experience Design.</p></div>
+        </article>
+      </div>
+      <!-- where we land: a photo, with its grass carried on to either side (deck.js) -->
+      <div class="field" aria-hidden="true"><i class="field__sky"></i><div class="field__land"><img src="assets/field.webp" alt="" width="1122" height="1610" /></div></div>
+      <footer class="foot ground" id="contact" aria-label="Contact">
+        <h2 class="ground__title">Let’s talk</h2>
+        <ul class="ground__apps">
+          <li><a href="mailto:s.jamwal.ux@gmail.com" aria-label="Gmail"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#fff" /><path fill="#4285f4" d="M13 47h7V30l-10-7.500V44a3 3 0 0 0 3 3Z" /><path fill="#34a853" d="M44 47h7a3 3 0 0 0 3-3V22.500L44 30Z" /><path fill="#fbbc04" d="M44 18.500V30l10-7.500v-3.300c0-4.100-4.700-6.500-8-4Z" /><path fill="#ea4335" d="M20 30V18.500l12 9 12-9V30l-12 9Z" /><path fill="#c5221f" d="M10 19.200v3.300L20 30V18.500l-2-1.500c-3.300-2.400-8-.1-8 2.200Z" /></svg></a></li>
+          <li><a href="https://www.linkedin.com/in/sakshamjamwal27/" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#0a66c2" /><path fill="#fff" d="M14.500 25.500h7.400V49h-7.400ZM18.200 14a4.300 4.300 0 1 1 0 8.600 4.300 4.300 0 0 1 0-8.600ZM26.500 25.500h7.100v3.200c1.100-2 3.600-3.800 7.200-3.800 7.500 0 8.900 4.800 8.900 11.200V49h-7.400V37.500c0-2.700-.1-6.200-3.800-6.200s-4.500 2.900-4.500 6V49h-7.500Z" /></svg></a></li>
+          <li><a href="https://www.instagram.com/s.magink/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="ig" cx=".28" cy="1.05" r="1.15"><stop offset=".05" stop-color="#ffd35c" /><stop offset=".38" stop-color="#fa6a37" /><stop offset=".62" stop-color="#d9307e" /><stop offset="1" stop-color="#6a3fd6" /></radialGradient></defs><rect width="64" height="64" rx="15" fill="url(#ig)" /><g fill="none" stroke="#fff" stroke-width="4"><rect x="14" y="14" width="36" height="36" rx="11" /><circle cx="32" cy="32" r="8.500" /></g><circle cx="42.500" cy="21.500" r="2.600" fill="#fff" /></svg></a></li>
+        </ul>
+        <div class="foot__base">
+          <span>Bangalore, India</span>
+          <span>©2026 Saksham Jamwal</span>
+          <a href="#start">Take the ride again</a>
+        </div>
+      </footer>
+    </section>
+  </div>
+
+  <!-- ───────── a project, opened: its phone leaves the card and becomes the top of the case study (../v7/sheet.js) ───────── -->
+  <div class="view" hidden>
+    <div class="view__veil"></div>
+    <div class="view__ground view__ground--back" aria-hidden="true"></div>
+    <article class="view__sheet" role="dialog" aria-modal="true" aria-label="Wealth Tracking case study">
+      <div class="view__scroll" data-lenis-prevent tabindex="-1">
+        <div class="land" aria-hidden="true"><p class="land__word script">Wealth</p><div class="land__slot"></div></div>
+        <div class="cs">
+          <header class="cs-intro">
+            <p class="cs-kicker mono">INDmoney · Tracking revamp</p>
+            <h1 class="cs-title">From seeing money to <span class="script">understanding</span> it</h1>
+            <dl class="cs-meta mono">
+              <div><dt>Role</dt><dd>Senior product designer</dd></div>
+              <div><dt>Scope</dt><dd>8 trackers, one NetWorth View</dd></div>
+              <div><dt>Impact</dt><dd>+243% MAU on equity</dd></div>
+            </dl>
+          </header>
+
+          <section class="cs-block cs-today">
+            <p class="cs-label mono">Today INDmoney tracks</p>
+            <p class="cs-huge">₹5,00,000 Cr</p>
+            <p class="cs-line">worth of portfolios across</p>
+            <p class="cs-huge">~2.9M</p>
+            <p class="cs-line">people tracking their wealth every month</p>
+          </section>
+
+          <section class="cs-block">
+            <p class="cs-label mono">The problem · before the revamp</p>
+            <p class="cs-lead">When I joined, getting a complete view of your finances wasn’t nearly as easy as it is today. The tracking products already existed, but…</p>
+            <ol class="cs-points">
+              <li><span class="mono">01</span><p>Asset tracking was <span class="script">scattered</span> across the app</p></li>
+              <li><span class="mono">02</span><p>Each tracker was flat, a <span class="script">surface-level</span> overview</p></li>
+              <li><span class="mono">03</span><p>The information was often <span class="script">not useful</span> or inaccurate</p></li>
+            </ol>
+          </section>
+
+          <section class="cs-block cs-objective">
+            <p class="cs-label mono">Our objective</p>
+            <p class="cs-statement">We didn’t just want users to <em>see</em> their money. We wanted to help them <span class="script">understand</span> it: where it was, how they’d invested it, and how their wealth was changing.</p>
+          </section>
+
+          <section class="cs-block cs-split">
+            <div>
+              <p class="cs-label mono">Step one</p>
+              <h2 class="cs-h">Every asset, consolidated into one <span class="script">NetWorth View</span></h2>
+              <p class="cs-text">One place to see overall net worth, with a clear breakdown of assets and liabilities.</p>
+            </div>
+            <figure class="cs-shot"><img src="../wealth-tracking/assets/s10-iphone@2x.png" alt="NetWorth View: total net worth with a breakdown by asset" loading="lazy" /></figure>
+          </section>
+
+          <section class="cs-block">
+            <p class="cs-label mono">Deep dive · Equity tracking</p>
+            <h2 class="cs-h">Two halves of a portfolio lived in different places. We brought them <span class="script">together</span>.</h2>
+            <figure class="cs-shot cs-shot--pair">
+              <img src="../wealth-tracking/assets/s19-phone-allbrokers@2x.png" alt="Equity across all brokers" loading="lazy" />
+              <img src="../wealth-tracking/assets/s19-phone-indstocks@2x.png" alt="INDstocks holdings" loading="lazy" />
+            </figure>
+            <dl class="cs-stats">
+              <div><dt class="mono">MAU</dt><dd><b>+243%</b><span>78k → 268k</span></dd></div>
+              <div><dt class="mono">Visits per user</dt><dd><b>9.8</b><span>from 6.4 / month</span></dd></div>
+              <div><dt class="mono">Broker drill-in</dt><dd><b>18.9%</b><span>from 15.7%</span></dd></div>
+              <div><dt class="mono">Stop tracking</dt><dd><b>0.5%</b><span>from 1.6%</span></dd></div>
+            </dl>
+          </section>
+
+          <section class="cs-block">
+            <p class="cs-label mono">Scaling it across</p>
+            <h2 class="cs-h">The same approach, applied to every <span class="script">asset class</span></h2>
+            <ul class="cs-rows">
+              <li><span class="cs-rows__name">Savings accounts</span><span class="mono">82k → 177k MAU</span><b>+115%</b><span class="mono">depth 13.2%</span></li>
+              <li><span class="cs-rows__name">Bonds</span><span class="mono">33k → 102k MAU</span><b>+208.8%</b><span class="mono">depth 8.6%</span></li>
+              <li><span class="cs-rows__name">Deposits</span><span class="mono">96k → 99k MAU</span><b>+3%</b><span class="mono">depth 7.0%</span></li>
+            </ul>
+          </section>
+
+          <section class="cs-block">
+            <p class="cs-label mono">Then, more products</p>
+            <h2 class="cs-h">New integrations brought the rest of a user’s financial life into <span class="script">INDmoney</span></h2>
+            <figure class="cs-shot cs-shot--wide"><img src="../wealth-tracking/assets/s30-strip@2x.png" alt="Gold, silver, US stocks, PPF and PMS trackers" loading="lazy" /></figure>
+            <ul class="cs-rows"><li><span class="cs-rows__name">New trackers</span><span class="mono">76k → 100k MAU</span><b>+30%</b><span class="mono">depth 8.0%</span></li></ul>
+          </section>
+
+          <footer class="cs-end">
+            <p class="cs-thanks script">Thank you!</p>
+            <div class="cs-end__links">
+              <button class="pill pill--solid mono" type="button" data-close>Back to the cards ↑</button>
+              <a class="pill mono" href="../wealth-tracking/deck.html" target="_blank" rel="noopener">See the full deck ↗</a>
+            </div>
+          </footer>
+        </div>
+      </div>
+    </article>
+    <div class="view__ground view__ground--front" aria-hidden="true"></div>
+    <button class="view__close pill pill--solid mono" type="button" data-close>Back to the cards ✕</button>
+  </div>
+  <div class="spacer" aria-hidden="true"></div>
+  <script type="module" src="main.js"></script>
+  <script src="/iter.js" defer></script>
+</body>
+</html>

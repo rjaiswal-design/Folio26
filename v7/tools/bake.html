@@ -1,0 +1,50 @@
+<!doctype html><meta charset="utf-8"><title>V7 · light bake</title>
+<!-- Path-traces the light on the cabin window once and saves it as ../assets/light.png:
+     red = light that comes in through the glass, green = light from the cabin (both with bounces, stored as square roots).
+     Run it only if window.js changes: serve the repo, open this page, press Bake, save the picture. -->
+<button id="go">Bake</button> <span id="s"></span><br><canvas id="c" style="height:90vh"></canvas>
+<script type="module">
+import { ringAt, rise, BAKE } from '../window.js';
+const W = 1200, Hh = 1440, SPP = +(new URLSearchParams(location.search).get('spp') || 3000);
+const cv = document.getElementById('c'); cv.width = W; cv.height = Hh;
+const gl = cv.getContext('webgl2', { preserveDrawingBuffer: true }); gl.getExtension('EXT_color_buffer_float'); gl.getExtension('OES_texture_float_linear'); gl.getExtension('EXT_float_blend');
+const tex = (w, h, data, fi = gl.RGBA32F) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, fi, w, h, 0, gl.RGBA, gl.FLOAT, data); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); return t; };
+const hd = new Float32Array(W * Hh * 4);
+for (let j = 0; j < Hh; j++) for (let i = 0; i < W; i++) { const s = ringAt(((i + .5) / W * 2 - 1) * BAKE.x, ((j + .5) / Hh * 2 - 1) * BAKE.y), o = (j * W + i) * 4; hd[o] = s < -.02 ? -.3 : rise(s); hd[o + 1] = s; }
+const height = tex(W, Hh, hd), acc = tex(W, Hh, null), fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, acc, 0);
+const prog = (fs) => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, '#version 300 es\nvoid main(){ vec2 p = vec2(gl_VertexID==1?3.:-1., gl_VertexID==2?3.:-1.); gl_Position = vec4(p,0,1); }'], [gl.FRAGMENT_SHADER, '#version 300 es\nprecision highp float; precision highp int; out vec4 o; uniform sampler2D T;\n' + fs]]) { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw gl.getShaderInfoLog(h); gl.attachShader(p, h); } gl.linkProgram(p); return p; };
+const trace = prog(`uniform int n; const vec2 B = vec2(${BAKE.x}, ${BAKE.y}), R = vec2(${W}., ${Hh}.);
+uint st; float rnd(){ st = st*747796405u + 2891336453u; uint w = ((st >> ((st >> 28u) + 4u)) ^ st)*277803737u; return float((w >> 22u) ^ w)/4294967296.; }
+vec2 at(vec2 p){ return textureLod(T, p/B*.5+.5, 0.).xy; }
+vec3 nor(vec2 p){ vec2 e = B*2./R; return normalize(vec3((at(p-vec2(e.x,0)).x-at(p+vec2(e.x,0)).x)/(2.*e.x), (at(p-vec2(0,e.y)).x-at(p+vec2(0,e.y)).x)/(2.*e.y), 1.)); }
+float alb(float s){ return s > 1.0 ? .12 : s > .3 ? .62 : (s > .085 && s < .115) || (s > .228 && s < .26) ? .06 : .84; }
+vec3 hemi(vec3 n){ float a = 6.2831853*rnd(), z = 1.-2.*rnd(); vec3 d = n + vec3(sqrt(max(0.,1.-z*z))*vec2(cos(a),sin(a)), z)*.999; return normalize(d); }
+void main(){
+  st = uint(gl_FragCoord.x)*1973u + uint(gl_FragCoord.y)*9277u + uint(n)*26699u; rnd(); st ^= uint(n)*7919u; rnd();
+  vec2 p2 = ((gl_FragCoord.xy + vec2(rnd(),rnd()) - .5)/R*2.-1.)*B; vec2 L = vec2(0.);
+  if (at(p2).y < -.02) { o = vec4(0,0,0,1); return; }
+  vec3 p = vec3(p2, at(p2).x); float thr = 1.;
+  for (int b = 0; b < 6; b++) {
+    vec3 N = nor(p.xy), d = hemi(N); p += N*.0012; float t = 0.; bool hit = false;
+    for (int i = 0; i < 220; i++) {
+      vec3 q = p + d*t; if (q.z > .05) { float f = max(dot(d, normalize(vec3(0.,.42,1.))),0.); L.y += thr*(.3 + 1.05*f*f*f); break; }
+      if (abs(q.x) > B.x || abs(q.y) > B.y) { L.y += thr*.25*max(d.z,0.); break; }
+      vec2 h = at(q.xy); if (q.z < -.153) { if (h.y < .02) L.x += thr*(1. + .7*smoothstep(-.1,.8,d.y) + .25*smoothstep(0.,-.6,d.y)); break; }
+      if (q.z < h.x) { hit = true; p = vec3(q.xy, h.x); thr *= alb(h.y); break; }
+      t += clamp((q.z-h.x)*.4, .0009, .02);
+    }
+    if (!hit) break;
+  }
+  o = vec4(L, 0., 1.);
+}`);
+const show = prog(`void main(){ ivec2 q = ivec2(gl_FragCoord.xy), m = ivec2(${W - 1}-q.x, q.y); vec2 v = vec2(0.); float w = 0.;
+  for (int y=-1;y<=1;y++) for (int x=-1;x<=1;x++){ vec4 a = texelFetch(T, clamp(q+ivec2(x,y),ivec2(0),ivec2(${W - 1},${Hh - 1})),0)+texelFetch(T, clamp(m+ivec2(x,y),ivec2(0),ivec2(${W - 1},${Hh - 1})),0); if (a.r+a.g > 0.) { v += a.xy; w += a.w; } }
+  v /= max(w,1.); float d = fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5; o = vec4(sqrt(v/2.) + d/255., 0., 1.); }`);
+const draw = (p, to, t) => { gl.useProgram(p); gl.bindFramebuffer(gl.FRAMEBUFFER, to); gl.viewport(0, 0, W, Hh); gl.bindTexture(gl.TEXTURE_2D, t); gl.drawArrays(gl.TRIANGLES, 0, 3); };
+window.bake = async (n = SPP) => {
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.useProgram(trace);
+  for (let i = 0; i < n; i++) { gl.uniform1i(gl.getUniformLocation(trace, 'n'), i); draw(trace, fb, height); if (i % 8 === 7) { gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.FLOAT, new Float32Array(4)); document.getElementById('s').textContent = `${i + 1}/${n}`; await new Promise((r) => { const c = new MessageChannel(); c.port1.onmessage = r; c.port2.postMessage(0); }); } }
+  gl.disable(gl.BLEND); draw(show, null, acc); return gl.getError();
+};
+document.getElementById('go').onclick = () => bake();
+</script>

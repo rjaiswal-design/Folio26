@@ -9,6 +9,12 @@
     { id: 'v4', label: 'V4', note: 'Line', href: '/v4/' },
     { id: 'v5', label: 'V5', note: 'Balloons', href: '/v5/' },
     { id: 'v6', label: 'V6', note: 'Ride', href: '/v6/' },
+    { id: 'v7', label: 'V7', note: 'Seat', href: '/v7/' },
+    { id: 'v8', label: 'V8', note: 'Folds', href: '/v8/' },
+    { id: 'v9', label: 'V9', note: 'Cards', href: '/v9/' },
+    { id: 'v10', label: 'V10', note: 'Skydive', href: '/v10/' },
+    { id: 'v11', label: 'V11', note: 'Window seat', href: '/v11/' },
+    { id: 'v12', label: 'V12', note: 'Altitude', href: '/v12/' },
   ];
   const here = (ITERS.find((it) => it.href !== '/' && location.pathname.startsWith(it.href)) || ITERS[0]).id;
 
@@ -20,6 +26,7 @@
     font: 500 11px/1 ui-monospace, "DM Mono", "JetBrains Mono", monospace; letter-spacing: .08em; text-transform: uppercase;
     transition: opacity 200ms ease, translate 300ms cubic-bezier(.23, 1, .32, 1); }
   .iter.is-hidden { opacity: 0; translate: -50% 140%; pointer-events: none; }
+  .iter { max-width: calc(100vw - 20px); box-sizing: border-box; overflow-x: auto; scrollbar-width: none; } .iter::-webkit-scrollbar { display: none; } .iter a { flex: none; }
   .iter__label { padding: 0 8px 0 10px; color: rgba(255, 255, 255, .45); }
   .iter a { display: flex; align-items: baseline; gap: 6px; padding: 8px 12px; border-radius: 999px; color: rgba(255, 255, 255, .7); text-decoration: none;
     transition: background-color 160ms ease, color 160ms ease, transform 160ms cubic-bezier(.23, 1, .32, 1); }
@@ -37,6 +44,7 @@
   nav.innerHTML = `<span class="iter__label">Iteration</span>` + ITERS.map((it) =>
     `<a href="${it.href}"${it.id === here ? ' aria-current="page"' : ''}>${it.label}<small>${it.note}</small></a>`).join('');
   document.body.append(nav);
+  const now = nav.querySelector('[aria-current]'); if (now) nav.scrollLeft = now.offsetLeft - nav.clientWidth / 2;      // on a phone the list scrolls sideways
 
   addEventListener('keydown', (e) => {
     if (e.key === '\\' && !/input|textarea/i.test(e.target.tagName)) nav.classList.toggle('is-hidden');
