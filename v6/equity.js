@@ -54,7 +54,7 @@ export const equity = () => `<div class="eq">
 
 const clamp = (v) => Math.min(1, Math.max(0, v)), mix = (a, b, t) => a + (b - a) * t;
 const ease = (t) => (t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2), part = (p, a, b) => clamp((p - a) / (b - a));
-const STEPS = [.18, .42, .7], READ = [1, 1.5, 2.6, 1];   // where each step of the coin story ends, and how many seconds its line stays up at least
+const STEPS = [.18, .42, .7], READ = [.6, .9, 1.5, .5];   // where each step of the coin story ends, and how many seconds its line stays up at least
 const CLOSE = [0, 6];   // equity and EPF each get a close-up, turned to face you
 // the coins adrift, in COINS order: where each one is on the stage (fractions) and how wide it looks (% of the stage).
 // They are all the same coin, so how wide it looks is how near it is, and that also sets its blur and how far it moves
@@ -98,7 +98,7 @@ export function mountEquity(root, scroller, reduce, wait = 0) {
     const dt = Math.min(.1, Math.max(0, clock - last)), beat = p < STEPS[0] ? 0 : p < STEPS[1] ? 1 : p < STEPS[2] ? 2 : 3; last = clock;
     told.forEach((t, i) => { told[i] = beat < i ? 0 : t + (line === i ? dt : 0); });
     const run = (t, yes, secs) => clamp(t + (yes ? dt : -1.4 * dt) / secs);
-    if (reduce) forgetT = ringT = 1; else { forgetT = run(forgetT, beat > 0, .9); ringT = run(ringT, beat > 1 || gatherT > .1, 1.4); gatherT = run(gatherT, beat > 2 && ringT > .85, 2); }
+    if (reduce) forgetT = ringT = 1; else { forgetT = run(forgetT, beat > 0, .7); ringT = run(ringT, beat > 1 || gatherT > .1, 1.05); gatherT = run(gatherT, beat > 2 && ringT > .85, 1.45); }
     const forget = ease(forgetT), ring = ease(ringT), focus = ease(part(gatherT, .55, 1)), big = wide1 / unit, drift = loose * (1 - ring);
     const camera = .16 * part(p, 0, .16) - .5 * enter;   // it moves in as you scroll, so near coins pass by faster than far ones
     // the ring: a circle lying on its back round the headline, seen from slightly above and leaning to one side. It always turns by itself
@@ -144,30 +144,39 @@ export function mountEquity(root, scroller, reduce, wait = 0) {
     const i = [...STEPS, 1].findIndex((end, i) => told[i] < READ[i] && from < end && p >= end); if (i < 0) return r;
     at = [...STEPS, 1][i] - .004; scroller.scrollTop += r.top + at * long; return story.getBoundingClientRect();
   }
+  // one section at a time: whatever isn't in the middle of the screen is out of focus, and gone by the time the next one has landed
+  const slides = [...eq.children].map((el) => ({ el, on: el.querySelector(':scope > .eq-pin') || el, was: -1 })), end = slides.length - 1;
+  function focus() {
+    const at = slides.map(({ el }) => el.getBoundingClientRect());
+    slides.forEach((s, i) => {
+      const k = Math.round(Math.max(i ? part(at[i].top / vh, .36, .76) : 0, i < end ? part(at[i].bottom / vh, .64, .24) : 0) * 24) / 24; if (k === s.was) return; s.was = k;
+      s.on.style.opacity = k ? (1 - k).toFixed(3) : ''; s.on.style.filter = k && k < 1 ? `blur(${(k * 16).toFixed(1)}px)` : '';
+    });
+  }
   function frame(ms) {
     raf = requestAnimationFrame(frame);
     let r = story.getBoundingClientRect(); if (!reduce) r = hold(r); let p = pinned(story, r); if (p !== null && !reduce) placeCoins(p, ms / 1000, clamp(r.top / vh));
-    if (reduce) return;
+    if (reduce) return; focus();
     r = goal.getBoundingClientRect();
     if (r.bottom > 0 && r.top < vh) { const k = clamp((vh * .82 - r.top) / (vh * .5)) * said.length; said.forEach((w, i) => (w.style.opacity = mix(.16, 1, clamp(k - i)))); }
     news.tick(ms, pinned(changes));
   }
 
   // the count runs from 78 to 268 when you reach the section, and a dot lands for every thousand people. It's reset once it's out of sight
-  const play = () => { cancelAnimationFrame(count0); setLit(78); const t0 = performance.now(); (function go(t) { const k = clamp((t - t0 - 700) / 2400); setLit(Math.round(mix(78, 268, ease(k)))); if (k < 1) count0 = requestAnimationFrame(go); })(t0); };
+  const play = () => { cancelAnimationFrame(count0); setLit(78); const t0 = performance.now(); (function go(t) { const k = clamp((t - t0) / 1500); setLit(Math.round(mix(78, 268, 1 - (1 - k) ** 2))); if (k < 1) count0 = requestAnimationFrame(go); })(t0); };
   let played = false;
-  const arrive = new IntersectionObserver(([e]) => { if (e.isIntersecting && !played) { played = true; play(); } }, { root: scroller, rootMargin: '-30% 0px -60% 0px' });
+  const arrive = new IntersectionObserver(([e]) => { if (e.isIntersecting && !played) { played = true; play(); } }, { root: scroller, rootMargin: '-55% 0px -44% 0px' });
   const leave = new IntersectionObserver(([e]) => { if (!e.isIntersecting) { played = false; cancelAnimationFrame(count0); setLit(78); } }, { root: scroller });
   if (!reduce) { arrive.observe(result); leave.observe(result); }
-  const tally = (el) => { const [a, b, u] = el.dataset.stat.split(','), out = el.querySelector('b'), t0 = performance.now(); (function go(t) { const k = clamp((t - t0 - 250) / 1300); out.textContent = `${mix(+a, +b, 1 - (1 - k) ** 3).toFixed(1)}${u}`; if (k < 1 && out.isConnected) requestAnimationFrame(go); })(t0); };
+  const tally = (el) => { const [a, b, u] = el.dataset.stat.split(','), out = el.querySelector('b'), t0 = performance.now(); (function go(t) { const k = clamp((t - t0 - 80) / 900); out.textContent = `${mix(+a, +b, 1 - (1 - k) ** 3).toFixed(1)}${u}`; if (k < 1 && out.isConnected) requestAnimationFrame(go); })(t0); };
   const seen = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; e.target.classList.add('in'); seen.unobserve(e.target); if (reduce) return; if (e.target.dataset.stat) tally(e.target); }), { root: scroller, threshold: .3 });
-  $$('[data-in]').forEach((n) => seen.observe(n));
+  $$('[data-in], .cl li').forEach((n) => seen.observe(n));
 
   // every line of text comes in the same way
   let unsee = () => {};
   if (!reduce) {
-    says.forEach((e) => { const over = e.querySelector('.eq-over'); if (over) pieces(over, 120); pieces(e.querySelector('h2'), over ? 260 : 140); e.querySelectorAll('h2 + p').forEach((t) => pieces(t, 620)); });
-    unsee = onSight(['.eq-ways', '.cl', '.eq-result', '.eq-stats', '.eq-more'].flatMap((q) => [[`${q} .eq-tag`, 0], [`${q} h2`, 80], [`${q} h2 + p`, 480]].map(([t, w]) => [$(t), w]).filter(([e]) => e)), scroller);
+    says.forEach((e) => { const over = e.querySelector('.eq-over'); if (over) pieces(over, 0); pieces(e.querySelector('h2'), over ? 70 : 30); e.querySelectorAll('h2 + p').forEach((t) => pieces(t, 220)); });
+    unsee = onSight(['.eq-ways', '.cl', '.eq-result', '.eq-stats', '.eq-more'].flatMap((q) => [[`${q} .eq-tag`, 0], [`${q} h2`, 30], [`${q} h2 + p`, 180]].map(([t, w]) => [$(t), w]).filter(([e]) => e)), scroller);
   }
   size(); document.fonts?.ready.then(size);
   const ro = new ResizeObserver(() => { size(); if (reduce) placeCoins(.62, 0); }); ro.observe(scroller);

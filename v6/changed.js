@@ -71,7 +71,7 @@ export function changed(img) {
 export function mountChanged(root, scroller, reduce) {
   /* the three problem clips are plain CSS animations. They only run while they can be seen */
   const say = root.querySelector('.ch-say'), see = new IntersectionObserver(([e]) => say.classList.toggle('in', e.isIntersecting), { root: scroller, threshold: .5 });
-  if (!reduce) { say.querySelectorAll('h2').forEach((h) => pieces(h, 120)); say.querySelectorAll('h2 + p').forEach((t) => pieces(t, 460)); see.observe(say); }
+  if (!reduce) { say.querySelectorAll('h2').forEach((h) => pieces(h, 30)); say.querySelectorAll('h2 + p').forEach((t) => pieces(t, 180)); see.observe(say); }
   const clips = root.querySelector('[data-clips]'), io = new IntersectionObserver(([e]) => clips.classList.toggle('play', e.isIntersecting), { root: scroller, threshold: .15 }); io.observe(clips);
   // on a phone they're stacked, so each one starts when it scrolls into view
   const each = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('seen', e.isIntersecting)), { root: scroller, threshold: .5 }); clips.querySelectorAll('li').forEach((l) => each.observe(l));

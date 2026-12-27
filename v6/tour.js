@@ -5,7 +5,7 @@ export const SCREEN = { TABS, HOLD, INS };
 
 // [what, how long, where to]
 const PLAN = [
-  ['wait', 500], ['hold', 1000, TABS], ['wait', 1000], ['hold', 650, HOLD - 1326], ['wait', 750],
+  ['wait', 700], ['hold', 1000, TABS], ['wait', 1000], ['hold', 650, HOLD - 1326], ['wait', 750],
   ['tap', 420, 1], ['wait', 1100],
   ['ins', 1000, 2600], ['wait', 1100], ['ins', 1000, 3910], ['wait', 1000], ['ins', 900, 4840], ['wait', 900], ['ins', 1000, 6140], ['wait', 900], ['ins', 950, 7135], ['wait', 1200],
   ['tap', 420, 0], ['wait', 350], ['hold', 900, 0], ['wait', 900],
