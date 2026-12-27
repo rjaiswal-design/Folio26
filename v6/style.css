@@ -77,3 +77,9 @@
 .is-aloft .top a:not(.pill) { color: #fff; }
 /* only a short bank of cloud between the plane and the last fold */
 .band--a { height: 55vh; }
+
+/* the opened case study in V7 to V12, which load this file: it floats over the page, and its first scene is all cloud. V6 itself uses the drawer */
+.view__ground--back { display: none; }
+.view__sheet { box-shadow: 0 40px 90px -10px rgba(20, 16, 12, .55), 0 6px 14px rgba(20, 16, 12, .2); }
+.land { background: url("../v2/assets/scene.jpg") 50% 0% / auto 190% no-repeat; }
+.land::before { display: none; }
