@@ -46,7 +46,7 @@ export function problem(img, A) {
     hid: `<div class="cl-phone cl-behind">${img('equity/insights', '')}<div class="eq-screen">${img('equity/analytics-long', '')}</div></div><div class="cl-phone">${img(S, 'The old Stocks tab, with no analytics on it')}<i class="cl-empty">No analytics here</i></div>
       <p class="cl-chip a">On another screen</p>`,
   };
-  return `<section class="cl" data-clips><p class="eq-tag">The problem</p><h2>Your stocks<br />were all over the place.</h2>
+  return `<section class="cl" data-clips><p class="eq-tag">The problem</p><h2>Your stocks<br class="sm" /> were all over the place.</h2>
     <ul>${TILES.map(([k, h, t]) => `<li><div class="cl-tile cl-${k}">${clip[k]}</div><p><b>${h}</b> ${t}</p></li>`).join('')}</ul></section>`;
 }
 
@@ -75,7 +75,7 @@ export function mountChanged(root, scroller, reduce) {
 
   // one frame of clip i, t ms in. Everything starts from the Overall page and changes only what the clip needs
   function pose(i, t) {
-    const s = { ind: 0, fam: 0, body: 1, h: 0, n: TABS, f: 0, slide: 0, stock: 0, old: 0, dim: 1, zoom: 1, fx: 50, fy: 50, shift: 0, tap: null, side: 0 };
+    const s = { ind: 0, fam: 0, body: 1, h: 0, n: TABS, f: 0, slide: 0, stock: 0, old: 0, dim: 1, zoom: 1, shift: 0, tap: null, side: 0 };
     const hit = (x, y, when) => { const k = press(t, when); if (k > 0) s.tap = [x, y, k]; };
     if (i === 0) {   // the rows lift off the old list and land as tabs
       const up = go(t, 500, 1050), fade = part(t, 2760, 2860); s.body = 0; s.dim = mix(1, .5, up) * (1 - part(t, 1300, 1750)); s.old = 1 - go(t, 1700, 2450);
@@ -86,7 +86,7 @@ export function mountChanged(root, scroller, reduce) {
       });
     } else rows.forEach((r) => (r.style.opacity = 0));
     if (i === 1) {   // up close: the total for everything, then for one broker, then everything again
-      const z = go(t, 450, 1450) * (1 - go(t, 6700, 7600)); s.zoom = mix(1, small ? 1.45 : 1.62, z); s.fx = mix(50, small ? 34 : 41, z); s.fy = mix(50, 25, z); s.body = 0;
+      const z = go(t, 450, 1450) * (1 - go(t, 6700, 7600)); s.zoom = mix(1, 1.5, z); s.body = 0;
       hit(43, 16.6, 2700); hit(17, 16.6, 4900); s.ind = on(t, 2980, 5180, 200);
     }
     if (i === 2) {   // overall → holdings → family → its holdings → one stock
@@ -94,7 +94,7 @@ export function mountChanged(root, scroller, reduce) {
       s.f = 1030 * go(t, 3700, 4600) + (FTABS + 640 - 1030) * go(t, 5500, 6600); hit(36, 53.6, 7300); s.stock = out(part(t, 7580, 8200));
     }
     if (i === 3) {   // straight below the total: Insights, one question at a time
-      s.shift = small ? 0 : go(t, 1500, 2400); s.zoom = 1 - .1 * s.shift; s.fy = 0; s.h = TABS * go(t, 450, 1400); hit(39.500, 24.300, 1500); s.slide = out(part(t, 1800, 2250)); s.side = +(t > 1800);
+      s.shift = small ? 0 : go(t, 1500, 2400); s.h = TABS * go(t, 450, 1400); hit(39.500, 24.300, 1500); s.slide = out(part(t, 1800, 2250)); s.side = +(t > 1800);
       s.n = NOTES.reduce((v, [, , y, w], n) => (n ? v + (y - NOTES[n - 1][2]) * go(t, w - 950, w) : v), TABS);
     }
     notes.forEach((e, n) => { const w = NOTES[n][3], o = i === 3 ? on(t, w, NOTES[n + 1] ? w + 1950 : 14200, 240) : 0; e.style.opacity = o.toFixed(3); e.style.transform = `translateY(${((1 - out(part(t, w, w + 420))) * 18).toFixed(1)}px)`; });
@@ -105,9 +105,8 @@ export function mountChanged(root, scroller, reduce) {
     // the stock's page slides in from the right, inside the phone
     const x = 100 * (1 - s.stock); stock.style.opacity = +(s.stock > 0); stock.style.transform = `translateX(${x.toFixed(2)}%)`; stock.style.clipPath = x > .05 ? `inset(1.6% ${Math.max(3.8, x + 3.8).toFixed(2)}% 1.6% 3.8% round 12cqw)` : '';
     tap.style.opacity = s.tap ? s.tap[2].toFixed(3) : 0; if (s.tap) { tap.style.left = `${s.tap[0]}%`; tap.style.top = `${s.tap[1]}%`; tap.style.scale = (1.25 - .35 * s.tap[2]).toFixed(3); }
-    // the camera: bring the point (fx, fy) of the phone to the middle of the tile, as far as it's zoomed in
-    const w = phone.offsetWidth, hh = phone.offsetHeight, H = cam.offsetHeight, near = s.zoom > 1, px = (50 - s.fx) / 100 * w * s.zoom, py = near ? (H * .46 - (phone.offsetTop + s.fy / 100 * hh)) * (s.zoom - 1) / ((small ? 1.45 : 1.62) - 1) : 0;
-    phone.style.transformOrigin = `50% ${s.fy}%`; phone.style.transform = `translate(${(px + s.shift * cam.offsetWidth * .2).toFixed(1)}px, ${py.toFixed(1)}px) scale(${s.zoom.toFixed(4)})`;
+    // up close, the phone grows from its top edge and runs off the bottom of the page
+    phone.style.transform = `translateX(${(s.shift * cam.offsetWidth * .225).toFixed(1)}px) scale(${s.zoom.toFixed(4)})`;
     bars.forEach((b, n) => (b.firstElementChild.style.transform = `scaleX(${n < i ? 1 : n > i ? 0 : part(t, 0, LONG[i] - 700).toFixed(4)})`));
   }
   function pick(i) {
