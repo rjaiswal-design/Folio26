@@ -27,10 +27,10 @@ const BROKERS = [
 ];
 // the questions the analytics answer, when each one is up (ms), and where its widget sits in the long screen
 const NOTES = [
-  ['What have I made so far?', 'Every gain in one place, month by month.', 1150, 2300],
-  ['Am I beating the market?', 'Your portfolio next to an index.', 2600, 5300],
-  ['How risky is it?', 'Six measures, in plain words.', 3910, 8300],
-  ['Am I relying on one sector?', 'And a nudge when it’s out of balance.', 7135, 11300],
+  ['How much have I made?', 'Every gain, month by month', 1150, 2300],
+  ['Am I beating the market?', 'You, next to an index', 2600, 5300],
+  ['How risky is it?', 'Six measures, in plain words', 3910, 8300],
+  ['Too much in one sector?', 'A nudge when it’s off balance', 7135, 11300],
 ];
 const TABS = 1150, FTABS = 2000, HOLD = 2760, INS = 8704, FAM = 3610, LONG = [5600, 8200, 11600, 14600];
 
@@ -63,8 +63,8 @@ export function changed(img) {
       <div class="eq-screen eq-live ch-body" aria-hidden="true">${img('equity/holdings-long', '', 'eq-pane')}${img('equity/analytics-long', '', 'eq-pane')}${img('equity/family-long', '', 'eq-pane')}<div class="eq-tabs">${img('equity/holdings-long', '')}${img('equity/analytics-long', '')}</div></div>
       ${img('s23-phone4-stock', '', 'ch-stock')}${img('s19-phone-allbrokers', '', 'ch-old')}
       <div class="ch-tog" aria-hidden="true"><i></i>${lift(src('equity/family'), [TOG[0], TOG[1], 22.23, TOG[3]], '')}${lift(src('s23-phone2-indstocks'), [51.46, TOG[1], 19.3, TOG[3]], '')}</div>
-      ${BROKERS.map(([n, l, v]) => `<div class="eq-row" aria-hidden="true">${img(`equity/logo-${l}`, '')}<b>${n}</b><span>${v}</span></div>`).join('')}<i class="ch-tap"></i></div></div>
-      ${NOTES.map(([h, t]) => `<div class="ch-note"><b>${h}</b><span>${t}</span></div>`).join('')}</div>
+      ${BROKERS.map(([n, l, v]) => `<div class="eq-row" aria-hidden="true">${img(`equity/logo-${l}`, '')}<b>${n}</b><span>${v}</span></div>`).join('')}<i class="ch-tap"></i>
+      ${NOTES.map(([h, t]) => `<div class="ch-note"><b>${h}</b><span>${t}</span></div>`).join('')}</div></div></div>
   </div></section>`;
 }
 
@@ -77,13 +77,13 @@ export function mountChanged(root, scroller, reduce) {
   const each = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('seen', e.isIntersecting)), { root: scroller, threshold: .5 }); clips.querySelectorAll('li').forEach((l) => each.observe(l));
 
   const sec = root.querySelector('[data-changed]'), $ = (s) => sec.querySelector(s), $$ = (s) => [...sec.querySelectorAll(s)];
-  const says = $$('.ch-say > div > div'), bars = $$('nav button'), cam = $('.ch-cam'), phone = $('.ch-phone'), ind = $('.ch-ind'), fam = $('.ch-fam'), body = $('.ch-body'), stock = $('.ch-stock'), old = $('.ch-old'), rows = $$('.eq-row'), tap = $('.ch-tap'), tog = $('.ch-tog'), pill = tog.firstElementChild, notes = $$('.ch-note');
+  const says = $$('.ch-say > div > div'), bars = $$('nav button'), phone = $('.ch-phone'), ind = $('.ch-ind'), fam = $('.ch-fam'), body = $('.ch-body'), stock = $('.ch-stock'), old = $('.ch-old'), rows = $$('.eq-row'), tap = $('.ch-tap'), tog = $('.ch-tog'), pill = tog.firstElementChild, notes = $$('.ch-note');
   const [hold, ins, famL] = $$('.eq-pane'), tabs = $('.eq-tabs'), [tabH, tabI] = tabs.querySelectorAll('img');
-  let at = -1, t = 0, last = 0, small = false;
+  let at = -1, t = 0, last = 0;
 
   // one frame of clip i, t ms in. Everything starts from the Overall page and changes only what the clip needs
   function pose(i, t) {
-    const s = { ind: 0, fam: 0, body: 1, h: 0, n: TABS, f: 0, slide: 0, stock: 0, old: 0, dim: 1, zoom: 1, shift: 0, tap: null, side: 0, pill: 0, tog: 0 };
+    const s = { ind: 0, fam: 0, body: 1, h: 0, n: TABS, f: 0, slide: 0, stock: 0, old: 0, dim: 1, zoom: 1, tap: null, side: 0, pill: 0, tog: 0 };
     const hit = (x, y, when) => { const k = press(t, when); if (k > 0) s.tap = [x, y, k]; };
     if (i === 0) {   // the rows lift off the old list and land as tabs
       const up = go(t, 500, 1050), fade = part(t, 2760, 2860); s.body = 0; s.dim = mix(1, .5, up) * (1 - part(t, 1300, 1750)); s.old = 1 - go(t, 1700, 2450);
@@ -102,10 +102,10 @@ export function mountChanged(root, scroller, reduce) {
       s.f = 1030 * go(t, 3700, 4600) + (FTABS + 640 - 1030) * go(t, 5500, 6600); hit(36, 53.6, 7300); s.stock = out(part(t, 7580, 8200));
     }
     if (i === 3) {   // straight below the total: Insights, one question at a time
-      s.shift = small ? 0 : go(t, 1500, 2400); s.h = TABS * go(t, 450, 1400); hit(39.500, 24.300, 1500); s.slide = out(part(t, 1800, 2250)); s.side = +(t > 1800);
+      s.h = TABS * go(t, 450, 1400); hit(39.500, 24.300, 1500); s.slide = out(part(t, 1800, 2250)); s.side = +(t > 1800);
       s.n = NOTES.reduce((v, [, , y, w], n) => (n ? v + (y - NOTES[n - 1][2]) * go(t, w - 950, w) : v), TABS);
     }
-    notes.forEach((e, n) => { const w = NOTES[n][3], o = i === 3 ? on(t, w, NOTES[n + 1] ? w + 1950 : 14200, 240) : 0; e.style.opacity = o.toFixed(3); e.style.transform = `translateY(${((1 - out(part(t, w, w + 420))) * 18).toFixed(1)}px)`; });
+    notes.forEach((e, n) => { const w = NOTES[n][3], o = i === 3 ? on(t, w, NOTES[n + 1] ? w + 1950 : 14200, 240) : 0; e.style.opacity = o.toFixed(3); const k = out(part(t, w, w + 420)); e.style.transform = `translate(-50%, ${((1 - k) * 18 + 3 * Math.sin((t - w) / 520)).toFixed(2)}px) scale(${mix(.94, 1, k).toFixed(4)})`; });
     old.style.opacity = s.old.toFixed(3); old.style.filter = s.dim < 1 ? `brightness(${s.dim.toFixed(3)})` : ''; ind.style.opacity = s.ind.toFixed(3); body.style.opacity = s.body;
     hold.style.transform = `translate(${(-s.slide * 100).toFixed(2)}%, ${(-s.h / HOLD * 100).toFixed(3)}%)`; ins.style.transform = `translate(${((1 - s.slide) * 100).toFixed(2)}%, ${(-s.n / INS * 100).toFixed(3)}%)`;
     // Family slides in over Personal, under the toggle
@@ -116,7 +116,7 @@ export function mountChanged(root, scroller, reduce) {
     const x = 100 * (1 - s.stock); stock.style.opacity = +(s.stock > 0); stock.style.transform = `translateX(${x.toFixed(2)}%)`; stock.style.clipPath = x > .05 ? `inset(1.6% ${Math.max(3.8, x + 3.8).toFixed(2)}% 1.6% 3.8% round 12cqw)` : '';
     tap.style.opacity = s.tap ? s.tap[2].toFixed(3) : 0; if (s.tap) { tap.style.left = `${s.tap[0]}%`; tap.style.top = `${s.tap[1]}%`; tap.style.scale = (1.25 - .35 * s.tap[2]).toFixed(3); }
     // up close, the phone grows from its top edge and runs off the bottom of the page
-    phone.style.transform = `translateX(${(s.shift * cam.offsetWidth * .225).toFixed(1)}px) scale(${s.zoom.toFixed(4)})`;
+    phone.style.transform = `scale(${s.zoom.toFixed(4)})`;
     bars.forEach((b, n) => (b.firstElementChild.style.transform = `scaleX(${n < i ? 1 : n > i ? 0 : part(t, 0, LONG[i] - 700).toFixed(4)})`));
   }
   function pick(i) {
@@ -124,10 +124,9 @@ export function mountChanged(root, scroller, reduce) {
     says.forEach((e, n) => { e.classList.toggle('on', n === i); }); bars.forEach((b, n) => b.setAttribute('aria-current', n === i ? 'step' : 'false'));
     if (!first && !reduce) phone.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: 'ease-out' });
   }
-  const size = () => { small = scroller.clientWidth < 760; }, still = [3400, 2300, 10000, 6200];
+  const still = [3400, 2300, 10000, 6200];
   bars.forEach((b, i) => b.addEventListener('click', () => { if (reduce) { pick(i); pose(i, still[i]); } else scroller.scrollTo({ top: sec.offsetTop + (sec.offsetHeight - scroller.clientHeight) * (i + .5) / POINTS.length, behavior: 'smooth' }); }));
-  size(); pick(0); pose(0, reduce ? still[0] : 0);
-  const ro = new ResizeObserver(() => { size(); pose(at, reduce ? still[at] : t); }); ro.observe(scroller);
+  pick(0); pose(0, reduce ? still[0] : 0);
   return {
     pose,
     // q is how far through the section you are, or null when it's off screen
@@ -136,6 +135,6 @@ export function mountChanged(root, scroller, reduce) {
       pick(Math.min(POINTS.length - 1, Math.floor(q * POINTS.length)));
       t += dt; if (t > LONG[at]) { t = 0; phone.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: 'ease-out' }); } pose(at, t);
     },
-    stop() { io.disconnect(); each.disconnect(); see.disconnect(); ro.disconnect(); },
+    stop() { io.disconnect(); each.disconnect(); see.disconnect(); },
   };
 }

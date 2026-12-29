@@ -4,6 +4,7 @@ import { opening } from './opening.js';
 import { tour } from './tour.js';
 import { pieces, onSight } from './reveal.js';
 import { problem, changed, mountChanged } from './changed.js';
+import { used, mountUsed } from './used.js';
 
 // (addresses are from this file, not from the page: V12 shows this case study too)
 const HERE = new URL('./', import.meta.url).href, A = new URL('../wealth-tracking/assets/', HERE).href, N = 'equity/';
@@ -23,8 +24,6 @@ const lines = [
 // a broker's coin, from the same mould as the assets
 const maker = (n) => `<img src="${HERE}equity/coins/broker-${n}.webp" alt="" width="640" height="640" decoding="async" />`;
 const words = (s) => s.split(' ').map((w) => `<span>${w}</span>`).join(' ');
-// one result: what it means first, then the number before and after, then the screen it belongs to
-const stat = (h, t, a, b, u, n) => { const top = Math.max(a, b); return `<li data-in data-stat="${a},${b},${u}"><h3>${h}</h3><b>${b}${u}</b><p>${t}</p><dl><div style="--w:${a / top}"><dt>From</dt><dd>${a}${u}</dd></div><div class="now" style="--w:${b / top}"><dt>To</dt><dd>${b}${u}</dd></div></dl>${img(n, '')}</li>`; };
 const grew = (n, name, from, was, now) => `<li data-in><div class="eq-pair">${was ? img(was, '') : ''}${img(now, `${name}: the new screen`)}</div><b>${n}</b><span>${name}</span><small>${from} people a month</small></li>`;
 
 export const equity = () => `<div class="eq">
@@ -48,7 +47,7 @@ export const equity = () => `<div class="eq">
 
   <section class="eq-result" data-result><div><p class="eq-tag">Impact</p><h2><span data-count>268K</span> people now track their stocks here every month.</h2><p>That’s up from 78K, more than three times as many.</p></div>
     <div class="eq-dots" aria-hidden="true">${Array.from({ length: 268 }, (_, i) => `<i${i < 78 ? ' class="was"' : ''}></i>`).join('')}</div></section>
-  <section class="eq-stats"><h2>The people who came used it more</h2><ul>${stat('They come back more often.', 'Visits per person, each month', 6.4, 9.8, '', 's23-phone2-indstocks')}${stat('They look closer.', 'People who open one broker to see the detail', 15.7, 18.9, '%', 'equity/one-broker')}${stat('Fewer of them leave.', 'People who stop tracking an account', 1.6, .5, '%', 's23-phone3-holdings')}</ul></section>
+  ${used(img)}
 
   <section class="eq-more"><p class="eq-tag">What came next</p><h2>The other trackers<br class="lg" /> got the same design.</h2><p>Here’s how many more people use each one every month.</p><ul>${grew('+115%', 'Savings accounts', '82K → 177K', 's26-phone1', 's26-phone2')}${grew('+208.8%', 'Bonds', '33K → 102K', 's27-phone1', 's27-phone2')}${grew('+3%', 'Deposits', '96K → 99K', 's28-phone1', 's28-phone2')}${grew('+30%', 'New: gold, PPF, PMS and more', '76K → 100K', 'equity/ppf', 'equity/gold')}</ul></section>
 </div>`;
@@ -76,7 +75,7 @@ export function mountEquity(root, scroller, reduce, wait = 0) {
 
   if (!reduce && matchMedia('(hover: hover) and (pointer: fine)').matches) story.addEventListener('pointermove', (e) => { eye.tx = e.clientX / vw * 2 - 1; eye.ty = e.clientY / vh * 2 - 1; });
 
-  const news = mountChanged(root, scroller, reduce), changes = $('[data-changed]');
+  const news = mountChanged(root, scroller, reduce), changes = $('[data-changed]'), unused = mountUsed(root, scroller, reduce);
   function setLit(n) {
     if (n === lit) return; lit = n;
     dots.forEach((d, i) => d.classList.toggle('on', i < n)); count.textContent = `${n}K`;
@@ -169,18 +168,17 @@ export function mountEquity(root, scroller, reduce, wait = 0) {
   const arrive = new IntersectionObserver(([e]) => { if (e.isIntersecting && !played) { played = true; play(); } }, { root: scroller, rootMargin: '-55% 0px -44% 0px' });
   const leave = new IntersectionObserver(([e]) => { if (!e.isIntersecting) { played = false; cancelAnimationFrame(count0); setLit(78); } }, { root: scroller });
   if (!reduce) { arrive.observe(result); leave.observe(result); }
-  const tally = (el) => { const [a, b, u] = el.dataset.stat.split(','), out = el.querySelector('b'), t0 = performance.now(); (function go(t) { const k = clamp((t - t0 - 80) / 900); out.textContent = `${mix(+a, +b, 1 - (1 - k) ** 3).toFixed(1)}${u}`; if (k < 1 && out.isConnected) requestAnimationFrame(go); })(t0); };
-  const seen = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; e.target.classList.add('in'); seen.unobserve(e.target); if (reduce) return; if (e.target.dataset.stat) tally(e.target); }), { root: scroller, threshold: .3 });
+  const seen = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; e.target.classList.add('in'); seen.unobserve(e.target); }), { root: scroller, threshold: .3 });
   $$('[data-in], .cl li').forEach((n) => seen.observe(n));
 
   // every line of text comes in the same way
   let unsee = () => {};
   if (!reduce) {
     says.forEach((e) => { const over = e.querySelector('.eq-over'); if (over) pieces(over, 0); pieces(e.querySelector('h2'), over ? 70 : 30); e.querySelectorAll('h2 + p').forEach((t) => pieces(t, 220)); });
-    unsee = onSight(['.eq-ways', '.cl', '.eq-result', '.eq-stats', '.eq-more'].flatMap((q) => [[`${q} .eq-tag`, 0], [`${q} h2`, 30], [`${q} h2 + p`, 180]].map(([t, w]) => [$(t), w]).filter(([e]) => e)), scroller);
+    unsee = onSight(['.eq-ways', '.cl', '.eq-result', '.us', '.eq-more'].flatMap((q) => [[`${q} .eq-tag`, 0], [`${q} h2`, 30], [`${q} h2 + p`, 180]].map(([t, w]) => [$(t), w]).filter(([e]) => e)), scroller);
   }
   size(); document.fonts?.ready.then(size);
   const ro = new ResizeObserver(() => { size(); if (reduce) placeCoins(.62, 0); }); ro.observe(scroller);
   setLit(reduce ? 268 : 78); placeCoins(reduce ? .62 : 0, 0); raf = requestAnimationFrame(frame);
-  return () => { cancelAnimationFrame(raf); cancelAnimationFrame(count0); endOpening?.(); live?.stop(); news.stop(); ro.disconnect(); seen.disconnect(); unsee(); arrive.disconnect(); leave.disconnect(); };
+  return () => { cancelAnimationFrame(raf); cancelAnimationFrame(count0); endOpening?.(); live?.stop(); news.stop(); unused(); ro.disconnect(); seen.disconnect(); unsee(); arrive.disconnect(); leave.disconnect(); };
 }
