@@ -12,6 +12,7 @@
 //   Scrolling back plays them backwards.
 import { caseView } from './case.js';
 import { clouds } from './clouds.js';
+import { hey } from './hey.js';
 import { photos } from './photos.js';
 import { desk } from './desk.js';
 import { resume } from './resume.js';
@@ -23,7 +24,7 @@ const smooth = (t) => t * t * (3 - 2 * t), ease = (t) => (t < .5 ? 4 * t ** 3 : 
 const settle = (t) => 1 - (1 - t ** 1.6) ** 4;      // leaves gently, and takes most of its time arriving
 
 const PILE = 1.75, NEXT = .1, FAN = 2.05, DEAL = 2.2, ROW = 2.6, PAN = innerWidth < 960 ? .7 : .3, DROP = ROW + PAN, SCREENS = DROP + 1;      // when each part starts, and how long the row takes to go by
-const at = (s) => s / SCREENS, FLY_IN = 2.9;
+const at = (s) => s / SCREENS, FLY_IN = 2.9, HEY = 1.5;
 export const RIDE = { screens: SCREENS, first: at(ROW), about: at(1.62) };
 // how the pile lies, from the top: a turn, and a nudge as a share of a card. BORN: the order on the pile, bottom first.
 const LIE = [[4, .02, 0], [-6, -.07, .02], [11, .10, .01], [-13, -.13, .03]], BORN = [0, 1, 2], SMALL = .6;
@@ -105,7 +106,7 @@ export function deck({ reduce, fine, seek }) {
     for (const c of cards) { c.el.style.width = `${row.w}px`; c.turn.style.height = `${row.h}px`; }
     Object.assign(head.style, { left: `${row.x - row.w / 2}px`, right: `${more ? pad : row.x - row.w / 2}px`, top: `${row.y - row.h / 2}px` });
     air?.resize(W, H); k = Math.min(W / 1920, H / 1080); rest = { x: W / 2 + 10 * k, y: H / 2 + 69 * k };      // (where the egg sits in the composition, style.css)
-    grass?.resize(W, H);
+    grass?.resize(W, H); if (hello) hello.resize();
   }
 
   /* ───────── the row: drag, swipe, sideways wheel, arrows. All of them just move the scroll ───────── */
@@ -213,8 +214,8 @@ export function deck({ reduce, fine, seek }) {
   const album = photos(sec, end.querySelector('.desk__photos button')), cv = resume(sec, end.querySelector('.desk__resume button'));
   const stage = hero.querySelector('.stage'), part = (q) => hero.querySelector(q), puffs = [...sec.querySelectorAll('.drift')];
   // how much faster than the scroll each part of the first screen goes up: near things faster, far things slower
-  const LAYERS = [[part('.stage__name--first'), 1.30, -.05], [part('.stage__name--last'), 1.02, .05], [part('.stage__hi'), 1.52, -.05], [part('.stage__ring'), .74, 0]], ride = part('.hero__ride');
-  let flown = reduce ? 1 : 0, ready = false, there = false, shown = '', called = '', bank = 0, was = null;
+  const LAYERS = [[part('.stage__name--first'), 1.30, -.05], [part('.stage__name--last'), 1.02, .05], [part('.stage__hi'), 1.52, -.05], [part('.stage__hey'), .62, 0]], ride = part('.hero__ride');
+  let hello = null, said = reduce ? 1 : 0, flown = reduce ? 1 : 0, ready = false, there = false, shown = '', called = '', bank = 0, was = null;
   // where the egg is (its middle, in px), how big, and how it tips
   function path(s) {
     const t = 1 - (1 - flown) ** 2.1, left = 1 - t, wave = Math.sin(t * Math.PI * 2.6 + .5) * left ** .8 * H * .21;      // in from the left, in waves that die down
@@ -234,6 +235,7 @@ export function deck({ reduce, fine, seek }) {
     const root = document.documentElement.classList;
     // in from the left, by itself; a scroll hurries it along
     if (ready && flown < 1) flown = Math.min(1, flown + dt * (s > .01 ? 2.4 : 1) / FLY_IN);
+    if (flown > .2 && said < 1) said = hello === false ? 1 : hello ? Math.min(1, said + dt * (s > .01 ? 2.4 : 1) / HEY) : 0;      // the greeting gathers while he's still on his way
     if (flown === 1 && makePuffs.done !== true) { makePuffs.done = true; makePuffs(); setTimeout(() => import('./field.js').then(({ hill }) => hill(land, { small: W < 761, reduce })).then((g) => { grass = g; layout(); }).catch((e) => { console.warn('V12: no hill', e); field.classList.add('is-plain'); }), reduce ? 0 : 700); }
     const fell = span(s, DROP, SCREENS), feet = FEET(P) * (1 - fell);
 
@@ -243,13 +245,14 @@ export function deck({ reduce, fine, seek }) {
     const name = fell > .5 ? 3 : s > 2 ? 2 : s > .5 ? 1 : 0; if (STOPS[name][1] !== called) { what.textContent = called = STOPS[name][1]; alt.querySelectorAll('button').forEach((b, i) => (i === name ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'))); }
 
     // the egg flies in first; the words slide out from it once it's nearly there
-    const seen = s < PILE + .64; hero.style.visibility = seen ? 'visible' : 'hidden'; root.toggle('is-climbing', flown < .66);
+    const seen = s < PILE + .64; hero.style.visibility = seen ? 'visible' : 'hidden'; root.toggle('is-climbing', said < .78);
     if (seen) {
       const a = path(s), b = was ?? a, vx = (a.x - b.x) / Math.max(dt, .004), vy = (a.y - b.y) / Math.max(dt, .004); was = a;
       bank = mix(bank, clamp(vy / W * 26, -13, 13) + clamp(vx / W * 5, -4, 6), .12);      // it leans into its flight
       egg.style.transform = `translate(${px((a.x - rest.x) / k + ptr.x * 16)}px, ${px((a.y - rest.y) / k + ptr.y * 10 + (reduce ? 0 : Math.sin(clock * .9) * 9))}px) scale(${a.z.toFixed(4)}) rotate(${(reduce ? 0 : Math.sin(clock * .6) * .8 + bank).toFixed(2)}deg)`;
       const go = s < 1.1 ? Math.max(0, s) : 1.1;
-      LAYERS.forEach(([el, v, side], i) => { el.style.transform = go ? `translate(${px((side * go * W + ptr.x * 4 * i) / k)}px, ${px(-go * v * H / k)}px)` : ''; }); ride.style.transform = go ? `translateY(${px(-go * 1.62 * H)}px)` : '';
+      LAYERS.forEach(([el, v, side], i) => { el.style.transform = go ? `translate(${px((side * go * W + ptr.x * 4 * i) / k)}px, ${px(-go * v * H / k)}px)` : ''; }); ride.style.transform = go ? `translateY(${px(-go * 1.62 * H)}px)` : ''; ride.style.opacity = go ? (1 - span(go, .01, .1)).toFixed(3) : '';
+      if (hello && s < 1.05) hello.draw(smooth(said) * (1 - smooth(span(s, .04, .7))), clock, ptr);      // scrolling blows it away
       stage.classList.toggle('is-gone', s > 1.05); ride.style.visibility = s > .8 ? 'hidden' : '';
     } else was = null;
     // clouds go past on the way down to the intro, closer than everything else
@@ -276,18 +279,18 @@ export function deck({ reduce, fine, seek }) {
   const lift = () => { delete document.documentElement.dataset.wait;
     const t0 = performance.now(); let was = t0, calm = 0;
     const look = (t) => { calm = t - was < 24 ? calm + 1 : 0; was = t; if (calm > 5 || t - t0 > 700) ready = true; else requestAnimationFrame(look); }; requestAnimationFrame(look); };
-  Promise.all([egg.decode().catch(() => {}), running(sec).then((a) => { air = a; layout(); }).catch((e) => console.warn('V12: no clouds', e))]).then(() => { last = 0; requestAnimationFrame(() => requestAnimationFrame(lift)); });
+  Promise.all([egg.decode().catch(() => {}), hey(part('.stage__hey')).then((h) => { hello = h; }).catch((e) => { hello = false; console.warn('V12: no greeting', e); }), running(sec).then((a) => { air = a; layout(); }).catch((e) => console.warn('V12: no clouds', e))]).then(() => { last = 0; requestAnimationFrame(() => requestAnimationFrame(lift)); });
   return { progress(p) { P = p; } };
 }
 
-/* ───────── the running clouds (V8's) ───────── */
+/* ───────── the clouds (clouds.js) ───────── */
 async function running(sec) {
   const THREE = await import('three'), canvas = document.createElement('canvas'); canvas.className = 'ride__sky'; canvas.setAttribute('aria-hidden', 'true'); sec.prepend(canvas);
   const out = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false }), air = clouds(THREE, out), U = air.U;
   let W = 1, H = 1, scale = .5, slow = .01;
   const fit = () => { out.setPixelRatio(scale * Math.min(devicePixelRatio, 2)); out.setSize(W, Math.round(H * 1.5), false); };
   return {
-    resize(w, h) { [W, H] = [w, h]; canvas.style.width = `${W}px`; canvas.style.height = `${H * 1.5}px`; fit(); U.res.value.set(W, H * 1.5); U.mid.value.set(W / 2, H * .72); U.unit.value = H * .8; air.draw(); },
+    resize(w, h) { [W, H] = [w, h]; canvas.style.width = `${W}px`; canvas.style.height = `${H * 1.5}px`; fit(); U.res.value.set(W, H * 1.5); U.tall.value = +(W < 761); air.draw(); },
     render(dt, clock, ptr, high) {
       slow = mix(slow, dt, .05); if (slow > .026 && scale > .22) { scale -= .07; slow = .012; fit(); }
       U.T.value = clock * 1.3; U.ht.value = high; U.look.value.set(ptr.x, -ptr.y); U.bank.value = Math.sin(clock * .23) * .014; air.draw();

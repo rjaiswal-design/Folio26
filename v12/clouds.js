@@ -1,57 +1,53 @@
-// V12 · V9's clouds (../v9/clouds.js), with `ht`: how high over them we are (1.5 is the top of the cloud).
-// V9 · the sea of cloud from V8 (../v8/clouds.js), with something in it. head: a place in the clouds (x, how far off) and how
-// high they heap up around it. poke: a dent where the cursor is. front() draws only the cloud nearer than the head, which
-// goes over the portrait: that's how it can be down in there.
+// V12 · the sky: bright blue with soft white clouds all round us, near ones and far ones. Nothing here is a picture, so it never repeats.
+// Three layers of cloud, each drifting at its own speed while its edges slowly curl and dissolve. The sun is up on the right: every
+// cloud is darker where there's more of it between that point and the sun. `ht` is how high we are (3.22 at the top, 1.72 at the work):
+// going down, the clouds grow and pass upwards, the near ones faster. At the top, the clouds keep clear of the words.
 export function clouds(THREE, renderer) {
-  const NS = 256, nd = new Uint8Array(NS * NS * 4), rnd = new Uint8Array(NS * NS).map(() => Math.random() * 256);
-  for (let y = 0; y < NS; y++) for (let x = 0; x < NS; x++) { const o = (y * NS + x) * 4; nd[o] = rnd[y * NS + x]; nd[o + 1] = rnd[((y - 239 + NS) % NS) * NS + (x - 37 + NS) % NS]; nd[o + 3] = 255; }
-  const nt = new THREE.DataTexture(nd, NS, NS); nt.wrapS = nt.wrapT = THREE.RepeatWrapping; nt.magFilter = nt.minFilter = THREE.LinearFilter; nt.needsUpdate = true;
-  const U = { N: { value: nt }, res: { value: new THREE.Vector2() }, T: { value: 0 }, look: { value: new THREE.Vector2() }, bank: { value: 0 }, unit: { value: 1 }, head: { value: new THREE.Vector3(0, 8, 0) }, poke: { value: new THREE.Vector3(0, 8, 0) }, cut: { value: 99 }, ht: { value: 2.3 }, mid: { value: new THREE.Vector2() } };
+  const U = { res: { value: new THREE.Vector2() }, T: { value: 0 }, look: { value: new THREE.Vector2() }, bank: { value: 0 }, ht: { value: 3.22 }, tall: { value: 0 } };
   const sky = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
-    uniforms: U, depthTest: false, transparent: true,
+    uniforms: U, depthTest: false,
     vertexShader: 'varying vec2 uv0; void main(){ uv0 = uv; gl_Position = vec4(position.xy, 0., 1.); }',
     fragmentShader: `
-      precision highp float; varying vec2 uv0;
-      uniform sampler2D N; uniform vec2 res, look, mid; uniform float T, bank, unit, cut, ht; uniform vec3 head, poke;
-      float n3(vec3 x){ vec3 i = floor(x), f = fract(x); f = f*f*(3.-2.*f); vec2 u = i.xy + vec2(37.,239.)*i.z + f.xy; vec2 g = texture2D(N, (u+.5)/256.).yx; return mix(g.x, g.y, f.z); }
-      float cloud(vec3 p, int oct){
-        vec3 q = p*vec3(.46,1.05,.62); q.x += T*.5; float f = .5*n3(q); q = q*2.02 + vec3(0.,T*.03,0.); f += .25*n3(q); q *= 2.03; f += .125*n3(q);
-        if (oct > 3) { q *= 2.01; f += .045*n3(q); q *= 2.02; f += .016*n3(q); }
-        float big = n3(vec3(p.x*.13 + T*.081, 3.7, p.z*.13));
-        vec2 h = (p.xz-head.xy)/vec2(1.7,1.5), k = (p.xz-poke.xy)/1.1;
-        return clamp((-1.02 - p.y + 2.5*f + (big-.5)*1.7*(1.-.8*min(head.z,1.)*exp(-dot(h,h)*.4)) + head.z*exp(-dot(h,h)) - poke.z*exp(-dot(k,k)))*1.7, 0., 1.);
+      precision highp float; varying vec2 uv0; uniform vec2 res, look; uniform float T, bank, ht, tall;
+      vec2 g2(vec2 i){ vec3 p = fract(vec3(i.xyx)*vec3(.1031,.1030,.0973)); p += dot(p, p.yzx+33.33); return fract((p.xx+p.yz)*p.zy)*2.-1.; }
+      float n2(vec2 p){ vec2 i = floor(p), f = p-i, u = f*f*f*(f*(f*6.-15.)+10.); return mix(mix(dot(g2(i),f), dot(g2(i+vec2(1,0)),f-vec2(1,0)), u.x), mix(dot(g2(i+vec2(0,1)),f-vec2(0,1)), dot(g2(i+vec2(1,1)),f-vec2(1,1)), u.x), u.y); }
+      const mat2 R = mat2(.80,.60,-.60,.80);
+      // how much cloud there is at p: big soft shapes, heaped with rounder ones, with wisps at the edges. Each size turns over at its own pace
+      float cloud(vec2 p, float seed, int oct){
+        p += seed; p += .34*vec2(n2(p*1.1+vec2(T*.018,3.)), n2(p*1.1+vec2(9.,T*.015)));
+        float f = .62*n2(p*.9), a = .40; vec2 q = R*p*1.9;
+        for (int i = 0; i < 6; i++) { if (i >= oct) break; float v = n2(q + float(i)*vec2(T*.013,-T*.017)); f += a*(i < 3 ? abs(v)*1.7-.36 : v); q = R*q*2.07+4.7; a *= .53; }
+        return f;
+      }
+      float at(vec2 s, vec2 c, vec2 r){ vec2 d = (s-c)/r; return exp(-dot(d,d)); }
+      // one layer, over what's behind it
+      vec3 layer(vec3 back, vec2 p, float seed, float more, float soft, float thick, vec3 shade, float haze, int oct){
+        float d = cloud(p, seed, oct) + more; if (d < 0.) return back;
+        vec2 sun = vec2(.55,.83); float over = 0.;
+        for (int i = 1; i < 6; i++) { float k = float(i); over += max(0., cloud(p + sun*(.022*k+.012*k*k), seed, 3) + more)*(.55+.18*k); }
+        float light = exp(-over*.62), body = smoothstep(0., .8, d);
+        vec3 c = mix(shade, vec3(1.,.997,.99), clamp(light*1.12 - body*.10 + .10, 0., 1.));
+        return mix(back, mix(c, back, haze), smoothstep(0., soft, d)*thick);
       }
       void main(){
-        vec2 px = vec2(uv0.x, 1.-uv0.y)*res;
-        vec2 p = (px-mid)/unit; p.y = -p.y;
-        float c = cos(bank), s = sin(bank); p = mat2(c,-s,s,c)*p;
-        vec3 ro = vec3(look.x*.3, ht + look.y*.15, 0.), rd = normalize(vec3(p.x, p.y - .08, 1.2));
-        vec3 sun = normalize(vec3(.72, .34, .45));
-        float h = rd.y, sd = clamp(dot(rd, sun), 0., 1.);
-        vec3 hz = vec3(.80,.83,.90);
-        vec3 col = mix(hz, vec3(.52,.72,.86), smoothstep(-.02,.13,h)); col = mix(col, vec3(.27,.56,.79), smoothstep(.06,.42,h)); col = mix(col, vec3(.60,.73,.92), smoothstep(.44,.66,h));   // past the top of the screen it turns into the page's own sky
-        col += vec3(1.,.86,.62)*(.22*pow(sd,7.) + .4*pow(sd,60.));
-        if (h < -.004) {
-          float t = (1.5+min(head.z,.5)-ro.y)/h, end = min(min((-1.2-ro.y)/h, 46.), cut/rd.z); float a = 0.; vec3 acc = vec3(0.);
-          t += .12*texture2D(N, (px+vec2(T*60.,0.))/256.).x*(1.+t*.1);
-          for (int i = 0; i < 64; i++) {
-            if (t > end || a > .985) break;
-            vec3 q = ro + rd*t; float den = cloud(q, t < 14. ? 5 : 3);
-            if (den > .01) {
-              float dif = clamp((den - cloud(q + sun*.38, 3))/.6, 0., 1.);
-              float up = smoothstep(-1.1, 1.1, q.y); vec3 lin = mix(vec3(.35,.49,.71), vec3(.66,.72,.86), up) + vec3(.40,.28,.23)*dif;
-              vec3 k = mix(vec3(1.04), vec3(.86,.89,.95), den)*lin; k = mix(k, hz, 1.-exp(-.0011*t*t));
-              float al = den*.5*(1.-smoothstep(36.,46.,t)*.6); acc += k*al*(1.-a); a += al*(1.-a);
-            }
-            t += max(.075, .034*t);
-          }
-          if (cut < 90.) { gl_FragColor = vec4(pow(clamp(acc/max(a,.001),0.,1.), vec3(1.04)), a); return; }
-          col = mix(col, hz, .55*smoothstep(-.10,0.,h)); col = col*(1.-a) + acc;
-        } else if (cut < 90.) { gl_FragColor = vec4(0.); return; } else col = mix(col, hz, .55*(1.-smoothstep(-.004,.09,h)));     // the haze carries on above the horizon
-        gl_FragColor = vec4(pow(clamp(col,0.,1.), vec3(1.04)), 1.);
+        vec2 px = vec2(uv0.x, 1.-uv0.y)*res, s = px/vec2(res.x, res.y/1.5);      // (the canvas is one and a half screens tall)
+        float down = clamp((3.22-ht)/1.5, 0., 1.), top = 1.-smoothstep(0., .45, down);
+        vec2 p = (px - vec2(res.x*.5, res.y/3.))/(res.y/1.5); p.y = -p.y; float c = cos(bank), n = sin(bank); p = mat2(c,-n,n,c)*p;
+        vec3 col = mix(vec3(.215,.490,.790), vec3(.50,.745,.940), smoothstep(-.05, 1.15, s.y)); col += vec3(.10,.09,.05)*at(s, vec2(.92,-.05), vec2(.55,.6));
+        // where the clouds gather, and where they keep away from the words
+        float near = mix(.40*at(s, vec2(.99,.12), vec2(.20,.24)) + .40*at(s, vec2(.06,.90), vec2(.32,.24)) + .34*at(s, vec2(.56,1.00), vec2(.26,.16)) + .10*at(s, vec2(1.02,.72), vec2(.16,.16)) + .30*at(s, vec2(.02,.10), vec2(.20,.22))
+                       - .42*at(s, vec2(.22,.51), vec2(.24,.14)) - .42*at(s, vec2(.81,.51), vec2(.20,.13)) - .46*at(s, vec2(.50,.20), vec2(.34,.17)) - .34*at(s, vec2(.82,.89), vec2(.20,.09)) - .30*at(s, vec2(.97,.58), vec2(.07,.24)) - .16*at(s, vec2(.50,.55), vec2(.24,.22)),
+                       .34*at(s, vec2(.10,.12), vec2(.5,.16)) + .34*at(s, vec2(.60,.80), vec2(.6,.10)) - .22*at(s, vec2(.4,.90), vec2(.8,.05)) + .12*at(s, vec2(.85,.62), vec2(.3,.16)) - .34*at(s, vec2(.5,.47), vec2(.62,.22)) - .2*at(s, vec2(.6,.24), vec2(.5,.08)), tall);
+        near *= top;
+        float grow = 1.+down*.55;
+        col = layer(col, (p/(1.+down*.12) - look*.010 + vec2(T*.0045, -down*.30))*vec2(2.3,3.5), 31.7, .05 + near*.45, .80, .60, vec3(.80,.87,.95), .30, 6);
+        col = layer(col, (p/(1.+down*.30) - look*.022 + vec2(T*.0085, -down*.62))*vec2(1.75,2.25), 7.3, .05 + near*1.0, .46, .92, vec3(.745,.835,.935), .10, 6);
+        col = layer(col, (p/grow - look*.045 + vec2(T*.0150, -down*1.15))*vec2(1.05,1.30), 58.1, -.06 + near*1.35, .36, 1., vec3(.725,.815,.92), 0., 6);
+        col += (fract(sin(dot(px, vec2(12.9898,78.233)))*43758.5453)-.5)/255.;
+        gl_FragColor = vec4(clamp(col,0.,1.), 1.);
       }`,
   }));
   sky.frustumCulled = false;
   const scene = new THREE.Scene(), flat = new THREE.Camera(); scene.add(sky);
-  return { U, draw() { U.cut.value = 99; renderer.render(scene, flat); }, front() { U.cut.value = U.head.value.y; renderer.setClearColor(0, 0); renderer.clear(); renderer.render(scene, flat); } };
+  return { U, draw() { renderer.render(scene, flat); } };
 }
