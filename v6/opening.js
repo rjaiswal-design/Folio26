@@ -30,17 +30,24 @@ function split(el, by) {
   spans.forEach((s, i) => { if (i && at[i].left > at[i - 1].left && now[i].left > now[i - 1].left) s.style.marginLeft = `${(at[i].left - at[i - 1].left - now[i].left + now[i - 1].left).toFixed(3)}px`; });
   return { spans, join: () => { el.textContent = text; el.removeAttribute('aria-label'); } };
 }
+// the same for a line with bold words or breaks in it: each piece of text is split where it stands
+function splitRich(el, by) {
+  const html = el.innerHTML, walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nodes = [], spans = []; while (walk.nextNode()) nodes.push(walk.currentNode);
+  nodes.forEach((node) => { let end = 0; const text = node.data, out = []; for (const m of text.matchAll(by)) { const s = Object.assign(document.createElement('span'), { textContent: m[0] }); s.style.display = 'inline-block'; out.push(text.slice(end, m.index), s); spans.push(s); end = m.index + m[0].length; } node.replaceWith(...out, text.slice(end)); });
+  return { spans, join: () => { el.innerHTML = html; } };
+}
 const dissolve = (el, by, blur, delay, step, duration) => {
-  const { spans, join } = split(el, by);
+  const { spans, join } = (el.firstElementChild ? splitRich : split)(el, by);
   const runs = spans.map((s, i) => s.animate([{ opacity: 0, filter: `blur(${blur}em)` }, { opacity: 1, filter: 'blur(0)' }], { duration, delay: delay + i * step, easing: 'cubic-bezier(.3, 0, .3, 1)', fill: 'both' }));
   runs.at(-1).finished.then(join, () => {});
 };
 
-export function opening(head, wait, done) {
+// (the screen loads itself with `boot`; another case study can bring its own)
+export function opening(head, wait, done, start = boot) {
   let gone = false; const fan = head.querySelector('.eq-fan'), phone = fan.querySelector('.eq-turn'), face = phone.querySelector('.eq-face'), t0 = performance.now();
   dissolve(head.querySelector('h1'), /\S/g, .22, wait, 18, 520);
   dissolve(head.querySelector('.eq-lead'), /\S+/g, .5, wait + 260, 20, 420);
-  fan.style.opacity = 0; const load = boot(face);
+  fan.style.opacity = 0; const load = start(face);
   const ready = Promise.all([...face.querySelectorAll('img')].slice(0, 2).map((i) => i.decode().catch(() => {})));
   Promise.race([ready, new Promise((r) => setTimeout(r, 2500))]).then(() => {
     if (gone) return; fan.style.opacity = '';
